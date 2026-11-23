@@ -10,6 +10,8 @@ use App\Modules\Platform\Models\ApprovalRequest;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Kotak Persetujuan. Tanpa middleware fitur: siapa pun yang login di perusahaan aktif boleh membuka kotaknya,
@@ -26,9 +28,10 @@ class ApprovalController extends Controller
         ]);
         $limit = (int) ($v['limit'] ?? 50);
         $rows = $svc->inbox($request->user(), $v['tab'] ?? 'waiting', $v['before_id'] ?? null, $limit);
+        $names = $this->names($rows);
 
         return response()->json([
-            'data' => $rows->map(fn (ApprovalRequest $r) => $this->present($r, $svc, $handlers))->values(),
+            'data' => $rows->map(fn (ApprovalRequest $r) => $this->present($r, $svc, $handlers, $names))->values(),
             'next_before_id' => $rows->count() === $limit ? $rows->last()->id : null,
         ]);
     }
@@ -50,9 +53,30 @@ class ApprovalController extends Controller
         return response()->json(['data' => $this->present($svc->cancel($id, $request->user()), $svc, $handlers)]);
     }
 
-    /** Catatan: satu query dokumen per baris (maks 100 per halaman); cukup untuk kotak persetujuan. */
-    private function present(ApprovalRequest $r, ApprovalService $svc, PostingHandlerRegistry $handlers): array
+    /**
+     * Nama pengguna dan role untuk satu halaman sekaligus (dua query, bukan satu per baris).
+     *
+     * @return array{users: array<int,string>, roles: array<int,string>}
+     */
+    private function names(Collection $rows): array
     {
+        $userIds = $rows->pluck('pengaju')->merge($rows->pluck('approver_id'))->filter()->unique()->values();
+        $roleIds = $rows->pluck('approver_role_id')->filter()->unique()->values();
+
+        return [
+            'users' => $userIds->isEmpty() ? [] : DB::table('users')->whereIn('id', $userIds)->pluck('name', 'id')->all(),
+            'roles' => $roleIds->isEmpty() ? [] : DB::table('roles')->whereIn('id', $roleIds)->pluck('nama', 'id')->all(),
+        ];
+    }
+
+    /**
+     * Catatan: satu query dokumen per baris (maks 100 per halaman); cukup untuk kotak persetujuan.
+     *
+     * @param array{users: array<int,string>, roles: array<int,string>}|null $names null = cari sendiri (aksi tunggal)
+     */
+    private function present(ApprovalRequest $r, ApprovalService $svc, PostingHandlerRegistry $handlers, ?array $names = null): array
+    {
+        $names ??= $this->names(collect([$r]));
         $doc = ['nomor' => null, 'tanggal' => null, 'nominal' => null];
         try {
             $h = $handlers->get($r->doc_type);
@@ -65,6 +89,10 @@ class ApprovalController extends Controller
         return [
             'id' => $r->id, 'doc_type' => $r->doc_type, 'doc_id' => $r->doc_id, 'aksi' => $r->aksi, 'status' => $r->status,
             'pengaju' => $r->pengaju, 'approver_role_id' => $r->approver_role_id, 'approver_id' => $r->approver_id,
+            'milik_saya' => (int) $r->pengaju === (int) request()->user()?->getKey(),
+            'pengaju_nama' => $names['users'][$r->pengaju] ?? null,
+            'approver_nama' => $r->approver_id ? ($names['users'][$r->approver_id] ?? null) : null,
+            'role_penyetuju' => $names['roles'][$r->approver_role_id] ?? null,
             'alasan_void' => $r->alasan_void, 'alasan_tolak' => $r->alasan_tolak,
             'diajukan_pada' => $r->diajukan_pada?->toIso8601String(), 'diputuskan_pada' => $r->diputuskan_pada?->toIso8601String(),
             'dokumen' => $doc,

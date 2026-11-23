@@ -14,6 +14,8 @@ class Kernel extends ConsoleKernel
     {
         // Step 7A: hitung ulang HPP transaksi mundur; satu proses sekaligus, tidak menumpuk bila lambat
         $schedule->command('stock:recalc')->everyFiveMinutes()->withoutOverlapping();
+        // B7: terbitkan draf Transaksi Berulang yang jatuh tempo (idempoten)
+        $schedule->command('recurring:run')->dailyAt('01:00')->withoutOverlapping();
     }
 
     /**

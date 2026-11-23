@@ -235,3 +235,6 @@ body,html{height:auto;background:#fff;color:#000}.card{border:0;padding:0;backgr
 /* langkah 4g: Proses Akhir Bulan */
 .chk b.ng{background:var(--badb);color:var(--bad)}
 .chk small.mut,.mut{color:var(--mut)}
+
+/* langkah 4h: Rekening Koran */
+.rtb tr.bad td{background:var(--badb)}

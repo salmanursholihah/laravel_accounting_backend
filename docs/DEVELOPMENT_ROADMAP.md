@@ -19,4 +19,8 @@
 ## Tahap 7D Aset Tetap dan Penyusutan (ALG-08)
 - [x] 7D-1 Kategori Aset, Aset Tetap (garis lurus), jadwal penyusutan idempoten, jurnal per kategori, checklist Akhir Bulan (ditulis, belum terverifikasi tes)
 - [x] 7D-2 (ditulis, belum terverifikasi tes) Disposisi aset (penyusutan sampai bulan sebelum pelepasan, laba/rugi pelepasan; hak `disposisi_aset_tetap`, penomoran `asset_disposal` sudah ada)
-- [ ] 7D-3 Saldo menurun, Perubahan Aset, Pindah Aset + Lokasi, aset fiskal, migrasi aset lama (akumulasi awal), pembatalan penyusutan
+- [x] 7D-3a (ditulis, belum terverifikasi tes) Saldo menurun, Lokasi Aset (pohon), Pindah Aset (tanpa jurnal), Aset per Lokasi
+- [x] 7D-3b1 (ditulis, belum terverifikasi tes) Pembatalan Penyusutan per periode (hak `tutup_periode`)
+- [x] 7D-3b2 (ditulis, belum terverifikasi tes) Perubahan Aset: renovasi, koreksi umur, perubahan residu, berlaku bulan berikutnya, hitung ulang ke depan. Revaluasi ditunda (butuh akun surplus revaluasi)
+- [x] 7D-3b3 (ditulis, belum terverifikasi tes) Migrasi aset lama dengan akumulasi awal. Tanpa jurnal saldo awal dari modul aset (Saldo Awal Tahap 2b). Disposisi aset lama: masih perlu penyesuaian DisposalCalculator
+- [ ] 7D-3c Aset fiskal (Kategori Aset Pajak; tarif fiskal harus diverifikasi dulu)

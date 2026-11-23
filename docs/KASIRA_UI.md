@@ -26,6 +26,11 @@ aset statis di `public/kasira/`, satu halaman Blade di `resources/views/kasira/a
 | `public/kasira/js/screens/report.js` | Laporan (pola R, hanya baca). **Daftar Laporan** = pintu tunggal (daftar di kiri, isi di kanan, seperti prototipe) untuk Neraca, Laba Rugi, Neraca Saldo, Buku Besar (izin `laporan_keuangan`), Umur Piutang (`umur_piutang`), Umur Utang (`umur_utang`). **Histori Akun** = fitur sendiri (modul Buku Besar). Angka akun pada laporan bisa diklik untuk menelusuri ke Histori Akun. Ekspor CSV (hak `export`) dan Cetak (hak `print`) |
 | `public/kasira/js/screens/stock.js` | Laporan persediaan (pola R, hanya baca): **Barang per Gudang** (fitur sendiri di modul Gudang; filter gudang, cari barang, hanya yang ada stok, Muat lainnya) dan **Kartu Stok** (laporan di Daftar Laporan; pilih barang + gudang + rentang tanggal, saldo berjalan). Dimuat setelah report.js |
 | `public/kasira/js/screens/closing.js` | Proses Akhir Bulan (pola W, wizard 4 langkah: Periksa, Proses otomatis, Tinjau, Kunci periode) dan Tutup Tahun Buku (periode ke-12), plus Buka kunci. Dimuat setelah stock.js |
+| `public/kasira/js/screens/bank.js` | Rekening Koran: daftar, lihat, hapus, dan wizard impor CSV (Pilih berkas, Petakan kolom, Tinjau, Simpan). Dimuat setelah closing.js |
+| `public/kasira/js/screens/reconcile.js` | Rekonsiliasi Bank (pola W): daftar sesi, mulai dari rekening koran, ruang kerja (cocokkan otomatis/manual, buat transaksi dari baris koran, selesai, buka kembali, hapus sesi). Dimuat setelah bank.js |
+| `public/kasira/js/screens/approval.js` | Kotak Persetujuan (`#/persetujuan`): tiga tab (Menunggu saya, Diajukan saya, Riwayat), setujui, tolak (alasan wajib), tarik kembali, angka lonceng. Dimuat setelah reconcile.js |
+| `public/kasira/js/screens/rules.js` | Aturan Persetujuan (`#/aturan_persetujuan`): daftar, tambah, ubah, nonaktifkan/aktifkan aturan. Dimuat setelah approval.js |
+| `public/kasira/js/screens/assets.js` | Kategori Aset (mesin master) dan Aset Tetap (layar khusus: daftar, tambah, ubah, hapus, jadwal penyusutan). Dimuat setelah rules.js |
 | `public/kasira/js/shell.js` | Rail, flyout, pencarian, masuk, pilih/buat perusahaan, menu menurut izin, router layar |
 
 ## Cara menambah layar (langkah berikutnya)
@@ -79,8 +84,99 @@ Data selalu lewat `API.get/post/put/del` (balasan `{ data: ... }`), jangan pakai
   Backend menolak membuka satu periode bila tahun bukunya masih Closed (pesan server ditampilkan apa adanya).
 - **Hak khusus** dibaca dari `/company/permissions` sebagai fitur `khusus` (`can("khusus", "tutup_periode")`). Tanpa hak itu, tombol Kunci periode dan proses otomatis nonaktif/disembunyikan dengan catatan.
 - Riwayat penutupan memakai `close-logs` (20 terbaru). Hanya penolakan dan penutupan berbasis checklist yang dicatat server.
-- Belum ada: Rekonsiliasi Bank (pola W lain), Rekening Koran, kotak persetujuan; layar ini juga belum menautkan item gagal ke dokumennya (mis. daftar draft).
+- Belum ada: Rekonsiliasi Bank (pola W lain), Rekening Koran; layar ini juga belum menautkan item gagal ke dokumennya (mis. daftar draft).
 - Rincian `detail` item checklist hanya diterjemahkan untuk kunci yang dikenal (`per_jenis`, `periode_terbuka`, `rekening_koran`, `jumlah`); kunci baru dari backend diabaikan sampai ditambahkan di `clsDetail()`.
+
+## Rekening Koran (langkah 4h)
+- `#/rekening_koran` (modul Kas & Bank, izin `rekening_koran`: view / create / delete). Daftar rekening koran terbaru dulu (`GET /bank-statements`, halaman 50 dengan `before_id`), status rekonsiliasi per baris, Lihat (baris mutasi), Hapus.
+  Hapus disembunyikan bila rekening koran sudah dipakai sesi rekonsiliasi; server juga menolaknya (409 `statement_in_use`).
+- **Wizard impor** (hanya pemegang hak create):
+  1. *Pilih berkas*: rekening bank (hanya bank aktif; kas tidak punya rekening koran) dan berkas CSV (UTF-8, maks 2 MB / 2.000 baris). OFX dan MT940 belum didukung.
+  2. *Petakan kolom*: kolom tanggal, deskripsi, dan nilai (dua kolom debit/kredit, atau satu kolom jumlah dengan negatif = uang keluar, opsional dibalik); format tanggal dan angka; lewati baris awal/akhir (judul, baris total).
+     Pemetaan ditebak dari baris judul. Baris bermasalah dilaporkan dengan nomor baris dan memblokir Lanjut.
+  3. *Tinjau*: periode (disarankan awal dan akhir bulan), saldo awal dan akhir. Rumus "saldo awal + kredit - debit = saldo akhir" dicek langsung; tanggal di luar periode memblokir.
+  4. *Simpan*: `POST /bank-statements` dengan `sumber: "impor"`. Angka dikirim sebagai string desimal 4 digit.
+- Berkas dibaca dan dipetakan di peramban (tanpa endpoint impor di server): pengurai CSV, tanggal, dan angka ada di bagian atas `bank.js` (`bkCsv`, `bkTgl`, `bkAng`, `bkBuild`) dan dihitung dengan BigInt berskala 4 desimal.
+  `bkAng` menolak pengelompokan ribuan yang salah ("1.5" pada format Indonesia ditolak, bukan dibaca 15) supaya salah pilih format langsung ketahuan.
+- Backend yang ditambahkan di langkah ini (sebelumnya route dan service merujuk ke kelas yang tidak ada): model `BankStatement` dan `BankStatementLine`, `Statements/BankStatementService`,
+  `BankStatementController` (index, store, show, destroy), pemuatan `Reconciliation/routes.php` di `CashBankServiceProvider` (sebelumnya tidak dimuat sama sekali), dan `rekening_koran` di daftar baca `BankAccountController`.
+  Route `POST bank-statements/import` dihapus (impor dilakukan di layar). **Kode PHP ini belum pernah dijalankan** (tidak ada PHP di lingkungan pembuatnya); jalankan `php artisan test --filter=BankStatementTest`.
+- Belum ada: input manual rekening koran, impor OFX/MT940, Histori Bank.
+
+## Penerimaan Penjualan (langkah 4j)
+
+`#/penerimaan_penjualan` (menu Penjualan). Backend baru di `app/Modules/Sales/Receipts/` (service, posting handler), `SalesReceiptController`, dua model, route `sales-receipts` dan tes `tests/Feature/Sales/SalesReceiptTest.php`. API cermin Pembayaran Pembelian (`rekening_id` = rekening yang menerima uang, disimpan di kolom `rekening_penerimaan_id`).
+
+- Alokasi otomatis: `allocations` kosong, server menghitung saat Posting (jatuh tempo terlama dulu, ALG-06). Manual: jumlah alokasi harus sama dengan nominal dan tiap baris tidak melebihi sisa faktur.
+- Posting: Dr Kas/Bank, Cr Piutang Usaha (subledger pelanggan; akun override pelanggan dipakai bila ada). Sisa tagihan dan `status_pembayaran` faktur diperbarui di transaksi yang sama; gagal alokasi membatalkan seluruh posting.
+- Void: jurnal pembalik, sisa tagihan faktur pulih. Faktur yang punya penerimaan aktif tidak bisa di-void sebelum penerimaannya di-void (sudah ada di handler faktur). Penerimaan yang sudah dicocokkan di rekonsiliasi bank tidak bisa di-void.
+- Belum ada: kelebihan terima sebagai uang muka penjualan, diskon pelunasan cepat. `jatuh_tempo` faktur boleh NULL; dianggap sama dengan tanggal faktur.
+- Perubahan kecil lain: `BankAccountController` kini mengizinkan hak `penerimaan_penjualan` membaca daftar rekening; `DashboardService` menghitung draft `sales_receipts`.
+- PHP belum pernah dijalankan (tanpa vendor/MySQL); hanya `php -l`. Layar diuji lewat `tests/js/penerimaan.e2e.cjs`.
+
+## Kotak Persetujuan (langkah 4k)
+
+`#/persetujuan`, dibuka dari **lonceng** di bilah atas atau dari "Perlu perhatian" di Beranda. Bukan fitur di katalog `features.js`, jadi tidak muncul di rail atau pencarian dan tidak punya izin sendiri:
+backend membiarkan siapa pun yang masuk ke perusahaan membuka kotaknya, dan membatasi isinya per peran. Rutenya ditangani langsung oleh `route()` di shell.js (`openApproval`).
+
+- **Tab** (`GET /approvals?tab=waiting|mine|history&limit=50&before_id=`): *Menunggu saya* (ditujukan ke peran pengguna, bukan miliknya sendiri; Owner melihat semua), *Diajukan saya*, *Riwayat* (Owner melihat semua yang sudah diputuskan, peran lain hanya yang terkait dengannya). Muat lainnya memakai `before_id`.
+- **Setujui** (`POST /approvals/{id}/approve`): dialog konfirmasi dulu, karena server langsung memposting (atau membatalkan, untuk pengajuan void) dokumennya di transaksi yang sama.
+  Bila posting gagal (periode terkunci, stok, limit kredit, dst.) keputusan ikut batal dan pengajuan tetap menunggu; pesan server tampil di dialog dan tombol bisa dicoba lagi.
+- **Tolak** (`POST /approvals/{id}/reject`, `alasan` wajib; tombol nonaktif selama alasan kosong atau hanya spasi). Pengajuan posting: dokumen kembali Draft. Pengajuan void: dokumen tetap Posted.
+- **Tarik kembali** (`POST /approvals/{id}/cancel`): hanya pada pengajuan milik sendiri yang masih menunggu (tab Diajukan saya).
+- **Pembuat tidak bisa memutuskan pengajuannya sendiri.** Tombolnya tidak ditampilkan, tetapi yang menegakkan aturan ini adalah server (403 `approval_self`; juga CHECK di database), bukan layar.
+- Pengajuan yang sudah diputuskan orang lain (409 `approval_not_pending`) menampilkan pesan server dan menyegarkan daftar di belakang dialog.
+- **Angka lonceng** = jumlah pengajuan menunggu pengguna ini (maks 100, lalu "100+"), dimuat saat masuk perusahaan (`aprBadge()`) dan diperbarui setelah tiap keputusan. Beranda ikut mengisinya dari widget `menunggu_persetujuan` bila ada; bila widget tidak ada, angka dari Kotak Persetujuan dibiarkan.
+- **Buka dokumen** menuju layar dokumen sumber bila perannya boleh melihat fiturnya (peta jenis dokumen ke fitur ada di `APR_DOC`). Belum membuka dokumen tertentu langsung: layar dokumen belum punya alamat per dokumen.
+- Perubahan backend (kolom tambahan saja, kunci lama tidak berubah): `ApprovalController` kini mengirim `pengaju_nama`, `approver_nama`, `role_penyetuju`, dan `milik_saya` (server yang menentukan, karena `auth/me` tidak memberi id numerik pengguna). Nama dan peran diambil dengan dua query per halaman, bukan per baris.
+- Tes PHP baru: `tests/Feature/Platform/ApprovalInboxTest.php` (4 tes: nama dan `milik_saya`, isi tab per pengguna, pembuat tidak bisa memutuskan, alasan tolak wajib + tarik kembali). **Belum pernah dijalankan** (tanpa PHP/MySQL di lingkungan pembuatnya).
+- Waktu pengajuan ditampilkan menurut zona waktu peramban.
+- Aturan persetujuan sudah punya layar sendiri sejak 4l (lihat bagian di bawah). Belum ada: persetujuan massal, filter tab, dan penelusuran ke dokumen tertentu.
+
+## Aturan Persetujuan (langkah 4l)
+
+`#/aturan_persetujuan`, dibuka dari tombol **Aturan persetujuan** di Kotak Persetujuan (tombol hanya tampil untuk pemegang hak khusus `ubah_preferensi`: Owner dan Admin). Bukan fitur di katalog `features.js`
+(prototipe tidak punya layar ini), jadi tidak ada di rail atau pencarian. Lewat alamat langsung tanpa hak itu, layar menampilkan "Tidak ada akses" dan tidak memanggil `/approval-rules`; server tetap menegakkannya (403).
+
+- **Daftar** (`GET /approval-rules` + `GET /approval-rules/options`): dokumen, aksi (Posting / Pembatalan), ringkasan kondisi ("Nominal mulai Rp ...", "Dibuat oleh peran selain ..." atau "Selalu berlaku"), peran penyetuju, status. Aturan nonaktif diredupkan.
+  Kunci kondisi yang tidak dikenal layar ditampilkan sebagai "Ketentuan lain: <kunci>" (server memperlakukannya sebagai cocok), dan peran yang tak ada di pilihan sebagai "Peran #id"; keduanya tidak merusak layar.
+- **Tambah** (`POST /approval-rules`): jenis dokumen (daftar dari server, ditambah "Semua dokumen" = `*`), aksi, nominal mulai (kosong = berapa pun; angka tanpa pemisah ribuan, "2.500.000" ditolak), peran pembuat yang dikecualikan (centang; kosong = semua peran), peran penyetuju.
+  Tanpa nominal dan tanpa peran dicentang, `kondisi_json` dikirim `null`. Aturan ganda (jenis dokumen + aksi sudah ada) dicegah di layar dan oleh server (422).
+- **Ubah** (`PUT /approval-rules/{id}`): hanya kondisi, penyetuju, dan status aktif. Jenis dokumen dan aksi dikunci (server mengabaikannya); untuk menggantinya, buat aturan baru.
+- **Nonaktifkan** (`DELETE /approval-rules/{id}`): dialog konfirmasi menjelaskan akibatnya (untuk aturan `*`: semua dokumen tanpa aturan khusus bisa dibatalkan tanpa persetujuan). Aturan tidak pernah dihapus karena pengajuan lama merujuknya. **Aktifkan** = `PUT { is_aktif: true }`.
+- Cara server memakai aturan (`ApprovalService::requirementFor`): aturan khusus satu jenis dokumen dicoba dulu, baru `*`; yang pertama cocok dipakai; bila tidak ada yang cocok dokumen langsung diposting. Owner dan pengguna berperan penyetuju tidak diminta persetujuan untuk dokumennya sendiri.
+  Nominal dibaca dari kolom `nominal` atau `total` dokumen.
+- Perubahan backend (kolom/endpoint tambahan, kunci lama tidak berubah): `GET /approval-rules` kini mengirim `approver_role_nama` (satu query untuk seluruh daftar); `GET /approval-rules/options` baru (`roles`: bawaan sistem + milik perusahaan; `doc_types`: jenis dokumen terdaftar di `PostingHandlerRegistry::types()`).
+- Tes PHP baru: `tests/Feature/Platform/ApprovalRuleScreenTest.php` (4 tes). **Belum pernah dijalankan** (tanpa PHP/MySQL di lingkungan pembuatnya); jalankan `php artisan test --filter=ApprovalRuleScreenTest`.
+- Belum ada: mengatur ambang per peran pembuat selain "bukan peran ini", aturan untuk jenis dokumen yang belum terdaftar di backend (retur, disposisi dsb. muncul otomatis di pilihan begitu modulnya terdaftar), riwayat perubahan aturan di layar (audit log sudah mencatatnya di server).
+
+## Aset Tetap dan Kategori Aset (langkah 4m)
+
+- **Kategori Aset** (`#/kategori_aset`, mesin master, `/asset-categories`): kode (tidak bisa diubah), nama, tiga akun (aset, akumulasi, beban; pilihan dari `/accounts?postable=1`, butuh hak lihat Akun Perkiraan), umur default (bulan, boleh kosong). Nonaktifkan atau hapus; server menolak hapus bila sudah dipakai aset.
+- **Aset Tetap** (`#/aset_tetap`, `/fixed-assets`): layar khusus karena mesin master memakai `after_id` dan `is_aktif`, sedangkan aset memakai `before_id`/`next_before_id` dan `status` (aktif | dilepas).
+  Daftar dengan cari, filter status dan kategori, Muat lainnya. Klik baris membuka panel: isian, peringatan kunci, dan **jadwal penyusutan** (`GET /fixed-assets/{id}/schedule`: ke-, periode, penyusutan, akumulasi, nilai buku).
+- **Kunci**: setelah ada jadwal, harga, residu, umur, tanggal, dan kategori dikunci di layar (server juga menolak, 409 `asset_locked`); nama dan keterangan tetap bisa diubah. Aset `dilepas` baca-saja. PUT hanya mengirim isian yang berubah, karena server menolak kunci keuangan bila jadwal ada walau nilainya sama.
+- **Tambah**: kode, nama, kategori, tanggal perolehan, harga (> 0), residu (default 0), umur (kosong = umur default kategori), keterangan. Angka ditulis tanpa pemisah ribuan ("1.500.000" ditolak). Kode ganda: 409 dari server, tampil di panel.
+- **Hapus** meminta konfirmasi; aset yang punya jadwal atau disposisi ditolak server dan pesannya tampil di dialog.
+- Penyusutan **tidak** dijalankan dari layar ini, tetapi dari Proses Akhir Bulan. Metode hanya garis lurus. Nilai buku saat ini belum ada di daftar (hanya di jadwal).
+- Perubahan backend: model `FixedAsset` kini men-serialisasi `tanggal_perolehan` dan `tanggal_mulai_susut` sebagai `Y-m-d` (sebelumnya ISO UTC, yang bisa bergeser sehari di zona waktu Indonesia). Layar tetap memotong 10 karakter pertama bila menerima ISO. **Belum dijalankan**: jalankan tes aset tetap yang sudah ada.
+- Catatan teknis: id elemen `#dd` dipakai shell (menu perusahaan); dialog layar baru memakai id lain (`#dde`) agar tidak menulis galat ke elemen tersembunyi.
+- Belum ada: Disposisi Aset Tetap (langkah berikutnya), Perubahan Aset, Kategori Aset Tetap Pajak, metode saldo menurun.
+
+## Rekonsiliasi Bank (langkah 4i)
+- `#/rekonsiliasi_bank` (modul Kas & Bank, izin `rekonsiliasi_bank`: view / create / update / delete). **Daftar** sesi (`GET /bank-reconciliations`, halaman 50 dengan `before_id`) dengan rekening, periode, saldo koran, selisih, jumlah baris koran belum cocok, status.
+  **Mulai rekonsiliasi** (hak create) memilih rekening koran yang belum dipakai sesi (`GET /bank-statements`, 100 terbaru) lalu `POST /bank-reconciliations`.
+- **Ruang kerja** (`GET /bank-reconciliations/{id}`): empat bagian + ringkasan. Semua angka (saldo buku, beredar, buku disesuaikan, saldo koran, selisih, jumlah) datang dari server dan tidak dihitung ulang di peramban; setelah tiap perubahan sesi dimuat ulang.
+  - *Mutasi koran belum cocok*: **Cocokkan** (dialog kandidat baris buku dengan arah dan jumlah sama, terdekat tanggalnya dulu; hak update) dan **Buat transaksi** (pilih lawan akun dari `GET /accounts?postable=1`, memo; kredit koran jadi Penerimaan, debit koran jadi Pembayaran; langsung diposting dan dipasangkan; hak create). Bila dokumen kena aturan persetujuan, server menolak seluruhnya dan pesannya ditampilkan di dialog.
+  - *Transaksi Kasira belum masuk bank*: daftar baca-saja baris jurnal bank yang belum dipasangkan.
+  - *Pasangan yang sudah cocok*: kedua sisi, jenis (Otomatis, Manual, Transaksi baru), skor; **Batalkan** (hak update).
+  - *Saran / pratinjau*: **Lihat saran** (`GET .../suggestions?toleransi_hari=`) tidak menulis apa pun. **Cocokkan otomatis** (`POST .../auto-match`) menerapkan skor 0,8 ke atas; saran 0,5 sampai 0,8 tetap tampil dengan **Terima** (`POST .../matches`). Toleransi tanggal 0 sampai 30 hari (default 3).
+  - **Selesaikan rekonsiliasi** aktif hanya bila server mengirim `bisa_selesai` (tidak ada baris koran belum cocok dan selisih nol). Sesi selesai terkunci; **Buka kembali** (alasan wajib; server menolak bila ada periode Closed beririsan); **Hapus sesi** hanya untuk sesi yang belum selesai.
+- Tombol aksi dinonaktifkan selama permintaan berjalan (klik ganda tidak menggandakan permintaan), dan balasan sesi yang terlambat tidak membuka sesi setelah pengguna kembali ke daftar.
+- Daftar kerja dibatasi server 500 baris per bagian; layar menampilkan catatan bila batas tercapai.
+- Perubahan backend di langkah ini (kolom tambahan saja): `BankReconciliationService::worklist()` kini mengisi tiap `item` dengan `koran` (line_no, tanggal, deskripsi, arah, nominal) dan `buku` (tanggal, nomor_jurnal, memo, arah, nominal) lewat left join. Kunci lama tidak berubah. **Kode PHP ini belum pernah dijalankan.**
+- **Service rekonsiliasi belum punya tes PHP** dan baru di langkah ini dipakai dari layar; jalankan alur lengkapnya di Laravel + MySQL sungguhan sebelum dipercaya (terutama Buat transaksi, yang memposting dokumen Kas & Bank).
+- Belum ada: pencocokan satu-ke-banyak, mengecualikan baris koran (status `dikecualikan` ada di data tetapi belum ada endpoint), Histori Bank, penelusuran dari pasangan ke dokumen sumber.
 
 ## Pengujian layar laporan
 `tests/js/laporan.e2e.cjs`: Chromium (Playwright) + server tiruan yang mengikuti bentuk respons backend. Tidak butuh PHP/MySQL.
@@ -89,6 +185,12 @@ npm i playwright && npx playwright install chromium
 node tests/js/laporan.e2e.cjs . /tmp/screenshot
 node tests/js/stok.e2e.cjs . /tmp/screenshot      # Barang per Gudang + Kartu Stok (langkah 4f)
 node tests/js/akhirbulan.e2e.cjs . /tmp/screenshot # Proses Akhir Bulan + Tutup Tahun (langkah 4g)
+node tests/js/koran.e2e.cjs . /tmp/screenshot      # Rekening Koran (langkah 4h)
+node tests/js/rekonsiliasi.e2e.cjs . /tmp/screenshot # Rekonsiliasi Bank (langkah 4i)
+node tests/js/penerimaan.e2e.cjs . /tmp/screenshot # Penerimaan Penjualan + regresi Pembayaran Pembelian (langkah 4j)
+node tests/js/persetujuan.e2e.cjs . /tmp/screenshot # Kotak Persetujuan (langkah 4k)
+node tests/js/aturan.e2e.cjs . /tmp/screenshot     # Aturan Persetujuan (langkah 4l)
+node tests/js/aset.e2e.cjs . /tmp/screenshot       # Aset Tetap + Kategori Aset (langkah 4m)
 # Bila browser Playwright ada di tempat lain: CHROMIUM_PATH=/jalur/ke/chrome node tests/js/....
 ```
 
@@ -96,6 +198,6 @@ node tests/js/akhirbulan.e2e.cjs . /tmp/screenshot # Proses Akhir Bulan + Tutup 
 1. Kerangka + masuk + pilih perusahaan + menu menurut izin (selesai)
 2. Beranda dari `GET /api/v1/dashboard` (selesai)
 3. Pola M (master): Pelanggan, Pemasok, Syarat Pembayaran (3a) dan Barang & Jasa, Satuan, Merek, Gudang, Akun Perkiraan, Pajak (3b) selesai. Sisa master lain (Karyawan, Pengguna, Penomoran, dst.) menyusul bila endpointnya ada
-4. Pola D/A (dokumen): Faktur Penjualan/Pembelian (4a, selesai). 4b: Pembayaran Pembelian (selesai). Penerimaan Penjualan BELUM bisa: backend belum punya model, service, controller, posting handler, dan route untuk penerimaan piutang (hanya tabel `sales_receipts` dan `sales_receipt_allocations` di migrasi). Setelah backend itu ada, cukup menambah satu entri di `PAYMENTS` pada payment.js. 4c: Penerimaan, Pembayaran, Pencatatan Beban, Transfer Bank (selesai). 4d: Jurnal Umum dan Penyesuaian Persediaan (selesai; jurnal koreksi dan saldo awal belum). Berikutnya: backend + layar Penerimaan Penjualan, lalu dokumen lain yang endpointnya ada (cek `routes.php` tiap modul)
-5. Pola R (laporan): **4e selesai** (Neraca, Laba Rugi, Neraca Saldo, Buku Besar, Umur Piutang, Umur Utang, Histori Akun, Daftar Laporan). **4f selesai** (Barang per Gudang, Kartu Stok). **4g selesai** (Proses Akhir Bulan + Tutup Tahun Buku, pola W). Berikutnya: Rekonsiliasi Bank / Rekening Koran (pola W lain; lihat `app/Modules/CashBank/Reconciliation/routes.php`) dan kotak persetujuan
+4. Pola D/A (dokumen): Faktur Penjualan/Pembelian (4a, selesai). 4b: Pembayaran Pembelian (selesai). **4j: Penerimaan Penjualan (selesai, backend + layar)**: mesin `payScreen` yang sama dengan Pembayaran Pembelian, entri `penerimaan_penjualan` di `PAYMENTS` (payment.js). Beda konfigurasi: endpoint `/sales-receipts`, kunci alokasi `sales_invoice_id`, jurnal Dr Kas/Bank, Cr Piutang Usaha (`masuk: true`). Kelebihan terima (uang muka penjualan) belum didukung, sama seperti pembayaran pembelian. 4c: Penerimaan, Pembayaran, Pencatatan Beban, Transfer Bank (selesai). 4d: Jurnal Umum dan Penyesuaian Persediaan (selesai; jurnal koreksi dan saldo awal belum). **4k: Kotak Persetujuan (selesai)**. **4l: Aturan Persetujuan (selesai)**. **4m: Aset Tetap + Kategori Aset (selesai)**. Berikutnya: Disposisi Aset Tetap (4n), lalu Saldo Awal dan Penomoran (cek `routes.php` tiap modul)
+5. Pola R (laporan): **4e selesai** (Neraca, Laba Rugi, Neraca Saldo, Buku Besar, Umur Piutang, Umur Utang, Histori Akun, Daftar Laporan). **4f selesai** (Barang per Gudang, Kartu Stok). **4g selesai** (Proses Akhir Bulan + Tutup Tahun Buku, pola W). **4h selesai** (Rekening Koran + kelengkapan backend-nya). **4i selesai** (Rekonsiliasi Bank). **4j selesai** (Penerimaan Penjualan). **4k selesai** (Kotak Persetujuan). **4l selesai** (Aturan Persetujuan). **4m selesai** (Aset Tetap, Kategori Aset). Berikutnya: Disposisi (4n)
 6. Pengaturan (S/G) dan integrasi (I)

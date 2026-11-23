@@ -41,7 +41,7 @@ function journalScreen() {
 
     function drawList() {
       if (!alive() || S.view !== "list") return;
-      pg.innerHTML = head(f, m, can_("post") ? `<button class="btn p" id="ad">+ Jurnal baru</button>` : "") + `<div class="card tw"><div class="fl">
+      pg.innerHTML = head(f, m, `<button class="btn" id="so">Saldo awal</button> ` + (can_("post") ? `<button class="btn p" id="ad">+ Jurnal baru</button>` : "")) + `<div class="card tw"><div class="fl">
         <select id="ft" aria-label="Tipe"><option value="">Semua tipe</option>${Object.keys(JTIPE).map(k => `<option value="${k}" ${S.tipe === k ? "selected" : ""}>${esc(JTIPE[k])}</option>`).join("")}</select>
         <input id="fq" placeholder="Cari nomor…" value="${esc(S.q)}" style="flex:1;min-width:140px"><input id="fd" type="date" value="${esc(S.dari)}" aria-label="Dari"><input id="fe" type="date" value="${esc(S.sampai)}" aria-label="Sampai"></div>
         ${S.err ? `<div class="warn e">${esc(S.err)} <a class="lk" id="rt">Coba lagi</a></div>` : ""}
@@ -50,6 +50,7 @@ function journalScreen() {
         ${!S.rows.length && !S.loading && !S.err ? `<div class="empty">Belum ada jurnal${S.q || S.tipe || S.dari || S.sampai ? " yang cocok" : ""}.</div>` : ""}${S.loading ? `<div class="empty">Memuat…</div>` : ""}
         <div class="ft"><span>${S.rows.length} jurnal</span>${S.next ? `<a class="lk" id="more">Muat lainnya</a>` : "<span></span>"}</div></div>`;
       const ad = $("#ad"); if (ad) ad.onclick = () => openNew();
+      const so = $("#so"); if (so) so.onclick = () => openOpening();
       pg.querySelectorAll(".row").forEach(r => { const o = () => openDoc(+r.dataset.id); r.onclick = o; r.onkeydown = e => { if (e.key === "Enter") o(); }; });
       const re = () => loadList(false);
       $("#ft").onchange = e => { S.tipe = e.target.value; re(); }; $("#fd").onchange = e => { S.dari = e.target.value; re(); }; $("#fe").onchange = e => { S.sampai = e.target.value; re(); };
@@ -68,9 +69,9 @@ function journalScreen() {
 
     function drawDetail() {
       if (!alive()) return;
-      const D = S.D, canVoid = can_("void") && D.status === "posted" && (D.tipe === "general" || D.tipe === "correction");
+      const D = S.D, canVoid = can_("void") && D.status === "posted" && (D.tipe === "general" || D.tipe === "correction"), canCor = can("khusus", "jurnal_koreksi") && D.status === "posted" && D.tipe !== "reversal";
       const td = D.lines.reduce((a, l) => a + u4(l.debit), 0), tk = D.lines.reduce((a, l) => a + u4(l.kredit), 0);
-      pg.innerHTML = head(f, m, `<button class="btn" id="bk">Kembali</button> ${canVoid ? `<button class="btn d" id="vd">Void</button>` : ""}`) +
+      pg.innerHTML = head(f, m, `<button class="btn" id="bk">Kembali</button> ${canCor ? `<button class="btn" id="kr">Buat koreksi</button> ` : ""}${canVoid ? `<button class="btn d" id="vd">Void</button>` : ""}`) +
         `<div class="card"><h3 style="margin:0 0 10px">Jurnal ${esc(D.nomor)} ${jBadge(D.status)} <span class="chip gr">${esc(JTIPE[D.tipe] || D.tipe)}</span></h3>
         ${D.tipe === "auto" ? `<div class="warn i">Jurnal ini dibuat otomatis oleh dokumen${D.source_type ? " (" + esc(D.source_type) + (D.source_id ? " #" + esc(D.source_id) : "") + ")" : ""}. Untuk membatalkannya, Void dokumen sumbernya.</div>` : ""}
         ${D.dibalik_dari_nomor ? `<div class="warn i">Jurnal pembalik dari ${esc(D.dibalik_dari_nomor)}.</div>` : ""}
@@ -81,6 +82,7 @@ function journalScreen() {
         <tr><td colspan="2"><b>Total</b></td><td class="num"><b>${rp(td / 1e4)}</b></td><td class="num"><b>${rp(tk / 1e4)}</b></td></tr></tbody></table></div></div><div id="me"></div>`;
       $("#bk").onclick = () => { S.view = "list"; loadList(false); };
       const vd = $("#vd"); if (vd) vd.onclick = askVoid;
+      const kr = $("#kr"); if (kr) kr.onclick = () => openCorrection(S.D);
     }
 
     function askVoid() {
@@ -94,6 +96,9 @@ function journalScreen() {
       };
     }
 
+    /* ---------- koreksi (4q): jurnal baru yang merujuk jurnal asal; POST /journal-corrections, hak khusus jurnal_koreksi ---------- */
+    async function openCorrection(D) { await refs(); if (!alive()) return; S.view = "form"; S.F = { tanggal: invToday(), memo: "", alasan: "", asal: D, lines: [jLine(), jLine()] }; drawForm(); }
+
     /* ---------- form baru ---------- */
     async function openNew() { await refs(); if (!alive()) return; S.view = "form"; S.F = { tanggal: invToday(), memo: "", lines: [jLine(), jLine()] }; drawForm(); }
 
@@ -105,10 +110,12 @@ function journalScreen() {
     function drawForm() {
       if (!alive()) return;
       const F = S.F, R = S.R, ag = R.acc.ok ? "" : "disabled", cg = (R.cus.ok || R.sup.ok) ? "" : "disabled";
-      pg.innerHTML = head(f, m, `<button class="btn" id="bk">Kembali</button> <button class="btn p" id="po">Posting jurnal</button>`) +
-        `<div class="card"><h3 style="margin:0 0 10px">Jurnal baru</h3><div class="warn i">Jurnal umum langsung diposting dan tidak punya draft. Koreksi dilakukan dengan Void atau jurnal koreksi.</div><div id="me"></div>
+      const A = F.asal;
+      pg.innerHTML = head(f, m, `<button class="btn" id="bk">Kembali</button> <button class="btn p" id="po">${A ? "Posting koreksi" : "Posting jurnal"}</button>`) +
+        `<div class="card"><h3 style="margin:0 0 10px">${A ? "Jurnal koreksi untuk " + esc(A.nomor) : "Jurnal baru"}</h3>${A ? `<div class="warn i">Koreksi adalah jurnal baru yang merujuk ${esc(A.nomor)}; jurnal asal tidak diubah. Isi baris yang meluruskan angka (mis. balik sisi yang salah, lalu catat sisi yang benar). Langsung diposting dan wajib seimbang.</div>` : `<div class="warn i">Jurnal umum langsung diposting dan tidak punya draft. Koreksi dilakukan dengan Void atau jurnal koreksi.</div>`}<div id="me"></div>
         ${!R.acc.ok ? `<div class="warn">Daftar akun tidak bisa dimuat (tanpa hak lihat); pilihan akun dikunci.</div>` : ""}
-        <div class="gh" style="margin-top:10px"><label><span>Tanggal *</span><input type="date" data-f="tanggal" value="${esc(F.tanggal)}"></label><label style="grid-column:span 2"><span>Memo</span><input data-f="memo" value="${esc(F.memo)}"></label></div></div>
+        <div class="gh" style="margin-top:10px"><label><span>Tanggal *</span><input type="date" data-f="tanggal" value="${esc(F.tanggal)}"></label>${A ? `<label style="grid-column:span 2"><span>Alasan koreksi *</span><input data-f="alasan" maxlength="400" value="${esc(F.alasan)}"></label>` : `<label style="grid-column:span 2"><span>Memo</span><input data-f="memo" value="${esc(F.memo)}"></label>`}</div></div>
+        ${A ? `<div class="card"><h3 style="margin:0 0 8px">Jurnal asal ${esc(A.nomor)} (${esc(A.tanggal)})</h3><div class="tw"><table><thead><tr><th>Akun</th><th class="num">Debit</th><th class="num">Kredit</th></tr></thead><tbody>${A.lines.map(l => `<tr><td>${esc((l.kode ? l.kode + " - " : "") + l.nama)}</td><td class="num">${u4(l.debit) ? rp(u4(l.debit) / 1e4) : ""}</td><td class="num">${u4(l.kredit) ? rp(u4(l.kredit) / 1e4) : ""}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
         <div class="card"><h3 style="margin:0 0 8px">Rincian</h3><div class="tw"><table class="ln"><thead><tr><th>Akun *</th><th>Memo baris</th><th>Kontak</th><th class="num">Debit</th><th class="num">Kredit</th><th></th></tr></thead><tbody>
         ${F.lines.map((l, i) => `<tr>
           <td><select data-l="${i}:account_id" ${ag}>${opt(R.acc.list, l.account_id, kn)}</select></td>
@@ -138,7 +145,7 @@ function journalScreen() {
       });
       pg.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { S.F.lines.splice(+b.dataset.rm, 1); drawForm(); });
       $("#al").onclick = () => { S.F.lines.push(jLine()); drawForm(); };
-      $("#bk").onclick = () => { S.view = "list"; loadList(false); };
+      $("#bk").onclick = () => { if (S.F.asal) { S.view = "detail"; drawDetail(); } else { S.view = "list"; loadList(false); } };
       $("#po").onclick = post;
     }
 
@@ -147,6 +154,7 @@ function journalScreen() {
     async function post() {
       if (S.busy) return; const F = S.F;
       if (!F.tanggal) return showErr(new Error("Tanggal wajib diisi."));
+      if (F.asal && !F.alasan.trim()) return showErr(new Error("Alasan koreksi wajib diisi."));
       for (let i = 0; i < F.lines.length; i++) {
         const l = F.lines[i], d = u4(l.debit), k = u4(l.kredit);
         if (!l.account_id) return showErr(new Error("Baris " + (i + 1) + ": akun wajib dipilih."));
@@ -157,9 +165,9 @@ function journalScreen() {
       if (t.d !== t.k) return showErr(new Error("Jurnal tidak seimbang: selisih " + rp(Math.abs(t.d - t.k) / 1e4) + "."));
       S.busy = true;
       try {
-        const body = { tanggal: F.tanggal, memo: F.memo.trim() || null, lines: F.lines.map(l => ({ account_id: payInt(l.account_id), debit: u4(l.debit) > 0 ? f4(u4(l.debit)) : null, kredit: u4(l.kredit) > 0 ? f4(u4(l.kredit)) : null, memo: l.memo.trim() || null, contact_id: payInt(l.contact_id) })) };
-        const r = await API.post("/journals", body);
-        toast("Jurnal " + (r.data.nomor || "") + " diposting"); S.busy = false; openDoc(r.data.id);
+        const body = { tanggal: F.tanggal, ...(F.asal ? { journal_asal_id: F.asal.id, alasan: F.alasan.trim() } : { memo: F.memo.trim() || null }), lines: F.lines.map(l => ({ account_id: payInt(l.account_id), debit: u4(l.debit) > 0 ? f4(u4(l.debit)) : null, kredit: u4(l.kredit) > 0 ? f4(u4(l.kredit)) : null, memo: l.memo.trim() || null, contact_id: payInt(l.contact_id) })) };
+        const r = await API.post(F.asal ? "/journal-corrections" : "/journals", body);
+        toast((F.asal ? "Koreksi " : "Jurnal ") + (r.data.nomor || "") + " diposting"); S.busy = false; openDoc(r.data.id);
       } catch (e) { S.busy = false; showErr(e); }
     }
 

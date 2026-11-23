@@ -53,7 +53,7 @@ $("#th").onclick = () => { const r = document.documentElement, d = r.dataset.the
 $("#ov").onclick = e => { if (e.target.id == "ov") cl(); };
 $("#mk").onclick = () => $("#qd").classList.toggle("on");
 $("#qd").onclick = e => { const b = e.target.closest("button"); if (b) { $("#qd").classList.remove("on"); show(+b.dataset.m, +b.dataset.j); } };
-$("#bl").onclick = () => toast("Kotak persetujuan disambungkan pada langkah berikutnya");
+$("#bl").onclick = () => openApproval();
 $("#co").onclick = () => gate(1);
 $("#av").onclick = () => {
   dlg(`<h3>${esc(APP.user.name)}</h3><p style="color:var(--mut);margin:0 0 12px">${esc(APP.user.email)}<br>Peran: ${esc(APP.company.role)} di ${esc(APP.company.nama)}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="dc">Tutup</button><button class="btn d" id="lo">Keluar</button></div>`);
@@ -76,6 +76,9 @@ function show(m, j, fromHash) {
 }
 function route() {
   const h = location.hash.match(/^#\/([a-z0-9_]+)$/), hit = h && findFeature(h[1]);
+  if (h && h[1] == "aturan_persetujuan") return openRules(true);   // Aturan Persetujuan (4l): bukan fitur katalog; izin khusus ubah_preferensi
+  if (h && h[1] == "saldo_awal") return openOpening(true);   // Saldo Awal (4o): bukan fitur katalog; izin fitur jurnal_umum
+  if (h && h[1] == "persetujuan") return openApproval(true);   // Kotak Persetujuan: bukan fitur katalog (tanpa izin sendiri)
   hit ? show(hit[0], hit[1], true) : home(true);
 }
 window.addEventListener("popstate", () => APP.company && route());
@@ -183,6 +186,7 @@ async function enter(c) {
   $("#av").innerHTML = `<i>${esc(APP.user.name.slice(0, 1).toUpperCase())}</i><div><b>${esc(APP.user.name.split(" ")[0])}</b><small>${esc(APP.company.role)}</small></div>`;
   $("#rail").querySelectorAll(".rb").forEach(b => b.hidden = !canAny(+b.dataset.i));
   const bn = $("#bl .n"); if (bn) { bn.textContent = ""; bn.style.display = "none"; }
+  aprBadge();                                                  // angka lonceng dari Kotak Persetujuan (diam-diam bila gagal)
   buildQuick(); closeF(); cl();
   const g = $("#gate"); if (g) g.remove();
   route();

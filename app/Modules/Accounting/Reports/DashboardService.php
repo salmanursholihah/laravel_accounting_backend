@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class DashboardService
 {
-    private const DRAFT_TABLES = ['sales_invoices', 'purchase_invoices', 'purchase_payments', 'stock_adjustments', 'bank_transfers', 'cash_receipts', 'cash_payments', 'expenses'];
+    private const DRAFT_TABLES = ['sales_invoices', 'purchase_invoices', 'purchase_payments', 'sales_receipts', 'stock_adjustments', 'bank_transfers', 'cash_receipts', 'cash_payments', 'expenses'];
 
     public function __construct(
         private CurrentCompany $current,

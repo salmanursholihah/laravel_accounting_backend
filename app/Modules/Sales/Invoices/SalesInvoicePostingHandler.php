@@ -27,6 +27,9 @@ class SalesInvoicePostingHandler extends AbstractPostingHandler
 {
     public const DOC = 'sales_invoice';
 
+    /** @var array<int,string> HPP kirim per id baris faktur, dihitung di ruleContext dan diverifikasi ulang di markPosted (baris terkunci). */
+    private array $hppKirim = [];
+
     public function journalRules(): array
     {
         return [
@@ -34,6 +37,9 @@ class SalesInvoicePostingHandler extends AbstractPostingHandler
             new JournalRule(self::DOC, 'K', 'penjualan', '0', each: 'kredit', group: 'main'),
             new JournalRule(self::DOC, 'D', 'hpp', '0', each: 'hpp_debit', group: 'cogs'),
             new JournalRule(self::DOC, 'K', 'persediaan', '0', each: 'hpp_kredit', group: 'cogs'),
+            // B6b: baris yang menagih Pengiriman melunasi akun perantara pada HPP saat kirim (tanpa gerakan stok)
+            new JournalRule(self::DOC, 'D', 'hpp', '0', each: 'hpp_kirim_debit', group: 'cogs'),
+            new JournalRule(self::DOC, 'K', 'barang_terkirim_belum_ditagih', '0', each: 'hpp_kirim_kredit', group: 'cogs'),
         ];
     }
 
@@ -75,6 +81,7 @@ class SalesInvoicePostingHandler extends AbstractPostingHandler
         if (! Customer::query()->where('contact_id', $doc->contact_id)->exists()) {
             throw PostingException::rule('Pelanggan faktur tidak ditemukan.');
         }
+        $this->assertBillable($doc, false);
     }
 
     public function taxInput(Model $doc): ?array
@@ -94,7 +101,7 @@ class SalesInvoicePostingHandler extends AbstractPostingHandler
         $out = [];
         foreach ($doc->lines as $l) {
             $item = $l->item_id ? $items[$l->item_id] : null;
-            if ($item && $item->isBarang()) {
+            if ($item && $item->isBarang() && ! $l->delivery_line_id) { // baris dari Pengiriman: stok sudah keluar saat kirim
                 $out[] = [
                     'item_id' => (int) $item->getKey(), 'warehouse_id' => (int) $l->warehouse_id, 'arah' => 'out',
                     'qty' => SalesInvoiceService::toBaseQty($item, $l->unit_id ? (int) $l->unit_id : null, (string) $l->qty),
@@ -150,7 +157,21 @@ class SalesInvoicePostingHandler extends AbstractPostingHandler
             $hppK[] = ['amount' => $nilai, 'account_id' => $akun($it, 'akun_persediaan_id'), 'memo' => $it->kode];
         }
 
-        return ['lists' => ['debit' => $debit, 'kredit' => $kredit, 'hpp_debit' => $hppD, 'hpp_kredit' => $hppK], 'contact_id' => (int) $doc->contact_id];
+        // B6b: HPP dari Pengiriman
+        $this->hppKirim = $this->computeHppKirim($doc, false);
+        $kD = [];
+        $kK = [];
+        foreach ($doc->lines->values() as $l) {
+            $nilai = $this->hppKirim[$l->id] ?? '0';
+            if (! $l->delivery_line_id || Money::isZero($nilai)) {
+                continue;
+            }
+            $it = $items[$l->item_id];
+            $kD[] = ['amount' => $nilai, 'account_id' => $akun($it, 'akun_hpp_id'), 'memo' => $it->kode];
+            $kK[] = ['amount' => $nilai, 'account_id' => null, 'memo' => $it->kode];
+        }
+
+        return ['lists' => ['debit' => $debit, 'kredit' => $kredit, 'hpp_debit' => $hppD, 'hpp_kredit' => $hppK, 'hpp_kirim_debit' => $kD, 'hpp_kirim_kredit' => $kK], 'contact_id' => (int) $doc->contact_id];
     }
 
     public function markPosted(Model $doc, PostingResult $result, User $user): void
@@ -180,6 +201,134 @@ class SalesInvoicePostingHandler extends AbstractPostingHandler
         if ($rows) {
             DB::table('document_taxes')->insert($rows);
         }
+
+        $this->applyDeliveryBilling($doc, $user);
+    }
+
+    /** Baris Pengiriman dikunci, qty dicek ulang, lalu qty_ditagih/HPP ditagih Pengiriman dan qty_ditagih Pesanan bertambah; tautan dicatat. */
+    private function applyDeliveryBilling(Model $doc, User $user): void
+    {
+        $dlLines = $doc->lines->filter(fn ($l) => $l->delivery_line_id);
+        if ($dlLines->isEmpty()) {
+            return;
+        }
+        $this->assertBillable($doc, true);
+        $hpp = $this->computeHppKirim($doc, false); // baris sudah terkunci oleh assertBillable
+        foreach ($dlLines as $l) {
+            if (isset($this->hppKirim[$l->id]) && Money::cmp($this->hppKirim[$l->id], $hpp[$l->id] ?? '0') !== 0) {
+                throw PostingException::rule("Baris {$l->line_no}: tagihan pengiriman berubah saat posting; coba posting ulang.");
+            }
+        }
+
+        $links = app(DocumentLinkService::class);
+        $deliveries = [];
+        foreach ($dlLines as $l) {
+            $dl = DB::table('sales_deliveries_lines')->where('id', $l->delivery_line_id)->first();
+            DB::table('sales_deliveries_lines')->where('id', $dl->id)->update([
+                'qty_ditagih' => Money::round(Money::add((string) $dl->qty_ditagih, (string) $l->qty)),
+                'hpp_ditagih' => Money::round(Money::add((string) $dl->hpp_ditagih, $hpp[$l->id] ?? '0')),
+            ]);
+            if ($l->so_line_id) {
+                DB::table('sales_orders_lines')->where('id', $l->so_line_id)->update(['qty_ditagih' => DB::raw('qty_ditagih + ' . Money::round((string) $l->qty))]);
+            }
+            $l->forceFill(['hpp_kirim' => $hpp[$l->id] ?? '0'])->save();
+            $links->link('sales_delivery', (int) $dl->sales_delivery_id, self::DOC, (int) $doc->getKey(), (string) $l->qty, (string) $l->jumlah, (int) $dl->id, (int) $l->getKey());
+            $deliveries[$dl->sales_delivery_id] = true;
+        }
+        $this->refreshDeliveryStatus(array_keys($deliveries));
+    }
+
+    private function refreshDeliveryStatus(array $deliveryIds): void
+    {
+        foreach ($deliveryIds as $id) {
+            $rows = DB::table('sales_deliveries_lines')->where('sales_delivery_id', $id)->get(['qty', 'qty_ditagih']);
+            $ditagih = $rows->contains(fn ($r) => Money::cmp((string) $r->qty_ditagih, '0') > 0);
+            $sisa = $rows->contains(fn ($r) => Money::cmp((string) $r->qty, (string) $r->qty_ditagih) > 0);
+            DB::table('sales_deliveries')->where('id', $id)->update(['status_faktur' => ! $ditagih ? 'belum' : ($sisa ? 'sebagian' : 'penuh')]);
+        }
+    }
+
+    /** Qty faktur tidak boleh melebihi sisa belum ditagih per baris Pengiriman (total semua baris faktur ini). $lock: kunci baris Pengiriman urut id. */
+    private function assertBillable(Model $doc, bool $lock): void
+    {
+        $dlLines = $doc->lines->filter(fn ($l) => $l->delivery_line_id);
+        if ($dlLines->isEmpty()) {
+            return;
+        }
+        $q = DB::table('sales_deliveries_lines as x')->join('sales_deliveries as h', 'h.id', '=', 'x.sales_delivery_id')
+            ->whereIn('x.id', $dlLines->pluck('delivery_line_id')->all())->orderBy('x.id');
+        $rows = ($lock ? $q->lockForUpdate() : $q)->get(['x.id', 'x.qty', 'x.qty_ditagih', 'h.status', 'h.contact_id'])->keyBy('id');
+        $used = [];
+        foreach ($dlLines as $l) {
+            $r = $rows[$l->delivery_line_id] ?? null;
+            if (! $r || $r->status !== 'posted') {
+                throw PostingException::rule("Baris {$l->line_no}: pengiriman sumber tidak lagi Posted.");
+            }
+            if ((int) $r->contact_id !== (int) $doc->contact_id) {
+                throw PostingException::rule("Baris {$l->line_no}: pengiriman milik pelanggan lain.");
+            }
+            $used[$r->id] = Money::add($used[$r->id] ?? '0', (string) $l->qty);
+            $sisa = Money::sub((string) $r->qty, (string) $r->qty_ditagih);
+            if (Money::cmp($used[$r->id], $sisa) > 0) {
+                throw PostingException::rule("Baris {$l->line_no}: qty melebihi sisa yang belum ditagih ({$sisa}).");
+            }
+        }
+    }
+
+    /**
+     * HPP kirim per baris faktur (id baris => nilai). Proporsional terhadap HPP kirim; baris yang menghabiskan sisa tagihan
+     * mengambil sisa HPP supaya akun Barang Terkirim Belum Ditagih tepat nol.
+     *
+     * @return array<int,string>
+     */
+    private function computeHppKirim(Model $doc, bool $lock): array
+    {
+        $dlLines = $doc->lines->filter(fn ($l) => $l->delivery_line_id);
+        if ($dlLines->isEmpty()) {
+            return [];
+        }
+        $q = DB::table('sales_deliveries_lines')->whereIn('id', $dlLines->pluck('delivery_line_id')->all())->orderBy('id');
+        $rows = ($lock ? $q->lockForUpdate() : $q)->get()->keyBy('id');
+        $cumQty = [];
+        $cumHpp = [];
+        $out = [];
+        foreach ($dlLines as $l) {
+            $r = $rows[$l->delivery_line_id];
+            $cumQty[$r->id] = Money::add($cumQty[$r->id] ?? '0', (string) $l->qty);
+            $sisaQty = Money::sub((string) $r->qty, (string) $r->qty_ditagih);
+            $sisaHpp = Money::sub((string) $r->hpp_nilai, (string) $r->hpp_ditagih);
+            if (Money::cmp($cumQty[$r->id], $sisaQty) === 0) {
+                $nilai = Money::sub($sisaHpp, $cumHpp[$r->id] ?? '0'); // baris penghabis sisa
+            } else {
+                $nilai = Money::isZero((string) $r->qty) ? '0' : Money::round(Money::div(Money::mul((string) $r->hpp_nilai, (string) $l->qty), (string) $r->qty));
+            }
+            $cumHpp[$r->id] = Money::add($cumHpp[$r->id] ?? '0', $nilai);
+            $out[$l->id] = $nilai;
+        }
+
+        return $out;
+    }
+
+    /** Void: kembalikan qty/HPP ditagih Pengiriman dan qty_ditagih Pesanan (jurnal pembalik ditangani orkestrator). */
+    public function restoreSources(Model $doc): void
+    {
+        $dlLines = $doc->lines->filter(fn ($l) => $l->delivery_line_id);
+        $deliveries = [];
+        foreach ($dlLines->sortBy('delivery_line_id') as $l) {
+            $dl = DB::table('sales_deliveries_lines')->where('id', $l->delivery_line_id)->lockForUpdate()->first();
+            if (! $dl) {
+                continue;
+            }
+            DB::table('sales_deliveries_lines')->where('id', $dl->id)->update([
+                'qty_ditagih' => Money::round(Money::sub((string) $dl->qty_ditagih, (string) $l->qty)),
+                'hpp_ditagih' => Money::round(Money::sub((string) $dl->hpp_ditagih, (string) $l->hpp_kirim)),
+            ]);
+            if ($l->so_line_id) {
+                DB::table('sales_orders_lines')->where('id', $l->so_line_id)->update(['qty_ditagih' => DB::raw('qty_ditagih - ' . Money::round((string) $l->qty))]);
+            }
+            $deliveries[$dl->sales_delivery_id] = true;
+        }
+        $this->refreshDeliveryStatus(array_keys($deliveries));
     }
 
     /** Penghalang void (ALG-07): penerimaan aktif yang mengalokasi faktur, retur aktif, dan turunan lain di document_links. */

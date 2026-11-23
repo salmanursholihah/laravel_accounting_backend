@@ -176,9 +176,11 @@ return [
         App\Modules\Accounting\AccountingServiceProvider::class,
         App\Modules\CashBank\CashBankServiceProvider::class,
         App\Modules\Stock\StockServiceProvider::class,
+        App\Modules\Stock\StockB4ServiceProvider::class,
         App\Modules\Sales\SalesServiceProvider::class,
         App\Modules\Purchasing\PurchasingServiceProvider::class,
         App\Modules\FixedAssets\FixedAssetsServiceProvider::class,
+        App\Modules\Hr\HrServiceProvider::class, // 8: Kontak, Karyawan, Gaji/Tunjangan, Pencatatan Gaji, Transaksi Berulang
     ])->toArray(),
 
     /*

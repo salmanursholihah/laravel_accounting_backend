@@ -1,0 +1,76 @@
+<?php
+namespace Illuminate\Support\Facades { class DB { public static \PDO $pdo;
+  static function select($sql, $b = []) { $st = self::$pdo->prepare($sql); $st->execute($b); return array_map(fn($r) => (object) $r, $st->fetchAll(\PDO::FETCH_ASSOC)); }
+  static function selectOne($sql, $b = []) { return self::select($sql, $b)[0] ?? null; } } }
+namespace App\Modules\Platform\Tenancy { class CurrentCompany { public int $cid = 1; function id(): int { return $this->cid; } } }
+namespace { 
+class Col implements ArrayAccess { function __construct(public array $a) {} function keyBy($k) { $o = []; foreach ($this->a as $r) $o[$r->$k] = $r; return new Col($o); }
+  function offsetExists($o): bool { return isset($this->a[$o]); } function offsetGet($o): mixed { return $this->a[$o]; } function offsetSet($o, $v): void {} function offsetUnset($o): void {} }
+function collect($a) { return new Col($a); }
+require '/home/claude/be/app/Modules/Accounting/Support/Money.php';
+require '/home/claude/be/app/Modules/Accounting/Reports/SalesPurchaseReportService.php';
+require '/home/claude/be/app/Modules/Accounting/Reports/CashFlowService.php';
+use Illuminate\Support\Facades\DB; use App\Modules\Platform\Tenancy\CurrentCompany;
+use App\Modules\Accounting\Reports\{SalesPurchaseReportService, CashFlowService};
+$p = new PDO('sqlite::memory:'); DB::$pdo = $p;
+$p->exec("CREATE TABLE contacts(id INT, company_id INT, kode TEXT, nama TEXT); CREATE TABLE items(id INT, company_id INT, kode TEXT, nama TEXT);
+ CREATE TABLE accounts(id INT, company_id INT, kode TEXT, nama TEXT, tipe TEXT, sub_tipe TEXT);
+ CREATE TABLE journals(id INT, company_id INT, tanggal TEXT, is_opening INT, is_closing INT);
+ CREATE TABLE journal_lines(id INTEGER PRIMARY KEY, company_id INT, journal_id INT, account_id INT, debit REAL, kredit REAL);");
+foreach (['sales' => ['sales_invoices','sales_invoices_lines','sales_invoice_id','sales_returns','sales_returns_lines','sales_return_id'], 'purchase' => ['purchase_invoices','purchase_invoices_lines','purchase_invoice_id','purchase_returns','purchase_returns_lines','purchase_return_id']] as $x) {
+  foreach ([$x[0], $x[3]] as $t) $p->exec("CREATE TABLE $t(id INT, company_id INT, status TEXT, tanggal TEXT, contact_id INT, subtotal REAL, diskon REAL, dpp REAL, total_pajak REAL, total REAL)");
+  $p->exec("CREATE TABLE {$x[1]}(company_id INT, {$x[2]} INT, item_id INT, qty REAL, jumlah REAL); CREATE TABLE {$x[4]}(company_id INT, {$x[5]} INT, item_id INT, qty REAL, jumlah REAL)");
+}
+$p->exec("INSERT INTO contacts VALUES (1,1,'C-01','Sinar'),(2,1,'C-02','Makmur'),(3,2,'X','Lain'); INSERT INTO items VALUES (1,1,'B-1','Beras'),(2,1,'B-2','Gula')");
+$inv = fn($id,$co,$st,$tgl,$c,$sub,$dpp,$pj,$tot) => $p->exec("INSERT INTO sales_invoices VALUES ($id,$co,'$st','$tgl',$c,$sub,0,$dpp,$pj,$tot)");
+$inv(1,1,'posted','2026-11-05',1,10000000,9166667,1100000,11100000);
+$inv(2,1,'posted','2026-11-10',2,2500000,2291667,275000,2775000);
+$inv(3,1,'void','2026-11-12',1,5000000,4583333,550000,5550000);
+$inv(4,1,'posted','2026-12-01',1,1000000,916667,110000,1110000);
+$inv(5,2,'posted','2026-11-10',3,9000000,8000000,990000,9990000);
+$p->exec("INSERT INTO sales_invoices_lines VALUES (1,1,1,10,10000000),(1,2,2,10,2000000),(1,2,NULL,1,500000),(1,3,1,5,5000000),(2,5,1,9,9000000)");
+$p->exec("INSERT INTO sales_returns VALUES (1,1,'posted','2026-11-15',1,1000000,0,916667,110000,1110000),(2,1,'draft','2026-11-16',1,500000,0,458333,55000,555000)");
+$p->exec("INSERT INTO sales_returns_lines VALUES (1,1,1,1,1000000),(1,2,1,1,500000)");
+$svc = new SalesPurchaseReportService(new CurrentCompany);
+$fail = 0; $ok = function ($c, $n) use (&$fail) { echo ($c ? "  ok   " : "  GAGAL ") . $n . "\n"; if (!$c) $fail++; };
+$r = $svc->build('penjualan', '2026-11-01', '2026-11-30', 'kontak');
+$t = $r['total'];
+$ok($t['jumlah_faktur'] === 2 && $t['jumlah_retur'] === 1, 'total: 2 faktur posted (void, di luar rentang, dan perusahaan lain tidak dihitung), 1 retur posted');
+$ok($t['total'] === '13875000.0000' && $t['retur_total'] === '1110000.0000' && $t['neto_total'] === '12765000.0000', 'total: 13.875.000 - retur 1.110.000 = neto 12.765.000');
+$ok($t['neto_dpp'] === '10541667.0000' && $t['neto_pajak'] === '1265000.0000', 'neto DPP dan pajak');
+$ok(count($r['rows']) === 2 && $r['rows'][0]['kode'] === 'C-01' && $r['rows'][0]['neto_total'] === '9990000.0000' && $r['rows'][1]['kode'] === 'C-02', 'kontak: urut neto terbesar; C-01 neto 9.990.000');
+$ok($r['rows'][0]['jumlah_retur'] === 1 && $r['rows'][1]['retur_total'] === '0.0000', 'retur melekat pada pelanggan yang benar; pelanggan tanpa retur = 0');
+$r = $svc->build('penjualan', '2026-11-01', '2026-12-31', 'bulan');
+$ok(count($r['rows']) === 2 && $r['rows'][0]['bulan'] === '2026-11' && $r['rows'][1]['bulan'] === '2026-12' && $r['rows'][1]['neto_total'] === '1110000.0000' && $r['rows'][0]['total'] === '13875000.0000', 'bulan: dua bulan terurut, Des hanya faktur 4');
+$r = $svc->build('penjualan', '2026-11-01', '2026-11-30', 'barang'); $b = $r['rows'];
+$ok(count($b) === 3 && $b[0]['kode'] === 'B-1' && $b[0]['qty'] === '10.0000' && $b[0]['retur_qty'] === '1.0000' && $b[0]['neto_qty'] === '9.0000' && $b[0]['neto_jumlah'] === '9000000.0000', 'barang: Beras qty 10, retur 1, neto 9 (nilai 9.000.000)');
+$ok($b[1]['kode'] === 'B-2' && $b[1]['neto_jumlah'] === '2000000.0000' && $b[2]['item_id'] === null && $b[2]['nama'] === 'Tanpa barang (jasa / akun)' && $b[2]['neto_jumlah'] === '500000.0000', 'barang: Gula, lalu baris tanpa barang (jasa/akun) terpisah');
+$ok($r['total']['neto_total'] === '12765000.0000', 'barang: total tetap dari header dokumen');
+$r = $svc->build('penjualan', '2027-01-01', '2027-01-31', 'kontak');
+$ok($r['rows'] === [] && $r['total']['total'] === '0.0000' && $r['total']['jumlah_faktur'] === 0, 'periode kosong: baris kosong, total nol');
+$p->exec("INSERT INTO purchase_invoices VALUES (1,1,'posted','2026-11-03',1,5000000,0,4583333,550000,5550000)"); $p->exec("INSERT INTO purchase_invoices_lines VALUES (1,1,1,5,5000000)");
+$p->exec("INSERT INTO purchase_returns VALUES (1,1,'posted','2026-11-08',1,1000000,0,916667,110000,1110000)"); $p->exec("INSERT INTO purchase_returns_lines VALUES (1,1,1,1,1000000)");
+$r = $svc->build('pembelian', '2026-11-01', '2026-11-30', 'kontak');
+$ok($r['rows'][0]['kode'] === 'C-01' && $r['rows'][0]['neto_total'] === '4440000.0000' && $r['total']['jumlah_faktur'] === 1, 'pembelian: membaca tabel pembelian (neto 5.550.000 - 1.110.000), terpisah dari penjualan');
+$svc2 = new SalesPurchaseReportService($c2 = new CurrentCompany); $c2->cid = 2;
+$ok($svc2->build('penjualan', '2026-11-01', '2026-11-30', 'kontak')['total']['total'] === '9990000.0000', 'isolasi perusahaan: perusahaan 2 hanya melihat datanya');
+try { $svc->build('penjualan', '2026-11-01', '2026-11-30', "kontak'; DROP"); $ok(false, 'kelompok tidak valid ditolak'); } catch (\InvalidArgumentException $e) { $ok(true, 'kelompok tidak valid ditolak (bukan disisipkan ke SQL)'); }
+
+// ---- Arus Kas (kode lama proyek) dengan data sintetis
+$p->exec("INSERT INTO accounts VALUES (1,1,'1-1100','Kas','asset','cash_bank'),(2,1,'1-1110','Bank','asset','cash_bank'),(3,1,'4-1000','Penjualan','revenue','sales'),(4,1,'6-1000','Beban','expense','opex'),(5,1,'1-2100','Peralatan','asset','fixed_asset'),(6,1,'3-1000','Modal','equity','capital'),(7,1,'2-3000','Pinjaman','liability','loan')");
+$j = fn($id,$tgl,$op,$lines) => (function() use ($p,$id,$tgl,$op,$lines){ $p->exec("INSERT INTO journals VALUES ($id,1,'$tgl',$op,0)"); foreach ($lines as [$a,$d,$k]) $p->exec("INSERT INTO journal_lines(company_id,journal_id,account_id,debit,kredit) VALUES (1,$id,$a,$d,$k)"); })();
+$j(1,'2026-11-01',1,[[1,100000000,0],[6,0,100000000]]);
+$j(2,'2026-11-05',0,[[1,5000000,0],[3,0,5000000]]);
+$j(3,'2026-11-06',0,[[4,1000000,0],[1,0,1000000]]);
+$j(4,'2026-11-07',0,[[5,20000000,0],[1,0,20000000]]);
+$j(5,'2026-11-08',0,[[2,2000000,0],[1,0,2000000]]);
+$j(6,'2026-11-09',0,[[1,30000000,0],[7,0,30000000]]);
+$j(7,'2026-12-02',0,[[1,7000000,0],[3,0,7000000]]);
+$cf = (new CashFlowService(new CurrentCompany))->build('2026-11-01', '2026-11-30', 'rinci');
+$ok($cf['saldo_awal'] === '100000000.0000', 'arus kas: saldo awal = saldo awal pembukuan 100.000.000');
+$ok($cf['aktivitas']['operasi']['masuk'] === '5000000.0000' && $cf['aktivitas']['operasi']['keluar'] === '1000000.0000' && $cf['aktivitas']['operasi']['bersih'] === '4000000.0000', 'arus kas: operasi masuk 5 jt, keluar 1 jt');
+$ok($cf['aktivitas']['investasi']['bersih'] === '-20000000.0000' && $cf['aktivitas']['pendanaan']['bersih'] === '30000000.0000', 'arus kas: investasi -20 jt (aset tetap), pendanaan +30 jt (pinjaman)');
+$ok($cf['kenaikan_bersih'] === '14000000.0000' && $cf['saldo_akhir'] === '114000000.0000' && $cf['selisih_cek'] === '0.0000', 'arus kas: kenaikan 14 jt, saldo akhir 114 jt, selisih cek 0 (transfer kas-bank tidak tampil, jurnal Des tidak ikut)');
+$ok(count($cf['aktivitas']['operasi']['rincian']) === 2 && $cf['aktivitas']['operasi']['rincian'][0]['kode'] === '4-1000', 'arus kas rinci: rincian per akun lawan');
+echo json_encode($cf, JSON_PRETTY_PRINT) . "\n"; echo $fail ? "\nGAGAL: $fail\n" : "\nSemua lulus\n"; exit($fail ? 1 : 0);
+}

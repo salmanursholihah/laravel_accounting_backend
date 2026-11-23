@@ -73,9 +73,9 @@ function paintDashboard() {
     <div class="grid">${cards.join("")}</div></div>`;
 
   $("#dr").onclick = renderDashboard;
-  pg.querySelectorAll("[data-a]").forEach(li => li.onclick = () => { const a = att[+li.dataset.a], hit = a.slug && can(a.slug) && findFeature(a.slug); hit ? show(hit[0], hit[1]) : toast(a.slug ? "Anda tidak punya akses ke fitur ini" : a.tag + " disambungkan pada langkah berikutnya"); });
+  pg.querySelectorAll("[data-a]").forEach(li => li.onclick = () => { const a = att[+li.dataset.a], hit = a.slug && can(a.slug) && findFeature(a.slug); if (a.tag == "Kotak persetujuan") return openApproval(); hit ? show(hit[0], hit[1]) : toast(a.slug ? "Anda tidak punya akses ke fitur ini" : a.tag + " disambungkan pada langkah berikutnya"); });
   pg.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { DASH.aging = b.dataset.s; paintDashboard(); });
 
   const mp = w.menunggu_persetujuan, bn = $("#bl .n");                // lonceng: jumlah menunggu persetujuan
-  if (bn) { bn.textContent = mp && mp.jumlah ? (mp.jumlah >= mp.batas ? mp.batas + "+" : mp.jumlah) : ""; bn.style.display = mp && mp.jumlah ? "" : "none"; }
+  if (bn && mp) { bn.textContent = mp.jumlah ? (mp.jumlah >= mp.batas ? mp.batas + "+" : mp.jumlah) : ""; bn.style.display = mp.jumlah ? "" : "none"; }  // tanpa widget: biarkan angka dari Kotak Persetujuan
 }

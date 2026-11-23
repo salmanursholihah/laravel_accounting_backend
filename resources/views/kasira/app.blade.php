@@ -27,8 +27,19 @@
 <script src="{{ asset('kasira/js/screens/cash.js') }}?v={{ filemtime(public_path('kasira/js/screens/cash.js')) }}"></script>
 <script src="{{ asset('kasira/js/screens/journal.js') }}?v={{ filemtime(public_path('kasira/js/screens/journal.js')) }}"></script>
 <script src="{{ asset('kasira/js/screens/adjust.js') }}?v={{ filemtime(public_path('kasira/js/screens/adjust.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/persediaan.js') }}?v={{ filemtime(public_path('kasira/js/screens/persediaan.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/pembelian.js') }}?v={{ filemtime(public_path('kasira/js/screens/pembelian.js')) }}"></script>
 <script src="{{ asset('kasira/js/screens/report.js') }}?v={{ filemtime(public_path('kasira/js/screens/report.js')) }}"></script>
 <script src="{{ asset('kasira/js/screens/stock.js') }}?v={{ filemtime(public_path('kasira/js/screens/stock.js')) }}"></script>
 <script src="{{ asset('kasira/js/screens/closing.js') }}?v={{ filemtime(public_path('kasira/js/screens/closing.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/bank.js') }}?v={{ filemtime(public_path('kasira/js/screens/bank.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/reconcile.js') }}?v={{ filemtime(public_path('kasira/js/screens/reconcile.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/approval.js') }}?v={{ filemtime(public_path('kasira/js/screens/approval.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/rules.js') }}?v={{ filemtime(public_path('kasira/js/screens/rules.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/assets.js') }}?v={{ filemtime(public_path('kasira/js/screens/assets.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/disposal.js') }}?v={{ filemtime(public_path('kasira/js/screens/disposal.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/numbering.js') }}?v={{ filemtime(public_path('kasira/js/screens/numbering.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/opening.js') }}?v={{ filemtime(public_path('kasira/js/screens/opening.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/preferensi.js') }}?v={{ filemtime(public_path('kasira/js/screens/preferensi.js')) }}"></script>
 </body>
 </html>

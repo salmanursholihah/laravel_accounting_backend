@@ -93,6 +93,7 @@ Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(f
     Route::post('approvals/{id}/reject', [ApprovalController::class, 'reject'])->whereNumber('id');
     Route::post('approvals/{id}/cancel', [ApprovalController::class, 'cancel'])->whereNumber('id');
     Route::get('approval-rules', [ApprovalRuleController::class, 'index'])->middleware('feature:khusus,ubah_preferensi');
+    Route::get('approval-rules/options', [ApprovalRuleController::class, 'options'])->middleware('feature:khusus,ubah_preferensi');
     Route::post('approval-rules', [ApprovalRuleController::class, 'store'])->middleware('feature:khusus,ubah_preferensi');
     Route::put('approval-rules/{id}', [ApprovalRuleController::class, 'update'])->whereNumber('id')->middleware('feature:khusus,ubah_preferensi');
     Route::delete('approval-rules/{id}', [ApprovalRuleController::class, 'deactivate'])->whereNumber('id')->middleware('feature:khusus,ubah_preferensi');

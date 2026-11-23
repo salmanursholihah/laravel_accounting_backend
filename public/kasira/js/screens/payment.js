@@ -1,6 +1,6 @@
-/* Langkah 4b: Pembayaran Pembelian (pola A: dokumen dengan alokasi ke faktur terbuka).
-   Satu mesin, satu konfigurasi. Penerimaan Penjualan memakai mesin yang sama, tetapi backend-nya belum punya
-   endpoint (lihat docs/KASIRA_UI.md), jadi baru didaftarkan setelah backend itu ada.
+/* Langkah 4b + 4j: Pembayaran Pembelian dan Penerimaan Penjualan (pola A: dokumen dengan alokasi ke faktur terbuka).
+   Satu mesin, dua konfigurasi (PAYMENTS di bawah). Beda keduanya hanya: endpoint, nama kunci alokasi
+   (purchase_invoice_id / sales_invoice_id), dan arah jurnal (cfg.masuk = uang masuk ke rekening).
    Aturan backend yang diikuti UI:
    - Alokasi OTOMATIS = kirim allocations kosong; server menghitung final saat Posting (jatuh tempo terlama dulu).
      Angka di layar hanya saran dari GET open-invoices?nominal=.
@@ -17,9 +17,9 @@ const payBadge = d => { const s = STATUS[d.status] || [d.status, "gr"]; return `
 
 function payBlank() { return { id: null, version: null, status: "draft", nomor: null, tanggal: invToday(), contact_id: "", rekening_id: "", nominal: "", memo: "", mode: "auto", man: {}, alokasi: [], alasan_void: null, journal_id: null }; }
 
-function payFromServer(d) {
+function payFromServer(d, cfg) {
   const s = v => v == null ? "" : String(v), al = d.alokasi || [], man = {};
-  al.forEach(a => { man[a.purchase_invoice_id] = f4(u4(a.nominal)); });
+  al.forEach(a => { man[a[cfg.allocKey]] = f4(u4(a.nominal)); });
   return { id: d.id, version: d.version, status: d.status, nomor: d.nomor, tanggal: d.tanggal, contact_id: s(d.contact_id), rekening_id: s(d.rekening_id), nominal: f4(u4(d.nominal)),
     memo: s(d.memo), mode: al.length ? "man" : "auto", man, alokasi: al, alasan_void: d.alasan_void, journal_id: d.journal_id };
 }
@@ -80,10 +80,10 @@ function payScreen(cfg) {
       try {
         const [r] = await Promise.all([API.get(cfg.path + "/" + id), refs()]);
         if (!alive()) return;
-        S.view = "form"; S.dirty = false; S.F = payFromServer(r.data); S.open = null; S.openErr = null; S.names = {};
+        S.view = "form"; S.dirty = false; S.F = payFromServer(r.data, cfg); S.open = null; S.openErr = null; S.names = {};
         drawForm();
         if (S.F.status === "draft") loadOpen();
-        else await Promise.all((S.F.alokasi || []).map(a => API.get(cfg.invPath + "/" + a.purchase_invoice_id, { silent: true }).then(x => { S.names[a.purchase_invoice_id] = x.data.nomor; }).catch(() => { })));
+        else await Promise.all((S.F.alokasi || []).map(a => API.get(cfg.invPath + "/" + a[cfg.allocKey], { silent: true }).then(x => { S.names[a[cfg.allocKey]] = x.data.nomor; }).catch(() => { })));
         if (alive() && S.F.status !== "draft") drawPanel();
       } catch (e) { toast(e.message); }
     }
@@ -147,7 +147,7 @@ function payScreen(cfg) {
       const F = S.F;
       if (F.status !== "draft") {   // dokumen terkunci: tampilkan alokasi yang tersimpan
         const al = F.alokasi || [], tot = al.reduce((s, a) => s + u4(a.nominal), 0), nom = u4(F.nominal), rek = bankName(F.rekening_id);
-        box.innerHTML = `<div class="cols"><div class="card"><h3>Dialokasikan ke faktur</h3>${al.length ? `<div class="tw"><table><thead><tr><th>Faktur</th><th class="num">Dialokasi</th></tr></thead><tbody>${al.map(a => `<tr><td>${esc(S.names[a.purchase_invoice_id] || "Faktur #" + a.purchase_invoice_id)}</td><td class="num">${rp(u4(a.nominal) / 1e4)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">${F.status === "posted" ? "Alokasi ditentukan otomatis saat posting; lihat faktur terkait untuk rinciannya." : "Belum ada alokasi tersimpan (otomatis saat posting)."}</div>`}
+        box.innerHTML = `<div class="cols"><div class="card"><h3>Dialokasikan ke faktur</h3>${al.length ? `<div class="tw"><table><thead><tr><th>Faktur</th><th class="num">Dialokasi</th></tr></thead><tbody>${al.map(a => `<tr><td>${esc(S.names[a[cfg.allocKey]] || "Faktur #" + a[cfg.allocKey])}</td><td class="num">${rp(u4(a.nominal) / 1e4)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">${F.status === "posted" ? "Alokasi ditentukan otomatis saat posting; lihat faktur terkait untuk rinciannya." : "Belum ada alokasi tersimpan (otomatis saat posting)."}</div>`}
           ${F.status === "void" ? `<div class="warn i">Dokumen di-void; sisa tagihan faktur dikembalikan dan jurnal pembalik dibuat.</div>` : ""}</div>
           <div class="card"><h3>Ringkasan</h3><div class="sum"><div><span>${esc(cfg.nomLabel)}</span><b class="num">${rp(nom / 1e4)}</b></div>${al.length ? `<div><span>Dialokasikan</span><span class="num">${rp(tot / 1e4)}</span></div>` : ""}</div>
           <h3 style="margin-top:14px">Jurnal</h3>${jurnal(rek, nom)}</div></div>`;
@@ -158,7 +158,7 @@ function payScreen(cfg) {
       if (!F.contact_id) body = `<div class="empty">Pilih ${esc(cfg.pihak.toLowerCase())} untuk melihat faktur yang terbuka.</div>`;
       else if (S.openErr) body = `<div class="warn e">${esc(S.openErr)} <a class="lk" id="ro">Coba lagi</a></div>`;
       else if (!o) body = `<div class="empty">Memuat faktur terbuka…</div>`;
-      else if (!c.A.length) body = `<div class="empty">${esc(cfg.pihak)} ini tidak punya faktur terbuka. Pembayaran tidak bisa diposting karena kelebihan bayar (uang muka) belum didukung.</div>`;
+      else if (!c.A.length) body = `<div class="empty">${esc(cfg.pihak)} ini tidak punya faktur terbuka. ${esc(cfg.kata)} tidak bisa diposting karena kelebihan (uang muka) belum didukung.</div>`;
       else body = `<div class="tw"><table><thead><tr><th>Faktur</th><th>Jatuh tempo</th><th class="num">Sisa tagihan</th><th class="num">Dialokasi</th><th class="num">Sisa setelah</th></tr></thead><tbody>
         ${c.A.map(x => `<tr><td>${esc(x.r.nomor || "#" + x.r.id)}${x.r.no_faktur_pemasok ? `<div style="color:var(--mut);font-size:12px">${esc(x.r.no_faktur_pemasok)}</div>` : ""}</td><td>${esc(x.r.jatuh_tempo)}</td><td class="num">${rp(x.sisa / 1e4)}</td>
           <td class="num">${F.mode === "auto" ? rp(x.a / 1e4) : `<input type="number" min="0" step="any" style="width:130px;text-align:right" data-n="${x.r.id}" value="${esc(F.man[x.r.id] == null ? "" : F.man[x.r.id])}" aria-label="Alokasi ${esc(x.r.nomor || x.r.id)}">`}</td>
@@ -170,7 +170,10 @@ function payScreen(cfg) {
       drawSide();
     }
 
-    function jurnal(rek, nom) { return `<div class="jp"><div><span>Dr Utang Usaha</span><b class="num">${rp(nom / 1e4)}</b></div><div class="k"><span>Cr ${esc(rek)}</span><span class="num">${rp(nom / 1e4)}</span></div></div>`; }
+    function jurnal(rek, nom) {
+      const a = cfg.masuk ? [rek, "Piutang Usaha"] : ["Utang Usaha", rek];   // [debit, kredit]
+      return `<div class="jp"><div><span>Dr ${esc(a[0])}</span><b class="num">${rp(nom / 1e4)}</b></div><div class="k"><span>Cr ${esc(a[1])}</span><span class="num">${rp(nom / 1e4)}</span></div></div>`;
+    }
 
     /* bagian yang berubah tiap ketikan: peringatan, ringkasan, jurnal, kolom "sisa setelah" */
     function drawSide() {
@@ -213,7 +216,7 @@ function payScreen(cfg) {
 
     function payload() {
       const F = S.F, o = { tanggal: F.tanggal, contact_id: payInt(F.contact_id), rekening_id: payInt(F.rekening_id), nominal: f4(u4(F.nominal)), memo: F.memo ? F.memo : null, allocations: [] };
-      if (F.mode === "man") o.allocations = Object.keys(F.man).filter(id => u4(F.man[id]) > 0).map(id => ({ purchase_invoice_id: +id, nominal: f4(u4(F.man[id])) }));
+      if (F.mode === "man") o.allocations = Object.keys(F.man).filter(id => u4(F.man[id]) > 0).map(id => ({ [cfg.allocKey]: +id, nominal: f4(u4(F.man[id])) }));
       if (F.id) o.version = F.version;
       return o;
     }
@@ -234,7 +237,7 @@ function payScreen(cfg) {
         let id = F.id;
         if (!id || S.dirty) {
           const body = payload(), r = id ? await API.put(cfg.path + "/" + id, body) : await API.post(cfg.path, body);
-          id = r.data.id; S.dirty = false; S.F = payFromServer(r.data); saved = true;
+          id = r.data.id; S.dirty = false; S.F = payFromServer(r.data, cfg); saved = true;
         }
         if (thenPost) {
           const r = await API.post("/documents/" + cfg.docType + "/" + id + "/post");
@@ -277,6 +280,12 @@ const PAYMENTS = {
   pembayaran_pembelian: {
     path: "/purchase-payments", openPath: "/purchase-payments/open-invoices", invPath: "/purchase-invoices", docType: "purchase_payment",
     noun: "pembayaran pembelian", baru: "Pembayaran baru", pihak: "Pemasok", partyPath: "/suppliers?limit=100", rekLabel: "Rekening pembayaran", nomLabel: "Nominal dibayar",
+    allocKey: "purchase_invoice_id", kata: "Pembayaran", masuk: false,
+  },
+  penerimaan_penjualan: {
+    path: "/sales-receipts", openPath: "/sales-receipts/open-invoices", invPath: "/sales-invoices", docType: "sales_receipt",
+    noun: "penerimaan penjualan", baru: "Penerimaan baru", pihak: "Pelanggan", partyPath: "/customers?limit=100", rekLabel: "Rekening penerimaan", nomLabel: "Nominal diterima",
+    allocKey: "sales_invoice_id", kata: "Penerimaan", masuk: true,
   },
 };
 Object.keys(PAYMENTS).forEach(slug => { SCREENS[slug] = payScreen(PAYMENTS[slug]); });

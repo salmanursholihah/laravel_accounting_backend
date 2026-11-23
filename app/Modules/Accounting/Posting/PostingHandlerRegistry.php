@@ -22,4 +22,13 @@ final class PostingHandlerRegistry
     {
         return isset($this->handlers[$docType]);
     }
+
+    /** @return list<string> kode jenis dokumen yang sudah terdaftar (urut abjad) */
+    public function types(): array
+    {
+        $t = array_keys($this->handlers);
+        sort($t);
+
+        return $t;
+    }
 }

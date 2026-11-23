@@ -30,3 +30,7 @@ Kategori Aset, Aset Tetap, penyusutan garis lurus idempoten per periode (pratinj
 Belum: disposisi, saldo menurun, perubahan/pindah aset, aset fiskal, migrasi aset lama, pembatalan penyusutan. Lihat DECISIONS.md.
 
 - 7D-2 Disposisi Aset: ditulis, belum terverifikasi tes (lihat CHANGELOG).
+- 7D-3a Lokasi, Pindah Aset, Saldo Menurun: ditulis, belum terverifikasi tes.
+- 7D-3b1 Pembatalan Penyusutan per periode: ditulis, belum terverifikasi tes.
+- 7D-3b2 Perubahan Aset (renovasi, koreksi umur, perubahan residu): ditulis, belum terverifikasi tes.
+- 7D-3b3 Migrasi aset lama dengan akumulasi awal: ditulis, belum terverifikasi tes. Disposisi aset lama belum disesuaikan.

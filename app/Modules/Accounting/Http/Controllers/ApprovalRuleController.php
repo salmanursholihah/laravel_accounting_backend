@@ -23,7 +23,19 @@ class ApprovalRuleController extends Controller
 
     public function index(): JsonResponse
     {
-        return response()->json(['data' => ApprovalRule::query()->orderBy('doc_type')->orderBy('aksi')->get()->map(fn ($r) => $this->present($r))->values()]);
+        $rules = ApprovalRule::query()->orderBy('doc_type')->orderBy('aksi')->get();
+        $names = $this->roleNames($rules->pluck('approver_role_id')->all());
+
+        return response()->json(['data' => $rules->map(fn ($r) => $this->present($r, $names))->values()]);
+    }
+
+    /** Pilihan untuk form aturan: role yang boleh dipilih (bawaan sistem + milik perusahaan) dan jenis dokumen yang sudah terdaftar. */
+    public function options(PostingHandlerRegistry $handlers, CurrentCompany $current): JsonResponse
+    {
+        $roles = Role::query()->where(fn ($q) => $q->whereNull('company_id')->orWhere('company_id', $current->id()))
+            ->orderBy('nama')->get(['id', 'nama'])->map(fn ($r) => ['id' => (int) $r->id, 'nama' => $r->nama])->values();
+
+        return response()->json(['data' => ['roles' => $roles, 'doc_types' => $handlers->types()]]);
     }
 
     public function store(Request $request, PostingHandlerRegistry $handlers, CurrentCompany $current, AuditLogger $audit): JsonResponse
@@ -98,11 +110,22 @@ class ApprovalRuleController extends Controller
         return $d;
     }
 
-    private function present(ApprovalRule $r): array
+    /** @param array<int,string>|null $names peta id role -> nama (satu query per daftar); null = cari sendiri */
+    private function present(ApprovalRule $r, ?array $names = null): array
     {
+        $names ??= $this->roleNames([$r->approver_role_id]);
+
         return [
             'id' => $r->id, 'doc_type' => $r->doc_type, 'aksi' => $r->aksi, 'kondisi_json' => $r->kondisi_json,
-            'approver_role_id' => $r->approver_role_id, 'is_aktif' => $r->is_aktif,
+            'approver_role_id' => $r->approver_role_id, 'approver_role_nama' => $names[(int) $r->approver_role_id] ?? null, 'is_aktif' => $r->is_aktif,
         ];
+    }
+
+    /** @param list<int|null> $ids @return array<int,string> */
+    private function roleNames(array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+
+        return $ids === [] ? [] : Role::query()->whereIn('id', $ids)->pluck('nama', 'id')->all();
     }
 }

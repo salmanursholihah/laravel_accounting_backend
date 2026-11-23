@@ -347,8 +347,20 @@ class BankReconciliationService
         $buku = $this->bookQuery($rec, $bank)->select('jl.id', 'jl.tanggal', 'jl.debit', 'jl.kredit', 'jl.memo as line_memo', 'j.nomor', 'j.memo as journal_memo')->orderBy('jl.tanggal')->orderBy('jl.id')->limit(500)->get()
             ->map(fn ($b) => ['journal_line_id' => (int) $b->id, 'tanggal' => $b->tanggal, 'nomor_jurnal' => $b->nomor, 'memo' => $b->journal_memo ?: $b->line_memo, 'arah' => self::arahBuku($b), 'nominal' => Money::round((string) self::nominalBuku($b), 4)])->values()->all();
 
-        $item = DB::table('reconciliation_items')->where('company_id', $this->current->id())->where('bank_reconciliation_id', $id)->orderBy('id')->limit(500)->get()
-            ->map(fn ($i) => ['id' => (int) $i->id, 'bank_statement_line_id' => $i->bank_statement_line_id ? (int) $i->bank_statement_line_id : null, 'journal_line_id' => $i->journal_line_id ? (int) $i->journal_line_id : null, 'tipe_cocok' => $i->tipe_cocok, 'skor' => $i->skor !== null ? (string) $i->skor : null])->values()->all();
+        // Pasangan yang sudah cocok, dengan rincian kedua sisinya (kolom tambahan; kunci lama tidak berubah).
+        $item = DB::table('reconciliation_items as ri')
+            ->leftJoin('bank_statement_lines as sl', fn ($x) => $x->on('sl.id', '=', 'ri.bank_statement_line_id')->on('sl.company_id', '=', 'ri.company_id'))
+            ->leftJoin('journal_lines as jl', fn ($x) => $x->on('jl.id', '=', 'ri.journal_line_id')->on('jl.company_id', '=', 'ri.company_id'))
+            ->leftJoin('journals as j', fn ($x) => $x->on('j.id', '=', 'jl.journal_id')->on('j.company_id', '=', 'jl.company_id'))
+            ->where('ri.company_id', $this->current->id())->where('ri.bank_reconciliation_id', $id)
+            ->select('ri.id', 'ri.bank_statement_line_id', 'ri.journal_line_id', 'ri.tipe_cocok', 'ri.skor', 'sl.line_no', 'sl.tanggal as koran_tanggal', 'sl.deskripsi as koran_deskripsi', 'sl.debit as koran_debit', 'sl.kredit as koran_kredit', 'jl.tanggal as jurnal_tanggal', 'jl.debit as jurnal_debit', 'jl.kredit as jurnal_kredit', 'jl.memo as line_memo', 'j.nomor as nomor_jurnal', 'j.memo as journal_memo')
+            ->orderBy('ri.id')->limit(500)->get()
+            ->map(fn ($i) => [
+                'id' => (int) $i->id, 'bank_statement_line_id' => $i->bank_statement_line_id ? (int) $i->bank_statement_line_id : null, 'journal_line_id' => $i->journal_line_id ? (int) $i->journal_line_id : null,
+                'tipe_cocok' => $i->tipe_cocok, 'skor' => $i->skor !== null ? (string) $i->skor : null,
+                'koran' => $i->bank_statement_line_id ? ['line_no' => (int) $i->line_no, 'tanggal' => $i->koran_tanggal, 'deskripsi' => $i->koran_deskripsi, 'arah' => self::arahKoran((object) ['debit' => $i->koran_debit, 'kredit' => $i->koran_kredit]), 'nominal' => Money::round((string) self::nominalKoran((object) ['debit' => $i->koran_debit, 'kredit' => $i->koran_kredit]), 4)] : null,
+                'buku' => $i->journal_line_id ? ['tanggal' => $i->jurnal_tanggal, 'nomor_jurnal' => $i->nomor_jurnal, 'memo' => $i->journal_memo ?: $i->line_memo, 'arah' => self::arahBuku((object) ['debit' => $i->jurnal_debit, 'kredit' => $i->jurnal_kredit]), 'nominal' => Money::round((string) self::nominalBuku((object) ['debit' => $i->jurnal_debit, 'kredit' => $i->jurnal_kredit]), 4)] : null,
+            ])->values()->all();
 
         return ['koran' => $koran, 'buku' => $buku, 'item' => $item];
     }

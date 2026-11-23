@@ -53,7 +53,7 @@
 - Field keuangan aset (kategori, tanggal, harga, residu, umur) terkunci setelah ada jadwal; hanya nama dan keterangan yang bisa diubah. Akun Kategori Aset terkunci setelah dipakai aset.
 - Hak: kategori memakai fitur `kategori_aset`, aset `aset_tetap` (Admin = C), menjalankan penyusutan memakai hak khusus `tutup_periode` (Owner, Akuntan), sama dengan Proses Akhir Bulan.
 - Kolom `jenis` ('fiskal') disiapkan di jadwal tetapi belum dipakai.
-- Belum ada pembatalan penyusutan. Jurnal penyusutan yang di-void lewat Jurnal Umum tidak membatalkan baris jadwalnya.
+- (diganti 7D-3b1) Pembatalan penyusutan kini ada. Jurnal penyusutan yang di-void lewat Jurnal Umum tetap TIDAK menghapus baris jadwalnya; pakai Pembatalan Penyusutan.
 - Penyusutan otomatis lewat scheduler tidak dibuat (usulan 2 diterima: manual per periode).
 
 ## 7D-2 Disposisi Aset (keputusan yang saya ambil, mohon dikonfirmasi)
@@ -67,3 +67,42 @@
    karena belum ada pembatalan penyusutan) atau jurnal penerimaan sudah direkonsiliasi bank.
 7. Satu disposisi aktif per aset, dijaga UNIQUE pada kolom turunan `aktif_key` (NULL bila void).
 8. Jurnal disposisi tidak melewati gate approval: modul Approval tidak ada di zip ini. Aturan approval bawaan `asset_disposal` (Tahap 7) berlaku begitu modul itu terpasang.
+
+## 7D-3a (keputusan yang saya ambil, mohon dikonfirmasi)
+1. Tarif saldo menurun disimpan dalam PERSEN per tahun (0 < tarif <= 100, 6 desimal); bulanan = nilai buku awal x tarif / 1200, dipotong ke 4 desimal. Bulan ke-umur menutup sisa sampai residu (ALG-08).
+2. Metode/tarif tidak bisa diubah setelah aset punya jadwal penyusutan (sama dengan field keuangan lain); perubahan lewat Perubahan Aset (7D-3b).
+3. Lokasi: pohon maksimum 8 tingkat, siklus ditolak, lokasi berisi aset aktif tidak bisa dinonaktifkan, lokasi yang pernah dipakai tidak bisa dihapus (nonaktifkan saja).
+4. Pindah Aset: tanpa jurnal dan tanpa status draf; riwayat hanya ditambah. Lokasi awal aset diisi saat membuat aset (tanpa baris riwayat). Perubahan location_id lewat update aset sengaja tidak tersedia agar semua perpindahan tercatat.
+5. Hak: master lokasi dan Pindah Aset memakai fitur `pindah_aset`; laporan memakai `aset_per_lokasi`. Laporan Aset per Lokasi hanya aset aktif, per lokasi langsung (tanpa roll-up ke induk), nilai buku = harga - akumulasi terakhir.
+
+## 7D-3b1 Pembatalan Penyusutan (keputusan yang saya ambil, mohon dikonfirmasi)
+1. Void bekerja per PERIODE (semua kategori sekaligus), bukan per aset atau per kategori. Alasan wajib. Hak: fitur khusus `tutup_periode` (sama dengan menjalankan penyusutan).
+2. Periode harus Open; periode Closed ditolak (`period_closed`), buka kembali dulu. Jurnal pembalik memakai tanggal asli (akhir periode) karena periodenya Open.
+3. Hanya periode TERAKHIR per aset yang boleh dibatalkan: bila ada aset yang ikut sudah punya jadwal di periode sesudahnya, ditolak (`later_depreciation_exists`).
+4. Ditolak bila ada aset yang dilepas pada bulan itu atau sesudahnya (`asset_disposed`), karena akumulasi sudah dipakai disposisi; void disposisinya dulu.
+5. Jurnal dibalik lewat JournalService::reverse (jurnal asli tetap ada). Jurnal yang sudah dibalik lewat Jurnal Umum dilewati tanpa error.
+6. Baris `depreciation_schedules` dan `depreciation_runs` DIHAPUS (bukan ditandai void) supaya UNIQUE uq_dep_run/uq_dep_sched tidak menghalangi jalan ulang; jejak = jurnal pembalik + audit_logs (aksi `void`, snapshot run_ids dan total). Alternatif (kolom void + ubah UNIQUE) butuh migrasi; bilang bila Anda lebih suka itu.
+7. Setelah void, field keuangan aset terbuka lagi (aturan "terkunci setelah ada jadwal" berlaku per keberadaan jadwal).
+
+## 7D-3b2 Perubahan Aset (keputusan Anda + yang saya ambil)
+Keputusan Anda: (1) berlaku mulai BULAN BERIKUTNYA setelah bulan tanggal dokumen; (2) DITOLAK bila periode sesudahnya sudah disusutkan.
+1. Jenis perubahan: tambahan harga (renovasi, ada jurnal Dr Aset // Cr Kas/Bank/Hutang), umur baru (total bulan), residu baru. Revaluasi tidak termasuk.
+2. Syarat posting: aset aktif; penyusutan sampai bulan dokumen LENGKAP (`depreciation_not_run`); tidak ada penyusutan sesudah bulan dokumen (`depreciation_after_change`, batalkan lewat Pembatalan Penyusutan); aset belum habis disusutkan pada bulan dokumen (`asset_fully_depreciated`).
+3. Rumus: bulan yang sudah disusutkan tidak diubah. Mulai bulan ke-n0 (n0 = bulan dokumen + 1): garis lurus = (harga baru - residu baru - akumulasi) / (umur baru - (n0 - 1)), dipotong 4 desimal; bulan terakhir menutup sisa. Saldo menurun tetap memakai rumus nilai buku awal x tarif; harga/umur barunya otomatis terpakai. Penanda: `fixed_assets.susut_rebase_bulan`.
+4. Validasi: umur baru >= n0; residu baru < harga baru; akumulasi <= dasar baru (`accumulated_exceeds_base`); minimal satu perubahan (`no_change`). Akun sumber wajib bila ada tambahan harga: akun aset atau kewajiban, aktif, bukan induk.
+5. Koreksi tanpa renovasi tidak membuat jurnal (hanya nomor dan status).
+6. Void memulihkan snapshot (harga, residu, umur, penanda) yang disimpan di dokumen. Ditolak bila: ada perubahan yang lebih baru atas aset yang sama (void berurutan terbalik), ada penyusutan sejak bulan berlaku, aset sudah dilepas, atau jurnal renovasi sudah direkonsiliasi.
+7. Hak: fitur `perubahan_aset_tetap` (Admin = C, Akuntan = F); Posting/Void lewat `documents/asset_change/{id}/post|void`. Penomoran `asset_change` (prefix PAT) ditambah di config/numbering.php.
+8. Disposisi memakai harga/umur aset terkini, jadi sesudah renovasi nilai buku disposisi ikut harga baru.
+
+## 7D-3b3 Migrasi aset lama (keputusan yang saya ambil, mohon dikonfirmasi)
+1. Aset lama = tanggal perolehan < `companies.tanggal_mulai_pembukuan`. `akumulasi_awal` WAJIB untuk aset lama (boleh 0, `opening_required`) dan DITOLAK > 0 untuk aset baru (`opening_not_allowed`).
+2. `akumulasi_awal` = akumulasi per AKHIR BULAN SEBELUM bulan mulai pembukuan (bila pembukuan mulai di tengah bulan, bulan itu tetap disusutkan penuh oleh sistem). Angka ini angka pengguna dari buku lama, tidak harus sama dengan garis lurus murni.
+3. `bulan_susut_awal` = selisih bulan dari `tanggal_mulai_susut` sampai bulan mulai pembukuan (min 0). Bulan pertama di sistem = bulan_susut_awal + 1. Tanggal mulai susut tetap dari tanggal perolehan (aturan awal penyusutan berlaku seperti aset biasa), sehingga nomor bulan di jadwal adalah umur aset sebenarnya.
+4. Rumus bulan pertama memakai cabang hitung ulang 7D-3b2: `susut_rebase_bulan` = bulan_susut_awal + 1, jadi bulanan = (harga - residu - akumulasi_awal) / (umur - bulan_susut_awal). Dengan begitu angka akumulasi pengguna dihormati dan nilai buku akhir tetap = residu. Saldo menurun memakai nilai buku awal = harga - akumulasi, tanpa cabang khusus.
+5. Validasi: akumulasi <= dasar (`opening_exceeds_base`); bulan_susut_awal = 0 berarti akumulasi harus 0; bulan_susut_awal >= umur berarti akumulasi harus = dasar (`opening_invalid`). Aset yang sudah habis tidak ikut penyusutan.
+6. TIDAK ada jurnal saldo awal dari modul aset. Saldo akun Aset Tetap dan Akumulasi Penyusutan tetap diisi lewat Saldo Awal (Tahap 2b). Untuk mencocokkan, `GET fixed-assets/opening-summary` memberi total harga dan akumulasi awal per kategori beserta akun kategori. Cocokkan manual; tidak ada pengecekan otomatis ke buku besar (usulan lanjutan).
+7. Harga di ringkasan = harga SEBELUM Perubahan Aset pertama yang diposting (yaitu harga saat pembukuan dimulai).
+8. Perubahan Aset atas aset lama baru boleh pada/ sesudah bulan pertama pembukuan (`change_before_books_start`); sisanya memakai aturan 7D-3b2. Void Perubahan memulihkan `susut_rebase_bulan` ke bulan_susut_awal + 1.
+9. Menutup celah 7D-3b2: field keuangan aset ditolak diubah (`asset_locked`) selama ada Perubahan Aset terposting, walau penyusutan sudah dibatalkan (sebelumnya penanda hitung ulang bisa tertimpa).
+10. BELUM: Disposisi aset lama. DisposalCalculator tidak ada di berkas yang saya terima, jadi tidak saya ubah. Lihat NEXT_SESSION.md.

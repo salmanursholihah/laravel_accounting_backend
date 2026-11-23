@@ -53,3 +53,31 @@ Skema: tidak ada migrasi baru (`period_close_logs` dan `company_settings.kebijak
 - Endpoint `asset-disposals` (daftar, pratinjau, detail, buat, ubah, hapus); Posting/Void lewat `documents/asset_disposal/{id}/post|void`.
 - FixedAssetService: aset berstatus dilepas tidak bisa diubah; aset yang punya disposisi tidak bisa dihapus.
 - Tes: tests/Feature/FixedAssets/AssetDisposalTest.php.
+
+## 7D-3a Lokasi, Pindah Aset, Saldo Menurun (belum terverifikasi tes)
+- Migrasi 2026_11_22_150001: `asset_locations` (pohon, FK komposit), `asset_transfers` (append-only), `fixed_assets.location_id` dan `tarif_tahunan`.
+- `FixedAssets/Locations/*` (AssetLocationService, AssetTransferService), AssetLocationController, routes `asset-locations`, `asset-location-report`, `asset-transfers`.
+- Penyusutan saldo menurun di DepreciationService (nilai buku awal bulan x tarif%/12, bulan terakhir menutup ke residu); metode dan tarif terkunci setelah ada jadwal.
+- Tes: tests/Feature/FixedAssets/AssetLocationTest.php.
+
+## 7D-3b1 Pembatalan Penyusutan (belum terverifikasi tes)
+- `DepreciationService::void()` dan `show()`; `DepreciationController::void/show`.
+- Endpoint: `POST api/v1/periods/{id}/depreciation/void` (body `alasan`; hak `tutup_periode`), `GET api/v1/periods/{id}/depreciation` (ringkasan run per kategori; hak `aset_tetap` view).
+- Pesan `depreciation_after_disposal` di DisposalCalculator kini menyebut Pembatalan Penyusutan.
+- Tes: tests/Feature/FixedAssets/DepreciationVoidTest.php (11 tes).
+
+## 7D-3b2 Perubahan Aset (belum terverifikasi tes)
+- Migrasi 2026_11_23_160001: `asset_changes`, `fixed_assets.susut_rebase_bulan`.
+- `FixedAssets/Changes/*`: AssetChangeCalculator, AssetChangeService (draf, pratinjau), AssetChangePostingHandler (orkestrator ALG-02); model AssetChange; AssetChangeController.
+- Endpoint: `asset-changes` (daftar, `preview`, detail, buat, ubah, hapus); Posting/Void lewat `documents/asset_change/{id}/post|void`.
+- DepreciationService::plan: cabang garis lurus sesudah Perubahan Aset. FixedAssetService: pesan kunci kini menyebut Perubahan Aset. config/numbering.php: `asset_change`.
+- Tes: tests/Feature/FixedAssets/AssetChangeTest.php (14 tes).
+
+## 7D-3b3 Migrasi aset lama dengan akumulasi awal (belum terverifikasi tes)
+- Migrasi 2026_11_24_170001: `fixed_assets.akumulasi_awal` (null = bukan aset lama) dan `fixed_assets.bulan_susut_awal` (default 0).
+- FixedAssetService: aset dengan tanggal perolehan sebelum `companies.tanggal_mulai_pembukuan` kini DITERIMA bila `akumulasi_awal` diisi (sebelumnya ditolak `before_books_start`). Method baru `opening()` dan `openingSummary()`. `akumulasi_awal` masuk FIELD_KEUANGAN.
+- DepreciationService::plan: bulan berurutan dihitung `jumlah jadwal + bulan_susut_awal`; periode yang jatuh sebelum pembukuan dilewati; akumulasi bulan pertama = `akumulasi_awal`.
+- AssetChangeCalculator: syarat kelengkapan penyusutan dan akumulasi memperhitungkan aset lama; tanggal sebelum bulan pertama pembukuan ditolak (`change_before_books_start`).
+- AssetLocationService::report: nilai buku aset lama yang belum punya jadwal = harga - akumulasi awal.
+- Endpoint baru: `GET api/v1/fixed-assets/opening-summary` (hak `aset_tetap` view). `POST/PUT fixed-assets` menerima `akumulasi_awal`.
+- Tes: tests/Feature/FixedAssets/LegacyAssetTest.php (15 tes).

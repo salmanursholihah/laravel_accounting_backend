@@ -72,7 +72,7 @@ function masterScreen(cfg) {
         if (cfg.paged) {
           qs.set("limit", "50");
           if (S.q) qs.set("q", S.q);
-          if (S.aktif !== "") qs.set(cfg.aktifParam || "aktif", S.aktif === "1" ? "1" : "0");
+          if (S.aktif !== "") { if (cfg.statusFilter) qs.set(cfg.statusFilter.param, S.aktif === "1" ? cfg.statusFilter.on : cfg.statusFilter.off); else qs.set(cfg.aktifParam || "aktif", S.aktif === "1" ? "1" : "0"); }  // statusFilter: entitas dengan kolom status teks (mis. karyawan)
           if (more && S.next) qs.set("after_id", S.next);
         }
         const r = await API.get(cfg.path + (qs.toString() ? "?" + qs : ""));

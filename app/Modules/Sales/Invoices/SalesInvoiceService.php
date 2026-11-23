@@ -66,6 +66,7 @@ class SalesInvoiceService
             'lines.*.diskon_persen' => ['nullable', 'regex:/^\d{1,3}(\.\d{1,4})?$/'],
             'lines.*.tax_code_id' => ['nullable', 'integer'],
             'lines.*.warehouse_id' => ['nullable', 'integer'],
+            'lines.*.delivery_line_id' => ['nullable', 'integer'], // B6b: menagih baris Pengiriman
         ];
     }
 
@@ -175,7 +176,10 @@ class SalesInvoiceService
         $inclusive = (bool) ($data['harga_termasuk_pajak'] ?? false);
         $diskonHeader = Money::round((string) ($data['diskon'] ?? '0'));
         $ongkir = Money::round((string) ($data['biaya_kirim'] ?? '0'));
-        $lines = $this->prepareLines($data['lines'] ?? [], $user);
+        $lines = $this->prepareLines($data['lines'] ?? [], $user, (int) $cust->contact_id);
+        if ($inclusive && collect($lines)->contains(fn ($l) => $l['delivery_line_id'] !== null)) {
+            throw new SalesException('Faktur dari Pengiriman memakai harga belum termasuk pajak (sama dengan Pesanan).', 'inclusive_unsupported');
+        }
 
         $calc = $this->taxes->calculate([
             'tanggal' => $tanggal, 'harga_termasuk_pajak' => $inclusive, 'diskon_header' => $diskonHeader, 'ongkir' => $ongkir,
@@ -199,7 +203,25 @@ class SalesInvoiceService
         ], $lines];
     }
 
-    private function prepareLines(array $raw, User $user): array
+    /** Baris Pengiriman yang masih bisa ditagih (GET sales-invoices/billable/{deliveryId}). */
+    public function billable(int $deliveryId): array
+    {
+        $cid = $this->current->id();
+        $d = DB::table('sales_deliveries')->where('company_id', $cid)->where('id', $deliveryId)->first() ?? throw SalesException::notFound('Pengiriman pesanan');
+        if ($d->status !== 'posted') {
+            throw new SalesException('Hanya Pengiriman Posted yang bisa ditagih.', 'delivery_not_posted');
+        }
+        $rows = DB::table('sales_deliveries_lines')->where('company_id', $cid)->where('sales_delivery_id', $deliveryId)->orderBy('line_no')->get();
+
+        return ['delivery' => ['id' => (int) $d->id, 'nomor' => $d->nomor, 'contact_id' => (int) $d->contact_id, 'status_faktur' => $d->status_faktur ?? 'belum'],
+            'lines' => $rows->map(fn ($l) => [
+                'delivery_line_id' => (int) $l->id, 'line_no' => (int) $l->line_no, 'item_id' => (int) $l->item_id, 'deskripsi' => $l->deskripsi, 'unit_id' => $l->unit_id,
+                'qty_dikirim' => (string) $l->qty, 'qty_ditagih' => (string) $l->qty_ditagih, 'qty_sisa_tagih' => Money::sub((string) $l->qty, (string) $l->qty_ditagih),
+                'harga' => (string) $l->harga, 'diskon_persen' => (string) $l->diskon_persen, 'tax_code_id' => $l->tax_code_id,
+            ])->filter(fn ($r) => Money::cmp($r['qty_sisa_tagih'], '0') > 0)->values()->all()];
+    }
+
+    private function prepareLines(array $raw, User $user, int $contactId = 0): array
     {
         if ($raw === []) {
             throw new SalesException('Faktur harus punya minimal satu baris.', 'no_lines');
@@ -210,9 +232,35 @@ class SalesInvoiceService
         $defaultWh = DB::table('warehouses')->where('company_id', $this->current->id())->where('is_default', true)->where('is_aktif', true)->value('id');
 
         $out = [];
+        $dlUsed = [];
         foreach (array_values($raw) as $i => $l) {
             $n = $i + 1;
             $item = null;
+            $dl = null;
+            if (! empty($l['delivery_line_id'])) {
+                $dl = DB::table('sales_deliveries_lines as x')
+                    ->join('sales_deliveries as h', fn ($j) => $j->on('h.id', '=', 'x.sales_delivery_id')->on('h.company_id', '=', 'x.company_id'))
+                    ->where('x.company_id', $this->current->id())->where('x.id', (int) $l['delivery_line_id'])->first(['x.*', 'h.status as h_status', 'h.contact_id as h_contact']);
+                if (! $dl || $dl->h_status !== 'posted') {
+                    throw new SalesException("Baris {$n}: baris pengiriman tidak ditemukan atau belum Posted.", 'delivery_line_invalid');
+                }
+                if ((int) $dl->h_contact !== $contactId) {
+                    throw new SalesException("Baris {$n}: pengiriman milik pelanggan lain.", 'delivery_contact_mismatch');
+                }
+                $sisa = Money::sub((string) $dl->qty, (string) $dl->qty_ditagih);
+                $dlUsed[$dl->id] = Money::add($dlUsed[$dl->id] ?? '0', Money::round((string) ($l['qty'] ?? '0')));
+                if (Money::cmp($dlUsed[$dl->id], $sisa) > 0) {
+                    throw new SalesException("Baris {$n}: qty melebihi sisa yang belum ditagih ({$sisa}).", 'qty_exceeds_delivery');
+                }
+                $l['item_id'] = (int) $dl->item_id;
+                $l['unit_id'] = $dl->unit_id;
+                $l['harga'] = $l['harga'] ?? (string) $dl->harga;
+                $l['diskon_persen'] = $l['diskon_persen'] ?? (string) $dl->diskon_persen;
+                $l['deskripsi'] = $l['deskripsi'] ?? $dl->deskripsi;
+                if (! array_key_exists('tax_code_id', $l)) {
+                    $l['tax_code_id'] = $dl->tax_code_id;
+                }
+            }
             if (! empty($l['item_id'])) {
                 $item = Item::query()->find((int) $l['item_id']) ?? throw new SalesException("Baris {$n}: barang tidak ditemukan.", 'item_not_found');
                 if (! $item->is_aktif) {
@@ -243,11 +291,12 @@ class SalesInvoiceService
             $diskon = Money::round((string) ($l['diskon_persen'] ?? '0'));
 
             // hak ubah harga/diskon (Tahap 2 bagian 4)
-            $hargaMaster = $item ? Money::round((string) $item->harga_jual) : null;
+            $hargaMaster = $dl ? Money::round((string) $dl->harga) : ($item ? Money::round((string) $item->harga_jual) : null);
             if ($hargaMaster !== null && Money::cmp($harga, $hargaMaster) !== 0 && ! $canPrice) {
                 throw new SalesException("Baris {$n}: Anda tidak berhak mengubah harga dari harga jual master.", 'price_forbidden');
             }
-            if (Money::cmp($diskon, '0') > 0) {
+            $diskonAsal = $dl ? Money::round((string) $dl->diskon_persen) : '0';
+            if (Money::cmp($diskon, '0') > 0 && Money::cmp($diskon, $diskonAsal) !== 0) {
                 if (! $canPrice) {
                     throw new SalesException("Baris {$n}: Anda tidak berhak memberi diskon.", 'discount_forbidden');
                 }
@@ -258,7 +307,7 @@ class SalesInvoiceService
 
             $warehouseId = null;
             $unitId = isset($l['unit_id']) && $l['unit_id'] !== null ? (int) $l['unit_id'] : null;
-            if ($item && $item->isBarang()) {
+            if ($item && $item->isBarang() && ! $dl) {
                 $warehouseId = (int) ($l['warehouse_id'] ?? $defaultWh ?? 0);
                 $wh = DB::table('warehouses')->where('company_id', $this->current->id())->where('id', $warehouseId)->first();
                 if (! $wh || ! $wh->is_aktif) {
@@ -280,6 +329,7 @@ class SalesInvoiceService
                 'qty' => $qty, 'unit_id' => $unitId, 'harga' => $harga, 'diskon_persen' => $diskon,
                 'tax_code_id' => $taxId !== null ? (int) $taxId : null, 'jumlah' => '0', 'warehouse_id' => $warehouseId,
                 'qty_terpenuhi' => '0', 'qty_sisa' => '0',
+                'delivery_line_id' => $dl ? (int) $dl->id : null, 'so_line_id' => $dl ? $dl->so_line_id : null, 'hpp_kirim' => '0',
             ];
         }
 

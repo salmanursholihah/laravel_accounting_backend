@@ -291,7 +291,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   console.log("Daftar Laporan (Owner)");
   p = await openRep("Owner", null);
-  ok((await p.locator(".rnav button").count()) === 7, "Owner melihat 7 entri (6 laporan + Histori Akun)");
+  ok((await p.locator(".rnav button").count()) === 10, "Owner melihat 10 entri (9 laporan termasuk Arus Kas, Laporan Penjualan, Laporan Pembelian, + Histori Akun)");
   await p.click("[data-r=bukubesar]"); await p.waitForSelector("#rh #rb .rtb");
   ok((await p.locator(".rnav button.on").innerText()) === "Buku Besar", "klik laporan menandai pilihan");
   await p.click("[data-r=histori_akun]"); await p.waitForSelector("#fa");
