@@ -109,7 +109,7 @@ class BankReconciliationTest extends TestCase
                 ['tanggal' => '2026-10-05', 'deskripsi' => 'BAYAR PT ABADI', 'debit' => '2000000'],
                 ['tanggal' => '2026-10-31', 'deskripsi' => 'BIAYA ADMIN', 'debit' => '150000'],
             ],
-        ], $this->owner)->id;
+        ], $this->owner)['id'];
     }
 
     /** Buku: +5.000.000 (02/10), -2.000.000 (05/10), -1.000.000 (30/10, belum di koran = transaksi beredar). */
@@ -189,7 +189,7 @@ class BankReconciliationTest extends TestCase
         $st = (int) app(BankStatementService::class)->create([
             'bank_account_id' => $this->bca->id, 'periode_mulai' => '2026-10-01', 'periode_selesai' => '2026-10-31', 'saldo_awal' => '0', 'saldo_akhir' => '2000000',
             'baris' => [['tanggal' => '2026-10-02', 'deskripsi' => 'SETOR A', 'kredit' => '1000000'], ['tanggal' => '2026-10-04', 'deskripsi' => 'SETOR B', 'kredit' => '1000000']],
-        ], $this->owner)->id;
+        ], $this->owner)['id'];
         $rec = $this->svc()->create($st, $this->owner);
 
         $this->svc()->autoMatch($rec->id, null, $this->owner);
@@ -205,7 +205,7 @@ class BankReconciliationTest extends TestCase
         $st = (int) app(BankStatementService::class)->create([
             'bank_account_id' => $this->bca->id, 'periode_mulai' => '2026-10-01', 'periode_selesai' => '2026-10-31', 'saldo_awal' => '0', 'saldo_akhir' => '800000',
             'baris' => [['tanggal' => '2026-10-02', 'deskripsi' => 'SETOR', 'kredit' => '800000']],
-        ], $this->owner)->id;
+        ], $this->owner)['id'];
         $rec = $this->svc()->create($st, $this->owner);
 
         $r = $this->svc()->suggest($rec->id);
@@ -313,7 +313,7 @@ class BankReconciliationTest extends TestCase
         $st = (int) app(BankStatementService::class)->create([
             'bank_account_id' => $this->bca->id, 'periode_mulai' => '2026-10-01', 'periode_selesai' => '2026-10-31', 'saldo_awal' => '0', 'saldo_akhir' => '100',
             'baris' => [['tanggal' => '2026-10-03', 'deskripsi' => 'BUNGA', 'kredit' => '100']],
-        ], $this->owner)->id;
+        ], $this->owner)['id'];
         $rec = $this->svc()->create($st, $this->owner);
         $f = $this->svc()->figures($rec);
 

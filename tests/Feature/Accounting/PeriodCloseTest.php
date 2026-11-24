@@ -82,7 +82,7 @@ class PeriodCloseTest extends TestCase
     {
         return app(GeneralJournalService::class)->createGeneral([
             'tanggal' => $tanggal, 'memo' => 'uji',
-            'baris' => [
+            'lines' => [
                 ['account_id' => $this->acc($dr), 'debit' => $nominal, 'kredit' => '0'],
                 ['account_id' => $this->acc($cr), 'debit' => '0', 'kredit' => $nominal],
             ],

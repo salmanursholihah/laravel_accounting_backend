@@ -50,7 +50,7 @@ class StockRecalcService
         return DB::table('stock_balances as b')
             ->join('items as i', fn ($j) => $j->on('i.id', '=', 'b.item_id')->on('i.company_id', '=', 'b.company_id'))
             ->join('warehouses as w', fn ($j) => $j->on('w.id', '=', 'b.warehouse_id')->on('w.company_id', '=', 'b.company_id'))
-            ->where('b.company_id', $cid)->where('b.perlu_hitung_ulang', true)->orderBy('b.hitung_ulang_dari')->orderBy('b.id')
+            ->where('b.company_id', $cid)->where('b.perlu_hitung_ulang', true)->orderBy('b.hitung_ulang_dari')->orderBy('b.item_id')->orderBy('b.warehouse_id')
             ->get(['b.item_id', 'b.warehouse_id', 'i.kode as item_kode', 'w.kode as gudang_kode', 'b.hitung_ulang_dari'])
             ->map(fn ($r) => ['item_id' => (int) $r->item_id, 'warehouse_id' => (int) $r->warehouse_id, 'item_kode' => $r->item_kode,
                 'gudang_kode' => $r->gudang_kode, 'hitung_ulang_dari' => $r->hitung_ulang_dari ? (string) $r->hitung_ulang_dari : null])
