@@ -4,6 +4,7 @@ use App\Modules\Accounting\Http\Controllers\AccountController;
 use App\Modules\Accounting\Http\Controllers\AgingReportController;
 use App\Modules\Accounting\Http\Controllers\ApprovalController;
 use App\Modules\Accounting\Http\Controllers\ApprovalRuleController;
+use App\Modules\Accounting\Http\Controllers\CashFlowController;
 use App\Modules\Accounting\Http\Controllers\DashboardController;
 use App\Modules\Accounting\Http\Controllers\DocumentPostingController;
 use App\Modules\Accounting\Http\Controllers\FinancialReportController;
@@ -14,6 +15,7 @@ use App\Modules\Accounting\Http\Controllers\OpeningBalanceController;
 use App\Modules\Accounting\Http\Controllers\PaymentTermController;
 use App\Modules\Accounting\Http\Controllers\PeriodController;
 use App\Modules\Accounting\Http\Controllers\PeriodCloseController;
+use App\Modules\Accounting\Http\Controllers\SalesPurchaseReportController;
 use App\Modules\Accounting\Http\Controllers\SystemAccountController;
 use App\Modules\Accounting\Http\Controllers\TaxCodeController;
 use Illuminate\Support\Facades\Route;
@@ -83,6 +85,9 @@ Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(f
     Route::get('reports/general-ledger', [FinancialReportController::class, 'generalLedger'])->middleware('feature:laporan_keuangan,view');
     // 6C Umur piutang/utang: Owner/Admin/Akuntan + Kasir (piutang) + Purchasing (utang)
     Route::get('reports/ar-aging', [AgingReportController::class, 'receivables'])->middleware('feature:umur_piutang,view');
+    Route::get('reports/cash-flow', CashFlowController::class)->middleware('feature:laporan_keuangan,view');
+    Route::get('reports/sales', [SalesPurchaseReportController::class, 'sales'])->middleware('feature:umur_piutang,view');
+    Route::get('reports/purchases', [SalesPurchaseReportController::class, 'purchases'])->middleware('feature:umur_utang,view');
     Route::get('reports/ap-aging', [AgingReportController::class, 'payables'])->middleware('feature:umur_utang,view');
     // 6D Dashboard: widget ditentukan izin user di DashboardService
     Route::get('dashboard', [DashboardController::class, 'show'])->middleware('feature:dashboard,view');

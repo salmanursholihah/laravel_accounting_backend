@@ -159,7 +159,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   let n = await nav(p);
   ok(n.includes("Arus Kas") && n.includes("Laporan Penjualan") && n.includes("Laporan Pembelian"), "Owner melihat Arus Kas, Laporan Penjualan, Laporan Pembelian");
   ok(n.includes("Neraca Saldo") && n.includes("Umur Piutang"), "laporan lama tetap ada");
-  ok((await text(p, "#pg")).includes("SPT PPN belum punya layar") && !(await text(p, "#pg")).includes("Arus Kas, Penjualan, Pembelian"), "catatan kaki lama diperbarui: hanya SPT PPN yang belum ada");
+  const pgt = await text(p, "#pg");   // b9.js (Batch E) memasang SPT ke RREPORTS: catatan "SPT PPN belum punya layar" lalu dihapus oleh pembungkus report2.js; tanpa b9.js catatan itu tetap ada
+  ok(!pgt.includes("Arus Kas, Penjualan, Pembelian") && (pgt.includes("SPT PPN belum punya layar") || !pgt.includes("belum punya layar")), "catatan kaki lama diperbarui: hanya SPT PPN yang belum ada (atau hilang bila SPT sudah dipasang)");
   const grups = (await p.locator(".rnav h4").allTextContents()).join("|");
   ok(grups.includes("Penjualan") && grups.includes("Pembelian"), "grup Penjualan dan Pembelian di navigasi");
 

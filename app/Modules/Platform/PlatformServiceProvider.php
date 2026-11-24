@@ -24,5 +24,6 @@ class PlatformServiceProvider extends ServiceProvider
         $router->aliasMiddleware('feature', RequireFeature::class);
 
         $this->loadRoutesFrom(__DIR__ . '/routes.php');
+        $this->loadRoutesFrom(__DIR__ . '/routes_access.php');
     }
 }

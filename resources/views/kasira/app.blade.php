@@ -15,7 +15,8 @@
 </div>
 <div class="ov" id="ov"><div class="dlg" id="dlg"></div></div><div class="toast" id="ts"></div>
 
-{{-- Urutan penting: katalog fitur, klien API, pembantu dasar, lalu shell. Layar baru ditambahkan setelah shell.js. --}}
+{{-- Urutan penting: katalog fitur, klien API, pembantu dasar, lalu shell. Layar baru ditambahkan setelah shell.js.
+   Dependensi: report2 dan histbank setelah report; retur, payroll, recurring, akses setelah invoice; hr setelah master; cetak setelah akses. --}}
 <script src="{{ asset('kasira/js/features.js') }}?v={{ filemtime(public_path('kasira/js/features.js')) }}"></script>
 <script src="{{ asset('kasira/js/api.js') }}?v={{ filemtime(public_path('kasira/js/api.js')) }}"></script>
 <script src="{{ asset('kasira/js/core.js') }}?v={{ filemtime(public_path('kasira/js/core.js')) }}"></script>
@@ -30,6 +31,8 @@
 <script src="{{ asset('kasira/js/screens/persediaan.js') }}?v={{ filemtime(public_path('kasira/js/screens/persediaan.js')) }}"></script>
 <script src="{{ asset('kasira/js/screens/pembelian.js') }}?v={{ filemtime(public_path('kasira/js/screens/pembelian.js')) }}"></script>
 <script src="{{ asset('kasira/js/screens/report.js') }}?v={{ filemtime(public_path('kasira/js/screens/report.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/report2.js') }}?v={{ filemtime(public_path('kasira/js/screens/report2.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/histbank.js') }}?v={{ filemtime(public_path('kasira/js/screens/histbank.js')) }}"></script>
 <script src="{{ asset('kasira/js/screens/stock.js') }}?v={{ filemtime(public_path('kasira/js/screens/stock.js')) }}"></script>
 <script src="{{ asset('kasira/js/screens/closing.js') }}?v={{ filemtime(public_path('kasira/js/screens/closing.js')) }}"></script>
 <script src="{{ asset('kasira/js/screens/bank.js') }}?v={{ filemtime(public_path('kasira/js/screens/bank.js')) }}"></script>
@@ -41,5 +44,11 @@
 <script src="{{ asset('kasira/js/screens/numbering.js') }}?v={{ filemtime(public_path('kasira/js/screens/numbering.js')) }}"></script>
 <script src="{{ asset('kasira/js/screens/opening.js') }}?v={{ filemtime(public_path('kasira/js/screens/opening.js')) }}"></script>
 <script src="{{ asset('kasira/js/screens/preferensi.js') }}?v={{ filemtime(public_path('kasira/js/screens/preferensi.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/retur.js') }}?v={{ filemtime(public_path('kasira/js/screens/retur.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/hr.js') }}?v={{ filemtime(public_path('kasira/js/screens/hr.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/payroll.js') }}?v={{ filemtime(public_path('kasira/js/screens/payroll.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/recurring.js') }}?v={{ filemtime(public_path('kasira/js/screens/recurring.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/akses.js') }}?v={{ filemtime(public_path('kasira/js/screens/akses.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/cetak.js') }}?v={{ filemtime(public_path('kasira/js/screens/cetak.js')) }}"></script>
 </body>
 </html>

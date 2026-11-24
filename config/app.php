@@ -169,6 +169,9 @@ return [
         App\Providers\EventServiceProvider::class,
         App\Providers\RouteServiceProvider::class,
 
+        App\Modules\Sales\SalesB9ServiceProvider::class,
+        App\Modules\Purchasing\PurchasingB5ServiceProvider::class,
+        App\Modules\Stock\StockB8ServiceProvider::class,
         /*
          * Modul aplikasi (urutan penting: Platform dulu, lalu Accounting)
          */
