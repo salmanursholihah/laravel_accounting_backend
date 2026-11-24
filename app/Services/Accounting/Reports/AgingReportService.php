@@ -66,10 +66,10 @@ class AgingReportService
                 'kode' => $r->kontak_kode, 'nama' => $r->kontak_nama ?? '(tanpa kontak)',
                 'buckets' => $this->emptyBuckets(), 'total' => '0.0000', 'jumlah_faktur' => 0, 'faktur' => [],
             ];
-            $contacts[$key]['buckets'][$bucket] = Money::add($contacts[$key]['buckets'][$bucket], $sisa);
-            $contacts[$key]['total'] = Money::add($contacts[$key]['total'], $sisa);
+            $contacts[$key]['buckets'][$bucket] = Money::round(Money::add($contacts[$key]['buckets'][$bucket], $sisa));
+            $contacts[$key]['total'] = Money::round(Money::add($contacts[$key]['total'], $sisa));
             $contacts[$key]['jumlah_faktur']++;
-            $grand[$bucket] = Money::add($grand[$bucket], $sisa);
+            $grand[$bucket] = Money::round(Money::add($grand[$bucket], $sisa));
 
             if ($mode === 'rinci') {
                 $contacts[$key]['faktur'][] = [
@@ -89,7 +89,7 @@ class AgingReportService
             'mode' => $mode,
             'bucket_keys' => self::BUCKETS,
             'kontak' => $list,
-            'total' => ['buckets' => $grand, 'total' => Money::sum(array_values($grand)), 'jumlah_faktur' => $rows->count()],
+            'total' => ['buckets' => $grand, 'total' => Money::round(Money::sum(array_values($grand))), 'jumlah_faktur' => $rows->count()],
         ];
     }
 

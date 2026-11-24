@@ -80,7 +80,7 @@ class BankReconciliationTest extends TestCase
     /** Penerimaan terposting ke BCA; mengembalikan id baris jurnal bank. */
     private function terima(string $tgl, string $nominal): int
     {
-        $id = (int) app(CashReceiptService::class)->create(['tanggal' => $tgl, 'rekening_id' => $this->bca->id, 'lines' => [['account_id' => $this->acc('7-2000'), 'nominal' => $nominal]]], $this->owner)->id;
+        $id = (int) app(CashReceiptService::class)->create(['tanggal' => $tgl, 'rekening_id' => $this->bca->id, 'baris' => [['account_id' => $this->acc('7-2000'), 'nominal' => $nominal]]], $this->owner)->id;
         $r = app(PostingOrchestrator::class)->post('cash_receipt', $id, $this->owner);
 
         return $this->bankLine($r->journalIds);
@@ -88,7 +88,7 @@ class BankReconciliationTest extends TestCase
 
     private function bayar(string $tgl, string $nominal): int
     {
-        $id = (int) app(CashPaymentService::class)->create(['tanggal' => $tgl, 'rekening_id' => $this->bca->id, 'lines' => [['account_id' => $this->acc('6-2000'), 'nominal' => $nominal]]], $this->owner)->id;
+        $id = (int) app(CashPaymentService::class)->create(['tanggal' => $tgl, 'rekening_id' => $this->bca->id, 'baris' => [['account_id' => $this->acc('6-2000'), 'nominal' => $nominal]]], $this->owner)->id;
         $r = app(PostingOrchestrator::class)->post('cash_payment', $id, $this->owner);
 
         return $this->bankLine($r->journalIds);
@@ -102,9 +102,9 @@ class BankReconciliationTest extends TestCase
     /** Koran Oktober: awal 0; +5.000.000 (02/10), -2.000.000 (05/10), -150.000 biaya admin (31/10); akhir 2.850.000. */
     private function koranOktober(): int
     {
-        return (int) app(BankStatementService::class)->createManual([
+        return (int) app(BankStatementService::class)->create([
             'bank_account_id' => $this->bca->id, 'periode_mulai' => '2026-10-01', 'periode_selesai' => '2026-10-31', 'saldo_awal' => '0', 'saldo_akhir' => '2850000',
-            'lines' => [
+            'baris' => [
                 ['tanggal' => '2026-10-02', 'deskripsi' => 'TRF CV SINAR', 'kredit' => '5000000'],
                 ['tanggal' => '2026-10-05', 'deskripsi' => 'BAYAR PT ABADI', 'debit' => '2000000'],
                 ['tanggal' => '2026-10-31', 'deskripsi' => 'BIAYA ADMIN', 'debit' => '150000'],
@@ -186,9 +186,9 @@ class BankReconciliationTest extends TestCase
     {
         $j1 = $this->terima('2026-10-02', '1000000');
         $j2 = $this->terima('2026-10-04', '1000000');
-        $st = (int) app(BankStatementService::class)->createManual([
+        $st = (int) app(BankStatementService::class)->create([
             'bank_account_id' => $this->bca->id, 'periode_mulai' => '2026-10-01', 'periode_selesai' => '2026-10-31', 'saldo_awal' => '0', 'saldo_akhir' => '2000000',
-            'lines' => [['tanggal' => '2026-10-02', 'deskripsi' => 'SETOR A', 'kredit' => '1000000'], ['tanggal' => '2026-10-04', 'deskripsi' => 'SETOR B', 'kredit' => '1000000']],
+            'baris' => [['tanggal' => '2026-10-02', 'deskripsi' => 'SETOR A', 'kredit' => '1000000'], ['tanggal' => '2026-10-04', 'deskripsi' => 'SETOR B', 'kredit' => '1000000']],
         ], $this->owner)->id;
         $rec = $this->svc()->create($st, $this->owner);
 
@@ -202,9 +202,9 @@ class BankReconciliationTest extends TestCase
     public function test_suggestions_tidak_menulis_apa_pun(): void
     {
         $this->terima('2026-10-04', '800000'); // koran 02/10 vs buku 04/10: skor 0.6 = saran
-        $st = (int) app(BankStatementService::class)->createManual([
+        $st = (int) app(BankStatementService::class)->create([
             'bank_account_id' => $this->bca->id, 'periode_mulai' => '2026-10-01', 'periode_selesai' => '2026-10-31', 'saldo_awal' => '0', 'saldo_akhir' => '800000',
-            'lines' => [['tanggal' => '2026-10-02', 'deskripsi' => 'SETOR', 'kredit' => '800000']],
+            'baris' => [['tanggal' => '2026-10-02', 'deskripsi' => 'SETOR', 'kredit' => '800000']],
         ], $this->owner)->id;
         $rec = $this->svc()->create($st, $this->owner);
 
@@ -306,13 +306,13 @@ class BankReconciliationTest extends TestCase
 
     public function test_jurnal_yang_di_void_tidak_menjadi_kandidat_atau_beredar(): void
     {
-        $idA = (int) app(CashReceiptService::class)->create(['tanggal' => '2026-10-02', 'rekening_id' => $this->bca->id, 'lines' => [['account_id' => $this->acc('7-2000'), 'nominal' => '5000000']]], $this->owner)->id;
+        $idA = (int) app(CashReceiptService::class)->create(['tanggal' => '2026-10-02', 'rekening_id' => $this->bca->id, 'baris' => [['account_id' => $this->acc('7-2000'), 'nominal' => '5000000']]], $this->owner)->id;
         app(PostingOrchestrator::class)->post('cash_receipt', $idA, $this->owner);
         app(PostingOrchestrator::class)->void('cash_receipt', $idA, 'salah input', $this->owner);
 
-        $st = (int) app(BankStatementService::class)->createManual([
+        $st = (int) app(BankStatementService::class)->create([
             'bank_account_id' => $this->bca->id, 'periode_mulai' => '2026-10-01', 'periode_selesai' => '2026-10-31', 'saldo_awal' => '0', 'saldo_akhir' => '100',
-            'lines' => [['tanggal' => '2026-10-03', 'deskripsi' => 'BUNGA', 'kredit' => '100']],
+            'baris' => [['tanggal' => '2026-10-03', 'deskripsi' => 'BUNGA', 'kredit' => '100']],
         ], $this->owner)->id;
         $rec = $this->svc()->create($st, $this->owner);
         $f = $this->svc()->figures($rec);

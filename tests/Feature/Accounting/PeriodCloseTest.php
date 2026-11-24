@@ -82,7 +82,7 @@ class PeriodCloseTest extends TestCase
     {
         return app(GeneralJournalService::class)->createGeneral([
             'tanggal' => $tanggal, 'memo' => 'uji',
-            'lines' => [
+            'baris' => [
                 ['account_id' => $this->acc($dr), 'debit' => $nominal, 'kredit' => '0'],
                 ['account_id' => $this->acc($cr), 'debit' => '0', 'kredit' => $nominal],
             ],
@@ -157,12 +157,12 @@ class PeriodCloseTest extends TestCase
     {
         $bank = app(\App\Services\CashBank\BankAccounts\BankAccountService::class)->create(['account_id' => $this->acc('1-1120'), 'nama_bank' => 'BCA', 'no_rekening' => '9'], $this->owner);
         $docId = (int) app(\App\Services\CashBank\Documents\CashReceiptService::class)->create([
-            'tanggal' => '2026-01-10', 'rekening_id' => $bank->id, 'lines' => [['account_id' => $this->acc('4-1000'), 'nominal' => '100']],
+            'tanggal' => '2026-01-10', 'rekening_id' => $bank->id, 'baris' => [['account_id' => $this->acc('4-1000'), 'nominal' => '100']],
         ], $this->owner)->id;
         app(\App\Services\Accounting\Posting\PostingOrchestrator::class)->post('cash_receipt', $docId, $this->owner);
-        $st = app(\App\Services\CashBank\Statements\BankStatementService::class)->createManual([
+        $st = app(\App\Services\CashBank\Statements\BankStatementService::class)->create([
             'bank_account_id' => $bank->id, 'periode_mulai' => '2026-01-01', 'periode_selesai' => '2026-01-31', 'saldo_awal' => '0', 'saldo_akhir' => '100',
-            'lines' => [['tanggal' => '2026-01-10', 'deskripsi' => 'SETOR', 'kredit' => '100']],
+            'baris' => [['tanggal' => '2026-01-10', 'deskripsi' => 'SETOR', 'kredit' => '100']],
         ], $this->owner);
 
         $hasil = $this->svc()->check($this->period(1));
