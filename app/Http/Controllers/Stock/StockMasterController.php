@@ -26,7 +26,7 @@ class StockMasterController extends Controller
         return response()->json(['data' => $r['rows']->map(fn (Model $m) => $this->present($res, $m))->values(), 'next_after_id' => $r['next_after_id']]);
     }
 
-    public function show(string $res, int $id): JsonResponse
+    public function show(int $id, string $res): JsonResponse
     {
         return response()->json(['data' => $this->present($res, $this->service->find($res, $id))]);
     }
@@ -38,14 +38,14 @@ class StockMasterController extends Controller
         return response()->json(['data' => $this->present($res, $this->service->create($res, $data, $request->user()))], 201);
     }
 
-    public function update(Request $request, string $res, int $id): JsonResponse
+    public function update(Request $request, int $id, string $res): JsonResponse
     {
         $data = $request->validate($this->service->rules($res));
 
         return response()->json(['data' => $this->present($res, $this->service->update($res, $id, $data, $request->user()))]);
     }
 
-    public function destroy(Request $request, string $res, int $id): JsonResponse
+    public function destroy(Request $request, int $id, string $res): JsonResponse
     {
         $this->service->delete($res, $id, $request->user());
 

@@ -129,7 +129,7 @@ class StockRecalcService
         $dari = $bal->hitung_ulang_dari !== null ? (string) $bal->hitung_ulang_dari : (string) $first;
 
         if ($first === null) { // tidak ada riwayat: tidak ada yang dihitung
-            DB::table('stock_balances')->where('id', $bal->id)->update(['perlu_hitung_ulang' => 0, 'hitung_ulang_dari' => null]);
+            DB::table('stock_balances')->where('company_id', $bal->company_id)->where('item_id', $bal->item_id)->where('warehouse_id', $bal->warehouse_id)->update(['perlu_hitung_ulang' => 0, 'hitung_ulang_dari' => null]);
 
             return ['status' => 'tanpa_perubahan', 'run_id' => null, 'baris_berubah' => 0, 'jurnal' => []];
         }
@@ -208,7 +208,7 @@ class StockRecalcService
         foreach ($updates as $id => $cols) {
             DB::table('stock_ledger')->where('company_id', $cid)->where('id', $id)->update($cols);
         }
-        DB::table('stock_balances')->where('id', $bal->id)->update([
+        DB::table('stock_balances')->where('company_id', $bal->company_id)->where('item_id', $bal->item_id)->where('warehouse_id', $bal->warehouse_id)->update([
             'qty_saldo' => $state['qty'], 'nilai_saldo' => $state['nilai'], 'hpp_rata_rata' => $state['hpp'],
             'perlu_hitung_ulang' => 0, 'hitung_ulang_dari' => null, 'updated_at' => now(),
         ]);

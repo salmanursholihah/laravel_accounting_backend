@@ -18,5 +18,8 @@ class DatabaseSeeder extends Seeder
         //     'name' => 'Test User',
         //     'email' => 'test@example.com',
         // ]);
+         $this->call([
+            // 1. Master data (tanpa dependensi user)
+            DemoSeeder::class, ]);
     }
 }

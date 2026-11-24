@@ -80,7 +80,7 @@ class BankReconciliationTest extends TestCase
     /** Penerimaan terposting ke BCA; mengembalikan id baris jurnal bank. */
     private function terima(string $tgl, string $nominal): int
     {
-        $id = (int) app(CashReceiptService::class)->create(['tanggal' => $tgl, 'rekening_id' => $this->bca->id, 'baris' => [['account_id' => $this->acc('7-2000'), 'nominal' => $nominal]]], $this->owner)->id;
+        $id = (int) app(CashReceiptService::class)->create(['tanggal' => $tgl, 'rekening_id' => $this->bca->id, 'lines' => [['account_id' => $this->acc('7-2000'), 'nominal' => $nominal]]], $this->owner)->id;
         $r = app(PostingOrchestrator::class)->post('cash_receipt', $id, $this->owner);
 
         return $this->bankLine($r->journalIds);
@@ -88,7 +88,7 @@ class BankReconciliationTest extends TestCase
 
     private function bayar(string $tgl, string $nominal): int
     {
-        $id = (int) app(CashPaymentService::class)->create(['tanggal' => $tgl, 'rekening_id' => $this->bca->id, 'baris' => [['account_id' => $this->acc('6-2000'), 'nominal' => $nominal]]], $this->owner)->id;
+        $id = (int) app(CashPaymentService::class)->create(['tanggal' => $tgl, 'rekening_id' => $this->bca->id, 'lines' => [['account_id' => $this->acc('6-2000'), 'nominal' => $nominal]]], $this->owner)->id;
         $r = app(PostingOrchestrator::class)->post('cash_payment', $id, $this->owner);
 
         return $this->bankLine($r->journalIds);
@@ -306,7 +306,7 @@ class BankReconciliationTest extends TestCase
 
     public function test_jurnal_yang_di_void_tidak_menjadi_kandidat_atau_beredar(): void
     {
-        $idA = (int) app(CashReceiptService::class)->create(['tanggal' => '2026-10-02', 'rekening_id' => $this->bca->id, 'baris' => [['account_id' => $this->acc('7-2000'), 'nominal' => '5000000']]], $this->owner)->id;
+        $idA = (int) app(CashReceiptService::class)->create(['tanggal' => '2026-10-02', 'rekening_id' => $this->bca->id, 'lines' => [['account_id' => $this->acc('7-2000'), 'nominal' => '5000000']]], $this->owner)->id;
         app(PostingOrchestrator::class)->post('cash_receipt', $idA, $this->owner);
         app(PostingOrchestrator::class)->void('cash_receipt', $idA, 'salah input', $this->owner);
 

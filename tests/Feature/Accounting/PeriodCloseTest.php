@@ -157,7 +157,7 @@ class PeriodCloseTest extends TestCase
     {
         $bank = app(\App\Services\CashBank\BankAccounts\BankAccountService::class)->create(['account_id' => $this->acc('1-1120'), 'nama_bank' => 'BCA', 'no_rekening' => '9'], $this->owner);
         $docId = (int) app(\App\Services\CashBank\Documents\CashReceiptService::class)->create([
-            'tanggal' => '2026-01-10', 'rekening_id' => $bank->id, 'baris' => [['account_id' => $this->acc('4-1000'), 'nominal' => '100']],
+            'tanggal' => '2026-01-10', 'rekening_id' => $bank->id, 'lines' => [['account_id' => $this->acc('4-1000'), 'nominal' => '100']],
         ], $this->owner)->id;
         app(\App\Services\Accounting\Posting\PostingOrchestrator::class)->post('cash_receipt', $docId, $this->owner);
         $st = app(\App\Services\CashBank\Statements\BankStatementService::class)->create([
