@@ -34,7 +34,7 @@ class CashBankServiceProvider extends ServiceProvider
             $rules->register(...$handler->journalRules());
         }
 
-        $this->loadRoutesFrom(__DIR__ . '/routes.php');
-        $this->loadRoutesFrom(__DIR__ . '/Reconciliation/routes.php');
+        $this->loadRoutesFrom(base_path('routes/cashbank.php'));
+        $this->loadRoutesFrom(base_path('routes/cashbank_reconciliation.php'));
     }
 }

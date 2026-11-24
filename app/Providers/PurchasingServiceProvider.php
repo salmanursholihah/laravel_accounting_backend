@@ -22,6 +22,6 @@ class PurchasingServiceProvider extends ServiceProvider
             $rules->register(...$handler->journalRules());
         }
 
-        $this->loadRoutesFrom(__DIR__ . '/routes.php');
+        $this->loadRoutesFrom(base_path('routes/purchasing.php'));
     }
 }

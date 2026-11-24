@@ -42,6 +42,6 @@ class AccountingServiceProvider extends ServiceProvider
 
         Event::listen(TaxModeChanged::class, DeactivatePpnForNonPkp::class);
 
-        $this->loadRoutesFrom(__DIR__ . '/routes.php');
+        $this->loadRoutesFrom(base_path('routes/accounting.php'));
     }
 }

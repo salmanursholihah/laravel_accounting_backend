@@ -9,6 +9,6 @@ class SalesB9ServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        $this->loadRoutesFrom(__DIR__ . '/routes_b9.php');
+        $this->loadRoutesFrom(base_path('routes/sales_b9.php'));
     }
 }

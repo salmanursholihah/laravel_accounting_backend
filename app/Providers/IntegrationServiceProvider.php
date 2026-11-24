@@ -9,6 +9,6 @@ class IntegrationServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        $this->loadRoutesFrom(__DIR__ . '/routes.php');
+        $this->loadRoutesFrom(base_path('routes/integration.php'));
     }
 }
