@@ -203,7 +203,7 @@ class StockMasterService
             }
         }
 
-        if ($existing && ((string) $existing->tipe !== $d['tipe'] || (int) $existing->unit_id !== (int) $d['unit_id'])) {
+        if ($existing && ((string) $existing->tipe !== ($d['tipe'] ?? (string) $existing->tipe) || (int) $existing->unit_id !== (int) $d['unit_id'])) {
             $used = DB::table('stock_ledger')->where('company_id', $this->current->id())->where('item_id', $existing->getKey())->exists();
             if ($used) {
                 throw StockException::invalid('Tipe dan satuan dasar barang tidak bisa diubah setelah ada transaksi stok.', 'item_locked');
@@ -211,7 +211,7 @@ class StockMasterService
         }
 
         $a = [
-            'tipe' => $d['tipe'], 'category_id' => $d['category_id'] ?? null, 'brand_id' => $d['brand_id'] ?? null, 'unit_id' => (int) $d['unit_id'],
+            'tipe' => $d['tipe'] ?? ($existing->tipe ?? 'barang'), 'category_id' => $d['category_id'] ?? null, 'brand_id' => $d['brand_id'] ?? null, 'unit_id' => (int) $d['unit_id'],
             'harga_jual' => $d['harga_jual'] ?? '0', 'harga_beli_standar' => $d['harga_beli_standar'] ?? '0', 'barcode' => $d['barcode'] ?? null,
             'tax_code_jual_id' => $d['tax_code_jual_id'] ?? null, 'tax_code_beli_id' => $d['tax_code_beli_id'] ?? null,
         ] + $this->accounts($d);

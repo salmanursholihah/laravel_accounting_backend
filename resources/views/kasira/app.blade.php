@@ -50,5 +50,9 @@
 <script src="{{ asset('kasira/js/screens/recurring.js') }}?v={{ filemtime(public_path('kasira/js/screens/recurring.js')) }}"></script>
 <script src="{{ asset('kasira/js/screens/akses.js') }}?v={{ filemtime(public_path('kasira/js/screens/akses.js')) }}"></script>
 <script src="{{ asset('kasira/js/screens/cetak.js') }}?v={{ filemtime(public_path('kasira/js/screens/cetak.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/sorder.js') }}?v={{ filemtime(public_path('kasira/js/screens/sorder.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/sdeliv.js') }}?v={{ filemtime(public_path('kasira/js/screens/sdeliv.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/stockb8.js') }}?v={{ filemtime(public_path('kasira/js/screens/stockb8.js')) }}"></script>
+<script src="{{ asset('kasira/js/screens/b9.js') }}?v={{ filemtime(public_path('kasira/js/screens/b9.js')) }}"></script>
 </body>
 </html>
