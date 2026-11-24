@@ -3,26 +3,26 @@
 namespace Tests\Feature\Accounting;
 
 use App\Models\User;
-use App\Modules\Accounting\ChartOfAccounts\Account;
-use App\Modules\Accounting\Ledger\Journal;
-use App\Modules\Accounting\Periods\AccountingPeriod;
-use App\Modules\Accounting\Periods\PeriodService;
-use App\Modules\Accounting\Posting\AbstractPostingHandler;
-use App\Modules\Accounting\Posting\JournalRule;
-use App\Modules\Accounting\Posting\JournalRuleEngine;
-use App\Modules\Accounting\Posting\JournalRuleRegistry;
-use App\Modules\Accounting\Posting\PostingException;
-use App\Modules\Accounting\Posting\PostingHandlerRegistry;
-use App\Modules\Accounting\Posting\PostingOrchestrator;
-use App\Modules\Accounting\Posting\PostingResult;
-use App\Modules\Accounting\Posting\StockMovementApplier;
-use App\Modules\Accounting\Posting\StockMovementResult;
-use App\Modules\Accounting\Tax\TaxCodeService;
-use App\Modules\Platform\Actions\CreateCompany;
-use App\Modules\Platform\Models\Company;
-use App\Modules\Platform\Models\CompanyUser;
-use App\Modules\Platform\Models\Role;
-use App\Modules\Platform\Tenancy\CurrentCompany;
+use App\Models\Accounting\Account;
+use App\Models\Accounting\Journal;
+use App\Models\Accounting\AccountingPeriod;
+use App\Services\Accounting\Periods\PeriodService;
+use App\Services\Accounting\Posting\AbstractPostingHandler;
+use App\Services\Accounting\Posting\JournalRule;
+use App\Services\Accounting\Posting\JournalRuleEngine;
+use App\Services\Accounting\Posting\JournalRuleRegistry;
+use App\Exceptions\PostingException;
+use App\Services\Accounting\Posting\PostingHandlerRegistry;
+use App\Services\Accounting\Posting\PostingOrchestrator;
+use App\Services\Accounting\Posting\PostingResult;
+use App\Services\Accounting\Posting\StockMovementApplier;
+use App\Services\Accounting\Posting\StockMovementResult;
+use App\Services\Accounting\Tax\TaxCodeService;
+use App\Services\Platform\Actions\CreateCompany;
+use App\Models\Platform\Company;
+use App\Models\Platform\CompanyUser;
+use App\Models\Platform\Role;
+use App\Services\Platform\Tenancy\CurrentCompany;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -74,7 +74,7 @@ class PostingTest extends TestCase
     {
         $m = CompanyUser::where(['company_id' => $this->co->id, 'user_id' => $u->id])->firstOrFail();
         app(CurrentCompany::class)->set($this->co, $m);
-        app(\App\Modules\Platform\Access\PermissionChecker::class)->flush();
+        app(\App\Services\Platform\Access\PermissionChecker::class)->flush();
     }
 
     private function member(string $role): User
@@ -220,12 +220,12 @@ class PostingTest extends TestCase
     public function test_periode_terkunci_atau_sebelum_mulai_pembukuan_ditolak(): void
     {
         $this->newDoc(['tanggal' => '2025-12-31']);
-        $this->expectPostingFailure(fn () => $this->orch()->post('sales_invoice', 501, $this->owner), \App\Modules\Accounting\Periods\PeriodException::class);
+        $this->expectPostingFailure(fn () => $this->orch()->post('sales_invoice', 501, $this->owner), \App\Exceptions\PeriodException::class);
 
         $this->newDoc(['tanggal' => '2026-11-17']);
         $periode = app(PeriodService::class)->periodFor('2026-11-17');
         app(PeriodService::class)->close(AccountingPeriod::query()->findOrFail($periode->id), $this->owner);
-        $this->expectPostingFailure(fn () => $this->orch()->post('sales_invoice', 501, $this->owner), \App\Modules\Accounting\Periods\PeriodException::class);
+        $this->expectPostingFailure(fn () => $this->orch()->post('sales_invoice', 501, $this->owner), \App\Exceptions\PeriodException::class);
 
         $this->assertSame(0, DB::table('journals')->count());
     }

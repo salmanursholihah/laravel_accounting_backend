@@ -169,21 +169,21 @@ return [
         App\Providers\EventServiceProvider::class,
         App\Providers\RouteServiceProvider::class,
 
-        App\Modules\Sales\SalesB9ServiceProvider::class,
-        App\Modules\Purchasing\PurchasingB5ServiceProvider::class,
-        App\Modules\Stock\StockB8ServiceProvider::class,
+        App\Providers\SalesB9ServiceProvider::class,
+        App\Providers\PurchasingB5ServiceProvider::class,
+        App\Providers\StockB8ServiceProvider::class,
         /*
          * Modul aplikasi (urutan penting: Platform dulu, lalu Accounting)
          */
-        App\Modules\Platform\PlatformServiceProvider::class,
-        App\Modules\Accounting\AccountingServiceProvider::class,
-        App\Modules\CashBank\CashBankServiceProvider::class,
-        App\Modules\Stock\StockServiceProvider::class,
-        App\Modules\Stock\StockB4ServiceProvider::class,
-        App\Modules\Sales\SalesServiceProvider::class,
-        App\Modules\Purchasing\PurchasingServiceProvider::class,
-        App\Modules\FixedAssets\FixedAssetsServiceProvider::class,
-        App\Modules\Hr\HrServiceProvider::class, // 8: Kontak, Karyawan, Gaji/Tunjangan, Pencatatan Gaji, Transaksi Berulang
+        App\Providers\PlatformServiceProvider::class,
+        App\Providers\AccountingServiceProvider::class,
+        App\Providers\CashBankServiceProvider::class,
+        App\Providers\StockServiceProvider::class,
+        App\Providers\StockB4ServiceProvider::class,
+        App\Providers\SalesServiceProvider::class,
+        App\Providers\PurchasingServiceProvider::class,
+        App\Providers\FixedAssetsServiceProvider::class,
+        App\Providers\HrServiceProvider::class, // 8: Kontak, Karyawan, Gaji/Tunjangan, Pencatatan Gaji, Transaksi Berulang
     ])->toArray(),
 
     /*

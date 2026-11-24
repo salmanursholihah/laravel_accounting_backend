@@ -2,8 +2,8 @@
 
 namespace Tests\Unit\Accounting;
 
-use App\Modules\Accounting\Ledger\JournalException;
-use App\Modules\Accounting\Ledger\JournalValidator;
+use App\Exceptions\JournalException;
+use App\Services\Accounting\Ledger\JournalValidator;
 use PHPUnit\Framework\TestCase;
 
 /** Aturan 1 dan 2 (murni, tanpa database). */

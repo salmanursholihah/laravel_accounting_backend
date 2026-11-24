@@ -3,12 +3,12 @@
 namespace Tests\Feature\Platform;
 
 use App\Models\User;
-use App\Modules\Platform\Actions\CreateCompany;
-use App\Modules\Platform\Models\Branch;
-use App\Modules\Platform\Models\Company;
-use App\Modules\Platform\Tenancy\CrossCompanyException;
-use App\Modules\Platform\Tenancy\CurrentCompany;
-use App\Modules\Platform\Tenancy\NoCompanyContext;
+use App\Services\Platform\Actions\CreateCompany;
+use App\Models\Platform\Branch;
+use App\Models\Platform\Company;
+use App\Exceptions\CrossCompanyException;
+use App\Services\Platform\Tenancy\CurrentCompany;
+use App\Services\Platform\Tenancy\NoCompanyContext;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;

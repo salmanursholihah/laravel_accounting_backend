@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use App\Modules\Platform\Actions\CreateCompany;
-use App\Modules\Platform\Models\CompanyUser;
+use App\Services\Platform\Actions\CreateCompany;
+use App\Models\Platform\CompanyUser;
 use Illuminate\Database\Seeder;
 
 /**

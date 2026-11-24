@@ -3,27 +3,27 @@
 namespace Tests\Feature\CashBank;
 
 use App\Models\User;
-use App\Modules\Accounting\ChartOfAccounts\Account;
-use App\Modules\Accounting\Ledger\Journal;
-use App\Modules\Accounting\Periods\AccountingPeriod;
-use App\Modules\Accounting\Periods\PeriodException;
-use App\Modules\Accounting\Periods\PeriodService;
-use App\Modules\Accounting\Posting\PostingException;
-use App\Modules\Accounting\Posting\PostingOrchestrator;
-use App\Modules\Accounting\Tax\TaxCodeService;
-use App\Modules\CashBank\BankAccounts\BankAccountService;
-use App\Modules\CashBank\CashBankException;
-use App\Modules\CashBank\Documents\BankTransferService;
-use App\Modules\CashBank\Documents\CashPaymentService;
-use App\Modules\CashBank\Documents\CashReceiptService;
-use App\Modules\CashBank\Documents\ExpenseService;
-use App\Modules\CashBank\History\BankHistoryService;
-use App\Modules\CashBank\Models\BankAccount;
-use App\Modules\Platform\Actions\CreateCompany;
-use App\Modules\Platform\Models\Company;
-use App\Modules\Platform\Models\CompanyUser;
-use App\Modules\Platform\Models\Role;
-use App\Modules\Platform\Tenancy\CurrentCompany;
+use App\Models\Accounting\Account;
+use App\Models\Accounting\Journal;
+use App\Models\Accounting\AccountingPeriod;
+use App\Exceptions\PeriodException;
+use App\Services\Accounting\Periods\PeriodService;
+use App\Exceptions\PostingException;
+use App\Services\Accounting\Posting\PostingOrchestrator;
+use App\Services\Accounting\Tax\TaxCodeService;
+use App\Services\CashBank\BankAccounts\BankAccountService;
+use App\Exceptions\CashBankException;
+use App\Services\CashBank\Documents\BankTransferService;
+use App\Services\CashBank\Documents\CashPaymentService;
+use App\Services\CashBank\Documents\CashReceiptService;
+use App\Services\CashBank\Documents\ExpenseService;
+use App\Services\CashBank\History\BankHistoryService;
+use App\Models\CashBank\BankAccount;
+use App\Services\Platform\Actions\CreateCompany;
+use App\Models\Platform\Company;
+use App\Models\Platform\CompanyUser;
+use App\Models\Platform\Role;
+use App\Services\Platform\Tenancy\CurrentCompany;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -68,7 +68,7 @@ class CashBankTest extends TestCase
         $c ??= $this->co;
         $m = CompanyUser::where(['company_id' => $c->id, 'user_id' => $u->id])->firstOrFail();
         app(CurrentCompany::class)->set($c, $m);
-        app(\App\Modules\Platform\Access\PermissionChecker::class)->flush();
+        app(\App\Services\Platform\Access\PermissionChecker::class)->flush();
     }
 
     private function member(string $role): User

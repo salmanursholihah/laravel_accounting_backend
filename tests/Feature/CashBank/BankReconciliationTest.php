@@ -3,22 +3,22 @@
 namespace Tests\Feature\CashBank;
 
 use App\Models\User;
-use App\Modules\Accounting\ChartOfAccounts\Account;
-use App\Modules\Accounting\Periods\PeriodService;
-use App\Modules\Accounting\Posting\PostingException;
-use App\Modules\Accounting\Posting\PostingOrchestrator;
-use App\Modules\CashBank\BankAccounts\BankAccountService;
-use App\Modules\CashBank\CashBankException;
-use App\Modules\CashBank\Documents\CashPaymentService;
-use App\Modules\CashBank\Documents\CashReceiptService;
-use App\Modules\CashBank\Models\BankAccount;
-use App\Modules\CashBank\Reconciliation\BankReconciliationService;
+use App\Models\Accounting\Account;
+use App\Services\Accounting\Periods\PeriodService;
+use App\Exceptions\PostingException;
+use App\Services\Accounting\Posting\PostingOrchestrator;
+use App\Services\CashBank\BankAccounts\BankAccountService;
+use App\Exceptions\CashBankException;
+use App\Services\CashBank\Documents\CashPaymentService;
+use App\Services\CashBank\Documents\CashReceiptService;
+use App\Models\CashBank\BankAccount;
+use App\Services\CashBank\Reconciliation\BankReconciliationService;
 use App\Modules\CashBank\Reconciliation\BankStatementService;
-use App\Modules\Platform\Actions\CreateCompany;
-use App\Modules\Platform\Models\Company;
-use App\Modules\Platform\Models\CompanyUser;
-use App\Modules\Platform\Models\Role;
-use App\Modules\Platform\Tenancy\CurrentCompany;
+use App\Services\Platform\Actions\CreateCompany;
+use App\Models\Platform\Company;
+use App\Models\Platform\CompanyUser;
+use App\Models\Platform\Role;
+use App\Services\Platform\Tenancy\CurrentCompany;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -56,7 +56,7 @@ class BankReconciliationTest extends TestCase
     private function as(User $u, Company $c): void
     {
         app(CurrentCompany::class)->set($c, CompanyUser::where(['company_id' => $c->id, 'user_id' => $u->id])->firstOrFail());
-        app(\App\Modules\Platform\Access\PermissionChecker::class)->flush();
+        app(\App\Services\Platform\Access\PermissionChecker::class)->flush();
     }
 
     private function member(string $role): User

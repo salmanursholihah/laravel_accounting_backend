@@ -2,7 +2,7 @@
 
 namespace Tests\Unit\Accounting;
 
-use App\Modules\Accounting\Approval\ApprovalRuleEvaluator;
+use App\Services\Accounting\Approval\ApprovalRuleEvaluator;
 use PHPUnit\Framework\TestCase;
 
 class ApprovalRuleEvaluatorTest extends TestCase

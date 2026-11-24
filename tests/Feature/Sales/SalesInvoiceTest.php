@@ -3,23 +3,23 @@
 namespace Tests\Feature\Sales;
 
 use App\Models\User;
-use App\Modules\Accounting\ChartOfAccounts\SystemAccountService;
-use App\Modules\Accounting\Periods\AccountingPeriod;
-use App\Modules\Accounting\Periods\PeriodException;
-use App\Modules\Accounting\Periods\PeriodService;
-use App\Modules\Accounting\Posting\PostingException;
-use App\Modules\Accounting\Posting\PostingOrchestrator;
-use App\Modules\Accounting\Tax\TaxCodeService;
-use App\Modules\Platform\Actions\CreateCompany;
-use App\Modules\Platform\Models\Company;
-use App\Modules\Platform\Models\CompanyUser;
-use App\Modules\Platform\Models\Role;
-use App\Modules\Platform\Tenancy\CurrentCompany;
-use App\Modules\Sales\Customers\CustomerService;
-use App\Modules\Sales\Invoices\SalesInvoiceService;
-use App\Modules\Sales\SalesException;
-use App\Modules\Stock\Ledger\StockLedgerService;
-use App\Modules\Stock\Masters\StockMasterService;
+use App\Services\Accounting\ChartOfAccounts\SystemAccountService;
+use App\Models\Accounting\AccountingPeriod;
+use App\Exceptions\PeriodException;
+use App\Services\Accounting\Periods\PeriodService;
+use App\Exceptions\PostingException;
+use App\Services\Accounting\Posting\PostingOrchestrator;
+use App\Services\Accounting\Tax\TaxCodeService;
+use App\Services\Platform\Actions\CreateCompany;
+use App\Models\Platform\Company;
+use App\Models\Platform\CompanyUser;
+use App\Models\Platform\Role;
+use App\Services\Platform\Tenancy\CurrentCompany;
+use App\Services\Sales\Customers\CustomerService;
+use App\Services\Sales\Invoices\SalesInvoiceService;
+use App\Exceptions\SalesException;
+use App\Services\Stock\Ledger\StockLedgerService;
+use App\Services\Stock\Masters\StockMasterService;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -72,7 +72,7 @@ class SalesInvoiceTest extends TestCase
     {
         $c ??= $this->co;
         app(CurrentCompany::class)->set($c, CompanyUser::where(['company_id' => $c->id, 'user_id' => $u->id])->firstOrFail());
-        app(\App\Modules\Platform\Access\PermissionChecker::class)->flush();
+        app(\App\Services\Platform\Access\PermissionChecker::class)->flush();
     }
 
     private function member(string $role): User

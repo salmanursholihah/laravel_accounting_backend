@@ -3,22 +3,22 @@
 namespace Tests\Feature\FixedAssets;
 
 use App\Models\User;
-use App\Modules\Accounting\ChartOfAccounts\Account;
-use App\Modules\Accounting\Periods\AccountingPeriod;
-use App\Modules\Accounting\Posting\PostingOrchestrator;
-use App\Modules\FixedAssets\Assets\FixedAssetService;
-use App\Modules\FixedAssets\Categories\AssetCategoryService;
-use App\Modules\FixedAssets\Changes\AssetChangeCalculator;
-use App\Modules\FixedAssets\Changes\AssetChangeService;
-use App\Modules\FixedAssets\Depreciation\DepreciationService;
-use App\Modules\FixedAssets\FixedAssetException;
-use App\Modules\FixedAssets\Locations\AssetLocationService;
-use App\Modules\FixedAssets\Models\AssetCategory;
-use App\Modules\FixedAssets\Models\FixedAsset;
-use App\Modules\Platform\Actions\CreateCompany;
-use App\Modules\Platform\Models\Company;
-use App\Modules\Platform\Models\CompanyUser;
-use App\Modules\Platform\Tenancy\CurrentCompany;
+use App\Models\Accounting\Account;
+use App\Models\Accounting\AccountingPeriod;
+use App\Services\Accounting\Posting\PostingOrchestrator;
+use App\Services\FixedAssets\Assets\FixedAssetService;
+use App\Services\FixedAssets\Categories\AssetCategoryService;
+use App\Services\FixedAssets\Changes\AssetChangeCalculator;
+use App\Services\FixedAssets\Changes\AssetChangeService;
+use App\Services\FixedAssets\Depreciation\DepreciationService;
+use App\Exceptions\FixedAssetException;
+use App\Services\FixedAssets\Locations\AssetLocationService;
+use App\Models\FixedAssets\AssetCategory;
+use App\Models\FixedAssets\FixedAsset;
+use App\Services\Platform\Actions\CreateCompany;
+use App\Models\Platform\Company;
+use App\Models\Platform\CompanyUser;
+use App\Services\Platform\Tenancy\CurrentCompany;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +45,7 @@ class LegacyAssetTest extends TestCase
         $this->owner = User::factory()->create();
         $this->co = app(CreateCompany::class)->handle($this->owner, ['nama' => 'PT Lama ' . uniqid(), 'is_pkp' => true, 'tanggal_mulai_pembukuan' => '2026-01-01', 'template' => 'dagang']);
         app(CurrentCompany::class)->set($this->co, CompanyUser::where(['company_id' => $this->co->id, 'user_id' => $this->owner->id])->firstOrFail());
-        app(\App\Modules\Platform\Access\PermissionChecker::class)->flush();
+        app(\App\Services\Platform\Access\PermissionChecker::class)->flush();
 
         $this->cat = app(AssetCategoryService::class)->create([
             'kode' => 'KAT-L', 'nama' => 'Kategori L', 'akun_aset_id' => $this->acc('1-2100'), 'akun_akumulasi_id' => $this->acc('1-2900'), 'akun_beban_id' => $this->acc('6-3000'),

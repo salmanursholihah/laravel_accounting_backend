@@ -3,25 +3,25 @@
 namespace Tests\Feature\Accounting;
 
 use App\Models\User;
-use App\Modules\Accounting\ChartOfAccounts\Account;
-use App\Modules\Accounting\Ledger\AccountBalanceService;
-use App\Modules\Accounting\Ledger\GeneralJournalService;
-use App\Modules\Accounting\Ledger\Journal;
-use App\Modules\Accounting\Ledger\JournalException;
-use App\Modules\Accounting\Ledger\JournalService;
-use App\Modules\Accounting\Periods\AccountingPeriod;
-use App\Modules\Accounting\Periods\Close\FiscalYearCloseService;
-use App\Modules\Accounting\Periods\Close\PeriodCloseException;
-use App\Modules\Accounting\Periods\Close\PeriodCloseService;
-use App\Modules\Accounting\Periods\FiscalYear;
-use App\Modules\CashBank\BankAccounts\BankAccountService;
-use App\Modules\CashBank\Documents\BankTransferService;
-use App\Modules\Platform\Actions\CreateCompany;
-use App\Modules\Platform\Models\Company;
-use App\Modules\Platform\Models\CompanyUser;
-use App\Modules\Platform\Models\Role;
-use App\Modules\Platform\Tenancy\CurrentCompany;
-use App\Modules\Stock\Recalc\StockRecalcService;
+use App\Models\Accounting\Account;
+use App\Services\Accounting\Ledger\AccountBalanceService;
+use App\Services\Accounting\Ledger\GeneralJournalService;
+use App\Models\Accounting\Journal;
+use App\Exceptions\JournalException;
+use App\Services\Accounting\Ledger\JournalService;
+use App\Models\Accounting\AccountingPeriod;
+use App\Services\Accounting\Periods\Close\FiscalYearCloseService;
+use App\Exceptions\PeriodCloseException;
+use App\Services\Accounting\Periods\Close\PeriodCloseService;
+use App\Models\Accounting\FiscalYear;
+use App\Services\CashBank\BankAccounts\BankAccountService;
+use App\Services\CashBank\Documents\BankTransferService;
+use App\Services\Platform\Actions\CreateCompany;
+use App\Models\Platform\Company;
+use App\Models\Platform\CompanyUser;
+use App\Models\Platform\Role;
+use App\Services\Platform\Tenancy\CurrentCompany;
+use App\Services\Stock\Recalc\StockRecalcService;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -61,7 +61,7 @@ class PeriodCloseTest extends TestCase
     {
         $c ??= $this->co;
         app(CurrentCompany::class)->set($c, CompanyUser::where(['company_id' => $c->id, 'user_id' => $u->id])->firstOrFail());
-        app(\App\Modules\Platform\Access\PermissionChecker::class)->flush();
+        app(\App\Services\Platform\Access\PermissionChecker::class)->flush();
     }
 
     private function member(string $role): User
@@ -155,11 +155,11 @@ class PeriodCloseTest extends TestCase
 
     public function test_rekonsiliasi_bank_belum_selesai_menjadi_peringatan_dan_hilang_setelah_selesai(): void
     {
-        $bank = app(\App\Modules\CashBank\BankAccounts\BankAccountService::class)->create(['account_id' => $this->acc('1-1120'), 'nama_bank' => 'BCA', 'no_rekening' => '9'], $this->owner);
-        $docId = (int) app(\App\Modules\CashBank\Documents\CashReceiptService::class)->create([
+        $bank = app(\App\Services\CashBank\BankAccounts\BankAccountService::class)->create(['account_id' => $this->acc('1-1120'), 'nama_bank' => 'BCA', 'no_rekening' => '9'], $this->owner);
+        $docId = (int) app(\App\Services\CashBank\Documents\CashReceiptService::class)->create([
             'tanggal' => '2026-01-10', 'rekening_id' => $bank->id, 'lines' => [['account_id' => $this->acc('4-1000'), 'nominal' => '100']],
         ], $this->owner)->id;
-        app(\App\Modules\Accounting\Posting\PostingOrchestrator::class)->post('cash_receipt', $docId, $this->owner);
+        app(\App\Services\Accounting\Posting\PostingOrchestrator::class)->post('cash_receipt', $docId, $this->owner);
         $st = app(\App\Modules\CashBank\Reconciliation\BankStatementService::class)->createManual([
             'bank_account_id' => $bank->id, 'periode_mulai' => '2026-01-01', 'periode_selesai' => '2026-01-31', 'saldo_awal' => '0', 'saldo_akhir' => '100',
             'lines' => [['tanggal' => '2026-01-10', 'deskripsi' => 'SETOR', 'kredit' => '100']],
@@ -170,7 +170,7 @@ class PeriodCloseTest extends TestCase
         $this->assertTrue($hasil['butuh_konfirmasi']);
         $this->assertSame(1, $this->item($hasil, 'rekonsiliasi_bank')['detail']['jumlah']);
 
-        $rs = app(\App\Modules\CashBank\Reconciliation\BankReconciliationService::class);
+        $rs = app(\App\Services\CashBank\Reconciliation\BankReconciliationService::class);
         $rec = $rs->create((int) $st->id, $this->owner);
         $rs->autoMatch($rec->id, null, $this->owner);
         $this->assertSame('warning', $this->item($this->svc()->check($this->period(1)), 'rekonsiliasi_bank')['status']); // masih berjalan
@@ -333,7 +333,7 @@ class PeriodCloseTest extends TestCase
         $this->assertMoney('0', $rev['mutasi_kredit']);
 
         // posting ke tahun 2026 sesudah penutupan ditolak (periode 12 Closed)
-        $this->expectException(\App\Modules\Accounting\Periods\PeriodException::class);
+        $this->expectException(\App\Exceptions\PeriodException::class);
         $this->book('2026-12-15', '1-1110', '4-1000', '1000');
     }
 

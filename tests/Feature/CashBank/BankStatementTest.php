@@ -3,16 +3,16 @@
 namespace Tests\Feature\CashBank;
 
 use App\Models\User;
-use App\Modules\Accounting\ChartOfAccounts\Account;
-use App\Modules\CashBank\BankAccounts\BankAccountService;
-use App\Modules\CashBank\CashBankException;
-use App\Modules\CashBank\Models\BankAccount;
-use App\Modules\CashBank\Reconciliation\BankReconciliationService;
-use App\Modules\CashBank\Statements\BankStatementService;
-use App\Modules\Platform\Actions\CreateCompany;
-use App\Modules\Platform\Models\Company;
-use App\Modules\Platform\Models\CompanyUser;
-use App\Modules\Platform\Tenancy\CurrentCompany;
+use App\Models\Accounting\Account;
+use App\Services\CashBank\BankAccounts\BankAccountService;
+use App\Exceptions\CashBankException;
+use App\Models\CashBank\BankAccount;
+use App\Services\CashBank\Reconciliation\BankReconciliationService;
+use App\Services\CashBank\Statements\BankStatementService;
+use App\Services\Platform\Actions\CreateCompany;
+use App\Models\Platform\Company;
+use App\Models\Platform\CompanyUser;
+use App\Services\Platform\Tenancy\CurrentCompany;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -35,7 +35,7 @@ class BankStatementTest extends TestCase
         $this->co = app(CreateCompany::class)->handle($this->owner, ['nama' => 'PT Koran ' . uniqid(), 'is_pkp' => false, 'tanggal_mulai_pembukuan' => '2026-01-01', 'template' => 'dagang']);
         $m = CompanyUser::where(['company_id' => $this->co->id, 'user_id' => $this->owner->id])->firstOrFail();
         app(CurrentCompany::class)->set($this->co, $m);
-        app(\App\Modules\Platform\Access\PermissionChecker::class)->flush();
+        app(\App\Services\Platform\Access\PermissionChecker::class)->flush();
 
         $this->kas = app(BankAccountService::class)->create(['account_id' => $this->acc('1-1110'), 'nama_bank' => 'Kas Kecil', 'is_kas' => true], $this->owner);
         $this->bca = app(BankAccountService::class)->create(['account_id' => $this->acc('1-1120'), 'nama_bank' => 'BCA', 'no_rekening' => '123'], $this->owner);

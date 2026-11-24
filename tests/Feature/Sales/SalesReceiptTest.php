@@ -3,25 +3,25 @@
 namespace Tests\Feature\Sales;
 
 use App\Models\User;
-use App\Modules\Accounting\ChartOfAccounts\Account;
-use App\Modules\Accounting\ChartOfAccounts\SystemAccountService;
-use App\Modules\Accounting\PaymentTerms\PaymentTerm;
-use App\Modules\Accounting\Posting\PostingException;
-use App\Modules\Accounting\Posting\PostingOrchestrator;
-use App\Modules\Accounting\Tax\TaxCodeService;
-use App\Modules\CashBank\BankAccounts\BankAccountService;
-use App\Modules\Platform\Actions\CreateCompany;
-use App\Modules\Platform\Models\Company;
-use App\Modules\Platform\Models\CompanyUser;
-use App\Modules\Platform\Models\Role;
-use App\Modules\Platform\Tenancy\CurrentCompany;
-use App\Modules\Sales\Customers\CustomerService;
-use App\Modules\Sales\Invoices\SalesInvoiceService;
-use App\Modules\Sales\Models\SalesInvoice;
-use App\Modules\Sales\Receipts\SalesReceiptService;
-use App\Modules\Sales\SalesException;
-use App\Modules\Stock\Ledger\StockLedgerService;
-use App\Modules\Stock\Masters\StockMasterService;
+use App\Models\Accounting\Account;
+use App\Services\Accounting\ChartOfAccounts\SystemAccountService;
+use App\Models\Accounting\PaymentTerm;
+use App\Exceptions\PostingException;
+use App\Services\Accounting\Posting\PostingOrchestrator;
+use App\Services\Accounting\Tax\TaxCodeService;
+use App\Services\CashBank\BankAccounts\BankAccountService;
+use App\Services\Platform\Actions\CreateCompany;
+use App\Models\Platform\Company;
+use App\Models\Platform\CompanyUser;
+use App\Models\Platform\Role;
+use App\Services\Platform\Tenancy\CurrentCompany;
+use App\Services\Sales\Customers\CustomerService;
+use App\Services\Sales\Invoices\SalesInvoiceService;
+use App\Models\Sales\SalesInvoice;
+use App\Services\Sales\Receipts\SalesReceiptService;
+use App\Exceptions\SalesException;
+use App\Services\Stock\Ledger\StockLedgerService;
+use App\Services\Stock\Masters\StockMasterService;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -78,7 +78,7 @@ class SalesReceiptTest extends TestCase
     private function as(User $u): void
     {
         app(CurrentCompany::class)->set($this->co, CompanyUser::where(['company_id' => $this->co->id, 'user_id' => $u->id])->firstOrFail());
-        app(\App\Modules\Platform\Access\PermissionChecker::class)->flush();
+        app(\App\Services\Platform\Access\PermissionChecker::class)->flush();
     }
 
     private function member(string $role): User

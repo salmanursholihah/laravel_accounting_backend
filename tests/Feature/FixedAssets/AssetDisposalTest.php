@@ -3,23 +3,23 @@
 namespace Tests\Feature\FixedAssets;
 
 use App\Models\User;
-use App\Modules\Accounting\ChartOfAccounts\Account;
-use App\Modules\Accounting\Periods\AccountingPeriod;
-use App\Modules\Accounting\Posting\PostingException;
-use App\Modules\Accounting\Posting\PostingOrchestrator;
-use App\Modules\FixedAssets\Assets\FixedAssetService;
-use App\Modules\FixedAssets\Categories\AssetCategoryService;
-use App\Modules\FixedAssets\Depreciation\DepreciationService;
-use App\Modules\FixedAssets\Disposal\AssetDisposalService;
-use App\Modules\FixedAssets\FixedAssetException;
-use App\Modules\FixedAssets\Models\AssetCategory;
-use App\Modules\FixedAssets\Models\AssetDisposal;
-use App\Modules\FixedAssets\Models\FixedAsset;
-use App\Modules\Platform\Actions\CreateCompany;
-use App\Modules\Platform\Models\Company;
-use App\Modules\Platform\Models\CompanyUser;
-use App\Modules\Platform\Models\Role;
-use App\Modules\Platform\Tenancy\CurrentCompany;
+use App\Models\Accounting\Account;
+use App\Models\Accounting\AccountingPeriod;
+use App\Exceptions\PostingException;
+use App\Services\Accounting\Posting\PostingOrchestrator;
+use App\Services\FixedAssets\Assets\FixedAssetService;
+use App\Services\FixedAssets\Categories\AssetCategoryService;
+use App\Services\FixedAssets\Depreciation\DepreciationService;
+use App\Services\FixedAssets\Disposal\AssetDisposalService;
+use App\Exceptions\FixedAssetException;
+use App\Models\FixedAssets\AssetCategory;
+use App\Models\FixedAssets\AssetDisposal;
+use App\Models\FixedAssets\FixedAsset;
+use App\Services\Platform\Actions\CreateCompany;
+use App\Models\Platform\Company;
+use App\Models\Platform\CompanyUser;
+use App\Models\Platform\Role;
+use App\Services\Platform\Tenancy\CurrentCompany;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -55,7 +55,7 @@ class AssetDisposalTest extends TestCase
     private function as(User $u, Company $c): void
     {
         app(CurrentCompany::class)->set($c, CompanyUser::where(['company_id' => $c->id, 'user_id' => $u->id])->firstOrFail());
-        app(\App\Modules\Platform\Access\PermissionChecker::class)->flush();
+        app(\App\Services\Platform\Access\PermissionChecker::class)->flush();
     }
 
     private function member(string $role): User
@@ -326,7 +326,7 @@ class AssetDisposalTest extends TestCase
         $a = $this->asset();
         $d = $this->draft($a, '2026-01-20');
         $period = AccountingPeriod::query()->where('bulan', 1)->firstOrFail();
-        app(\App\Modules\Accounting\Periods\PeriodService::class)->close($period, $this->owner);
+        app(\App\Services\Accounting\Periods\PeriodService::class)->close($period, $this->owner);
 
         $this->expectException(\DomainException::class);
         $this->post($d);

@@ -6,7 +6,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use App\Modules\Platform\Models\Concerns\HasPublicId;
+use App\Models\Platform\HasPublicId;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable

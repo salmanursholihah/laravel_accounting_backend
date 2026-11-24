@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\CashBank;
 
-use App\Modules\CashBank\Reconciliation\ReconciliationMatcher as M;
+use App\Services\CashBank\Reconciliation\ReconciliationMatcher as M;
 use PHPUnit\Framework\TestCase;
 
 /** ALG-09 murni (tanpa database). BELUM pernah dijalankan oleh penulisnya. */

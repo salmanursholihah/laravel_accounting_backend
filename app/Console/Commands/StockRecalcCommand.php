@@ -2,9 +2,9 @@
 
 namespace App\Console\Commands;
 
-use App\Modules\Platform\Models\Company;
-use App\Modules\Platform\Tenancy\CurrentCompany;
-use App\Modules\Stock\Recalc\StockRecalcService;
+use App\Models\Platform\Company;
+use App\Services\Platform\Tenancy\CurrentCompany;
+use App\Services\Stock\Recalc\StockRecalcService;
 use Illuminate\Console\Command;
 
 /** Hitung ulang HPP semua (barang, gudang) yang bertanda perlu_hitung_ulang, per perusahaan. Dijadwalkan tiap 5 menit. */

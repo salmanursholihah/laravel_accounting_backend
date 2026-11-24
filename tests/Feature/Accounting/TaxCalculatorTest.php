@@ -3,13 +3,13 @@
 namespace Tests\Feature\Accounting;
 
 use App\Models\User;
-use App\Modules\Accounting\Support\Money;
-use App\Modules\Accounting\Tax\TaxCalculator;
-use App\Modules\Accounting\Tax\TaxCodeService;
-use App\Modules\Accounting\Tax\TaxException;
-use App\Modules\Platform\Actions\CreateCompany;
-use App\Modules\Platform\Models\Company;
-use App\Modules\Platform\Tenancy\CurrentCompany;
+use App\Services\Accounting\Support\Money;
+use App\Services\Accounting\Tax\TaxCalculator;
+use App\Services\Accounting\Tax\TaxCodeService;
+use App\Exceptions\TaxException;
+use App\Services\Platform\Actions\CreateCompany;
+use App\Models\Platform\Company;
+use App\Services\Platform\Tenancy\CurrentCompany;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -38,7 +38,7 @@ class TaxCalculatorTest extends TestCase
     private function withTax(Company $c, callable $fn): mixed
     {
         return app(CurrentCompany::class)->runAs($c, function () use ($fn) {
-            if (! \App\Modules\Accounting\Tax\TaxCode::query()->where('kode', 'PPN')->exists()) {
+            if (! \App\Models\Accounting\TaxCode::query()->where('kode', 'PPN')->exists()) {
                 $t = app(TaxCodeService::class);
                 // PPN: 10% DPP penuh sampai 2024, lalu 12% DPP 11/12 (data uji; versi lama sengaja beda)
                 $lama = $t->create(['kode' => 'PPN', 'nama' => 'PPN', 'jenis' => 'ppn', 'tarif' => '0.10', 'dpp_pembilang' => 1, 'dpp_penyebut' => 1, 'berlaku_dari' => '2022-04-01']);
@@ -201,7 +201,7 @@ class TaxCalculatorTest extends TestCase
                 }
             }
 
-            app(TaxCodeService::class)->update(\App\Modules\Accounting\Tax\TaxCode::findOrFail($this->id['p11']), ['is_aktif' => false]);
+            app(TaxCodeService::class)->update(\App\Models\Accounting\TaxCode::findOrFail($this->id['p11']), ['is_aktif' => false]);
             $this->expectException(TaxException::class);
             $calc->calculate(['tanggal' => '2026-11-17', 'lines' => [['qty' => 1, 'harga' => 10, 'tax_code_id' => $this->id['p11']]]]);
         });

@@ -3,21 +3,21 @@
 namespace Tests\Feature\FixedAssets;
 
 use App\Models\User;
-use App\Modules\Accounting\ChartOfAccounts\Account;
-use App\Modules\Accounting\Periods\AccountingPeriod;
-use App\Modules\FixedAssets\Assets\FixedAssetService;
-use App\Modules\FixedAssets\Categories\AssetCategoryService;
-use App\Modules\FixedAssets\Depreciation\DepreciationService;
-use App\Modules\FixedAssets\Locations\AssetLocationService;
-use App\Modules\FixedAssets\Locations\AssetTransferService;
-use App\Modules\FixedAssets\FixedAssetException;
-use App\Modules\FixedAssets\Models\AssetCategory;
-use App\Modules\FixedAssets\Models\FixedAsset;
-use App\Modules\Platform\Actions\CreateCompany;
-use App\Modules\Platform\Models\Company;
-use App\Modules\Platform\Models\CompanyUser;
-use App\Modules\Platform\Models\Role;
-use App\Modules\Platform\Tenancy\CurrentCompany;
+use App\Models\Accounting\Account;
+use App\Models\Accounting\AccountingPeriod;
+use App\Services\FixedAssets\Assets\FixedAssetService;
+use App\Services\FixedAssets\Categories\AssetCategoryService;
+use App\Services\FixedAssets\Depreciation\DepreciationService;
+use App\Services\FixedAssets\Locations\AssetLocationService;
+use App\Services\FixedAssets\Locations\AssetTransferService;
+use App\Exceptions\FixedAssetException;
+use App\Models\FixedAssets\AssetCategory;
+use App\Models\FixedAssets\FixedAsset;
+use App\Services\Platform\Actions\CreateCompany;
+use App\Models\Platform\Company;
+use App\Models\Platform\CompanyUser;
+use App\Models\Platform\Role;
+use App\Services\Platform\Tenancy\CurrentCompany;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -53,7 +53,7 @@ class AssetLocationTest extends TestCase
     private function as(User $u, Company $c): void
     {
         app(CurrentCompany::class)->set($c, CompanyUser::where(['company_id' => $c->id, 'user_id' => $u->id])->firstOrFail());
-        app(\App\Modules\Platform\Access\PermissionChecker::class)->flush();
+        app(\App\Services\Platform\Access\PermissionChecker::class)->flush();
     }
 
     private function member(string $role): User
@@ -101,7 +101,7 @@ class AssetLocationTest extends TestCase
     }
 
 
-    private function loc(string $kode, ?int $parent = null): \App\Modules\FixedAssets\Models\AssetLocation
+    private function loc(string $kode, ?int $parent = null): \App\Models\FixedAssets\AssetLocation
     {
         return app(AssetLocationService::class)->create(['kode' => $kode, 'nama' => "Lokasi {$kode}", 'parent_id' => $parent], $this->owner);
     }
