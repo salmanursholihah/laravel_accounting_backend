@@ -94,7 +94,7 @@ class AssetDisposalTest extends TestCase
         ], $by ?? $this->owner);
     }
 
-    private function post(AssetDisposal $d, ?User $u = null)
+    private function doPost(AssetDisposal $d, ?User $u = null)
     {
         return app(PostingOrchestrator::class)->post('asset_disposal', (int) $d->id, $u ?? $this->owner);
     }
@@ -130,7 +130,7 @@ class AssetDisposalTest extends TestCase
         $this->depreciate(1, 2, 3); // akumulasi 3.000.000, nilai buku 9.000.000
         $d = $this->draft($a, '2026-04-15', '10000000', $this->acc('1-1110'));
 
-        $r = $this->post($d);
+        $r = $this->doPost($d);
 
         $d->refresh();
         $this->assertSame('posted', $d->status);
@@ -155,12 +155,12 @@ class AssetDisposalTest extends TestCase
         $this->depreciate(1, 2, 3);
 
         $rugi = $this->draft($a, '2026-04-15', '8000000', $this->acc('1-1110'));
-        $this->post($rugi);
+        $this->doPost($rugi);
         $this->assertMoney('1000000', $this->net('7-1000', $rugi->id));  // Dr rugi 1.000.000
         $this->assertMoney('-1000000', $rugi->fresh()->laba_rugi);
 
         $hapus = $this->draft($b, '2026-04-20', '0'); // write-off: tanpa akun penerimaan
-        $this->post($hapus);
+        $this->doPost($hapus);
         $this->assertMoney('9000000', $this->net('7-1000', $hapus->id)); // Dr rugi = nilai buku
         $this->assertMoney('3000000', $this->net('1-2900', $hapus->id));
         $this->assertMoney('-12000000', $this->net('1-2100', $hapus->id));
@@ -187,7 +187,7 @@ class AssetDisposalTest extends TestCase
         $this->depreciate(1, 2); // Maret belum
         $d = $this->draft($a, '2026-04-15', '10000000', $this->acc('1-1110'));
 
-        $this->assertErr('depreciation_not_run', fn () => $this->post($d));
+        $this->assertErr('depreciation_not_run', fn () => $this->doPost($d));
 
         $this->assertSame('draft', $d->fresh()->status);
         $this->assertSame('aktif', $a->fresh()->status);
@@ -201,14 +201,14 @@ class AssetDisposalTest extends TestCase
         $this->depreciate(1, 2, 3, 4);
         $d = $this->draft($a, '2026-03-10', '1000', $this->acc('1-1110'));
 
-        $this->assertErr('depreciation_after_disposal', fn () => $this->post($d));
+        $this->assertErr('depreciation_after_disposal', fn () => $this->doPost($d));
     }
 
     public function test_aset_dilepas_tidak_disusutkan_lagi(): void
     {
         $a = $this->asset();
         $this->depreciate(1, 2, 3);
-        $this->post($this->draft($a, '2026-04-15', '1', $this->acc('1-1110')));
+        $this->doPost($this->draft($a, '2026-04-15', '1', $this->acc('1-1110')));
 
         $this->depreciate(4);
 
@@ -239,7 +239,7 @@ class AssetDisposalTest extends TestCase
         $this->assertSame(2, (int) $d->fresh()->version);
         $this->assertErr('edit_conflict', fn () => $svc->update((int) $d->id, ['nilai_pelepasan' => '1', 'version' => 1], $this->owner));
 
-        $this->post($d);
+        $this->doPost($d);
         $this->assertErr('not_draft', fn () => $svc->update((int) $d->id, ['nilai_pelepasan' => '1'], $this->owner));
         $this->assertErr('not_draft', fn () => $svc->delete((int) $d->id, $this->owner));
         $this->assertErr('asset_disposed', fn () => app(FixedAssetService::class)->update((int) $a->id, ['nama' => 'Baru'], $this->owner));
@@ -253,7 +253,7 @@ class AssetDisposalTest extends TestCase
         $a = $this->asset();
         $this->depreciate(1, 2, 3);
         $d = $this->draft($a, '2026-04-15', '10000000', $this->acc('1-1110'));
-        $this->post($d);
+        $this->doPost($d);
 
         app(PostingOrchestrator::class)->void('asset_disposal', (int) $d->id, 'Salah input', $this->owner);
 
@@ -272,7 +272,7 @@ class AssetDisposalTest extends TestCase
         $this->asset('A-2'); // aset lain tetap aktif agar penyusutan Mei menghasilkan run
         $this->depreciate(1, 2, 3);
         $d = $this->draft($a, '2026-04-15', '1000', $this->acc('1-1110'));
-        $this->post($d);
+        $this->doPost($d);
         $this->depreciate(4, 5);
 
         try {
@@ -329,6 +329,6 @@ class AssetDisposalTest extends TestCase
         app(\App\Services\Accounting\Periods\PeriodService::class)->close($period, $this->owner);
 
         $this->expectException(\DomainException::class);
-        $this->post($d);
+        $this->doPost($d);
     }
 }

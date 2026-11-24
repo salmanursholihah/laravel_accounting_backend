@@ -160,7 +160,7 @@ class PeriodCloseTest extends TestCase
             'tanggal' => '2026-01-10', 'rekening_id' => $bank->id, 'lines' => [['account_id' => $this->acc('4-1000'), 'nominal' => '100']],
         ], $this->owner)->id;
         app(\App\Services\Accounting\Posting\PostingOrchestrator::class)->post('cash_receipt', $docId, $this->owner);
-        $st = app(\App\Modules\CashBank\Reconciliation\BankStatementService::class)->createManual([
+        $st = app(\App\Services\CashBank\Statements\BankStatementService::class)->createManual([
             'bank_account_id' => $bank->id, 'periode_mulai' => '2026-01-01', 'periode_selesai' => '2026-01-31', 'saldo_awal' => '0', 'saldo_akhir' => '100',
             'lines' => [['tanggal' => '2026-01-10', 'deskripsi' => 'SETOR', 'kredit' => '100']],
         ], $this->owner);

@@ -169,6 +169,7 @@ return [
         App\Providers\EventServiceProvider::class,
         App\Providers\RouteServiceProvider::class,
 
+        App\Providers\SalesB6ServiceProvider::class,
         App\Providers\SalesB9ServiceProvider::class,
         App\Providers\PurchasingB5ServiceProvider::class,
         App\Providers\StockB8ServiceProvider::class,

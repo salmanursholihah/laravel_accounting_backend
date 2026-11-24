@@ -91,7 +91,7 @@ class FixedAssetTest extends TestCase
         return AccountingPeriod::query()->where('bulan', $bulan)->firstOrFail();
     }
 
-    private function run(int $bulan): array
+    private function doRun(int $bulan): array
     {
         return app(DepreciationService::class)->run($this->period($bulan)->id, $this->owner);
     }
@@ -160,7 +160,7 @@ class FixedAssetTest extends TestCase
         $a = $this->makeAsset('L1', '1200000', 12);
         $this->assertSame('Nama baru', app(FixedAssetService::class)->update($a->id, ['harga_perolehan' => '1300000', 'nama' => 'Nama baru'], $this->owner)->nama); // belum ada jadwal: boleh
 
-        $this->run(1);
+        $this->doRun(1);
 
         $this->assertErr('asset_locked', fn () => app(FixedAssetService::class)->update($a->id, ['harga_perolehan' => '9'], $this->owner));
         $this->assertSame('Nama lagi', app(FixedAssetService::class)->update($a->id, ['nama' => 'Nama lagi'], $this->owner)->nama);
@@ -175,7 +175,7 @@ class FixedAssetTest extends TestCase
     {
         $a = $this->makeAsset('P1', '12000000', 12);
 
-        $r = $this->run(1);
+        $r = $this->doRun(1);
         $this->assertSame(1, $r['jumlah_aset']);
         $this->assertMoney('1000000', $r['total']);
 
@@ -195,7 +195,7 @@ class FixedAssetTest extends TestCase
         $this->assertSame((int) $j->id, (int) $s->journal_id);
 
         // dijalankan lagi: tidak menggandakan jurnal maupun jadwal
-        $again = $this->run(1);
+        $again = $this->doRun(1);
         $this->assertSame(0, $again['jumlah_aset']);
         $this->assertSame(1, DB::table('journals')->where('source_type', 'depreciation_run')->count());
         $this->assertSame(1, DB::table('depreciation_schedules')->count());
@@ -207,11 +207,11 @@ class FixedAssetTest extends TestCase
         $a = $this->makeAsset('M1', '1000000', 3);                       // 333.333,3333 x2, bulan ke-3 = 333.333,3334
         $b = $this->makeAsset('M2', '1000000', 2, '2026-01-10', '100000'); // 450.000 x2, buku akhir = 100.000
 
-        $jan = $this->run(1);
+        $jan = $this->doRun(1);
         $this->assertMoney('783333.3333', $jan['total']);
-        $feb = $this->run(2);
+        $feb = $this->doRun(2);
         $this->assertMoney('783333.3333', $feb['total']);
-        $mar = $this->run(3);
+        $mar = $this->doRun(3);
         $this->assertSame(1, $mar['jumlah_aset']); // M2 sudah habis
         $this->assertMoney('333333.3334', $mar['total']);
 
@@ -225,14 +225,14 @@ class FixedAssetTest extends TestCase
         $this->assertMoney('900000', $sb[1]->akumulasi);
         $this->assertMoney('100000', $sb[1]->nilai_buku);
 
-        $this->assertSame(0, $this->run(4)['jumlah_aset']); // semua habis
+        $this->assertSame(0, $this->doRun(4)['jumlah_aset']); // semua habis
     }
 
     public function test_tidak_boleh_loncat_periode_dan_tidak_ada_yang_tertulis(): void
     {
         $this->makeAsset('S1', '1200000', 12);
 
-        $this->assertErr('previous_period_not_run', fn () => $this->run(2));
+        $this->assertErr('previous_period_not_run', fn () => $this->doRun(2));
 
         $this->assertSame(0, DB::table('depreciation_schedules')->count());
         $this->assertSame(0, DB::table('depreciation_runs')->count());
@@ -246,7 +246,7 @@ class FixedAssetTest extends TestCase
         $this->makeAsset('C2', '2400000', 12);
         $this->makeAsset('C3', '3600000', 12, '2026-01-20', '0', $k2);
 
-        $r = $this->run(1);
+        $r = $this->doRun(1);
 
         $this->assertSame(3, $r['jumlah_aset']);
         $this->assertMoney('600000', $r['total']);
@@ -268,15 +268,15 @@ class FixedAssetTest extends TestCase
         $this->assertSame(0, DB::table('journals')->where('source_type', 'depreciation_run')->count());
 
         app(PeriodService::class)->close($this->period(1), $this->owner);
-        $this->assertErr('period_closed', fn () => $this->run(1));
+        $this->assertErr('period_closed', fn () => $this->doRun(1));
     }
 
     public function test_aset_dengan_awal_di_bulan_depan_tidak_ikut_periode_ini(): void
     {
         $this->makeAsset('F1', '1200000', 12, '2026-02-05'); // mulai Februari
 
-        $this->assertSame(0, $this->run(1)['jumlah_aset']);
-        $this->assertSame(1, $this->run(2)['jumlah_aset']);
+        $this->assertSame(0, $this->doRun(1)['jumlah_aset']);
+        $this->assertSame(1, $this->doRun(2)['jumlah_aset']);
     }
 
     // ------------------------------------------------------------------------------------------ Akhir Bulan
@@ -291,7 +291,7 @@ class FixedAssetTest extends TestCase
         $this->assertSame('failed', $this->item($hasil, 'penyusutan_aset')['status']);
         $this->assertFalse($hasil['bisa_ditutup']);
 
-        $this->run(1);
+        $this->doRun(1);
         $this->assertSame('ok', $this->item($svc->check($this->period(1)), 'penyusutan_aset')['status']);
         $this->assertSame('failed', $this->item($svc->check($this->period(2)), 'penyusutan_aset')['status']); // Feb belum
     }

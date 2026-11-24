@@ -85,7 +85,7 @@ class LegacyAssetTest extends TestCase
         return (int) AccountingPeriod::query()->where('bulan', $bulan)->value('id');
     }
 
-    private function run(int $bulan): array
+    private function doRun(int $bulan): array
     {
         return app(DepreciationService::class)->run($this->periodId($bulan), $this->owner);
     }
@@ -157,7 +157,7 @@ class LegacyAssetTest extends TestCase
     public function test_penyusutan_pertama_memakai_akumulasi_awal_dan_sisa_umur(): void
     {
         $a = $this->legacy('P1');
-        $r = $this->run(1);
+        $r = $this->doRun(1);
 
         $this->assertSame(1, $r['jumlah_aset']);
         // (12.000.000 - 3.500.000) / (24 - 6) = 472.222,2222
@@ -176,10 +176,10 @@ class LegacyAssetTest extends TestCase
     public function test_bulan_berurutan_dan_tidak_boleh_loncat(): void
     {
         $a = $this->legacy('S1');
-        $this->assertErr('previous_period_not_run', fn () => $this->run(2));
+        $this->assertErr('previous_period_not_run', fn () => $this->doRun(2));
 
-        $this->run(1);
-        $this->run(2);
+        $this->doRun(1);
+        $this->doRun(2);
         $this->assertMoney('472222.2222', $this->nilaiBulan($a, 8)); // 8.027.777,7778 / 17
         $this->assertSame(8, (int) $this->sched($a, 8)->bulan_ke);
     }
@@ -188,8 +188,8 @@ class LegacyAssetTest extends TestCase
     {
         // umur 8, sudah 6 bulan: tersisa 2 bulan (Jan, Feb 2026) untuk dasar 8 juta - akumulasi 6 juta
         $a = $this->legacy('T1', '8000000', 8, '6000000');
-        $this->run(1);
-        $this->run(2);
+        $this->doRun(1);
+        $this->doRun(2);
 
         $this->assertMoney('1000000', $this->nilaiBulan($a, 7));
         $this->assertMoney('1000000', $this->nilaiBulan($a, 8));
@@ -201,7 +201,7 @@ class LegacyAssetTest extends TestCase
     public function test_aset_yang_sudah_habis_sebelum_pembukuan_tidak_ikut_disusutkan(): void
     {
         $a = $this->legacy('H1', '12000000', 6, '12000000');
-        $r = $this->run(1);
+        $r = $this->doRun(1);
 
         $this->assertSame(0, $r['jumlah_aset']);
         $this->assertSame(0, DB::table('depreciation_schedules')->where('asset_id', $a->id)->count());
@@ -210,7 +210,7 @@ class LegacyAssetTest extends TestCase
     public function test_perubahan_aset_pada_aset_lama_memakai_akumulasi_awal(): void
     {
         $a = $this->legacy('C1');
-        $this->run(1);
+        $this->doRun(1);
 
         $c = app(AssetChangeService::class)->create(['tanggal' => '2026-01-20', 'asset_id' => $a->id, 'umur_baru' => 30, 'alasan' => 'Koreksi umur'], $this->owner);
         app(PostingOrchestrator::class)->post('asset_change', (int) $c->id, $this->owner);
@@ -220,7 +220,7 @@ class LegacyAssetTest extends TestCase
         $this->assertSame(8, (int) $a->susut_rebase_bulan);
         $this->assertMoney('3972222.2222', $c->fresh()->akumulasi_saat_ubah);
 
-        $this->run(2);
+        $this->doRun(2);
         // (12.000.000 - 3.972.222,2222) / (30 - 7) = 349.033,8164
         $this->assertMoney('349033.8164', $this->nilaiBulan($a, 8));
 
@@ -270,7 +270,7 @@ class LegacyAssetTest extends TestCase
     public function test_field_keuangan_terkunci_bila_ada_perubahan_aset_terposting_walau_penyusutan_dibatalkan(): void
     {
         $a = $this->legacy('K1');
-        $this->run(1);
+        $this->doRun(1);
         $c = app(AssetChangeService::class)->create(['tanggal' => '2026-01-20', 'asset_id' => $a->id, 'umur_baru' => 30, 'alasan' => 'Koreksi umur'], $this->owner);
         app(PostingOrchestrator::class)->post('asset_change', (int) $c->id, $this->owner);
         app(DepreciationService::class)->void($this->periodId(1), 'Ulang', $this->owner);
@@ -300,7 +300,7 @@ class LegacyAssetTest extends TestCase
 
         $this->assertMoney('8500000', $svc->report()['total']['nilai_buku']);
 
-        $this->run(1);
+        $this->doRun(1);
         $this->assertMoney('8027777.7778', $svc->report()['total']['nilai_buku']);
     }
 }

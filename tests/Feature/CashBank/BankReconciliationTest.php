@@ -13,7 +13,7 @@ use App\Services\CashBank\Documents\CashPaymentService;
 use App\Services\CashBank\Documents\CashReceiptService;
 use App\Models\CashBank\BankAccount;
 use App\Services\CashBank\Reconciliation\BankReconciliationService;
-use App\Modules\CashBank\Reconciliation\BankStatementService;
+use App\Services\CashBank\Statements\BankStatementService;
 use App\Services\Platform\Actions\CreateCompany;
 use App\Models\Platform\Company;
 use App\Models\Platform\CompanyUser;

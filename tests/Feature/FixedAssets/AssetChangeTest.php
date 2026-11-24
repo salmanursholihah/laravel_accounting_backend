@@ -88,7 +88,7 @@ class AssetChangeTest extends TestCase
         return (int) AccountingPeriod::query()->where('bulan', $bulan)->value('id');
     }
 
-    private function run(int $bulan): array
+    private function runDepreciation(int $bulan): array
     {
         return app(DepreciationService::class)->run($this->periodId($bulan), $this->owner);
     }
@@ -98,7 +98,7 @@ class AssetChangeTest extends TestCase
         return app(AssetChangeService::class)->create($over + ['tanggal' => $tgl, 'asset_id' => $a->id, 'alasan' => 'Koreksi'], $this->owner);
     }
 
-    private function post(AssetChange $c)
+    private function postChange(AssetChange $c)
     {
         return app(PostingOrchestrator::class)->post('asset_change', (int) $c->id, $this->owner);
     }
@@ -141,11 +141,11 @@ class AssetChangeTest extends TestCase
     public function test_koreksi_umur_tanpa_jurnal_dan_hitung_ulang_mulai_bulan_berikutnya(): void
     {
         $a = $this->asset('C1');
-        $this->run(1);
-        $this->run(2);
+        $this->runDepreciation(1);
+        $this->runDepreciation(2);
 
         $c = $this->draft($a, '2026-02-15', ['umur_baru' => 24]);
-        $r = $this->post($c);
+        $r = $this->postChange($c);
         $this->assertSame([], $r->journalIds);
         $this->assertStringStartsWith('PAT', (string) $c->fresh()->nomor);
         $this->assertSame(0, DB::table('journals')->where('source_type', 'asset_change')->count());
@@ -154,7 +154,7 @@ class AssetChangeTest extends TestCase
         $this->assertSame(24, (int) $a->umur_bulan);
         $this->assertSame(3, (int) $a->susut_rebase_bulan);
 
-        $this->run(3); // (12.000.000 - 2.000.000) / (24 - 2)
+        $this->runDepreciation(3); // (12.000.000 - 2.000.000) / (24 - 2)
         $this->assertMoney('454545.4545', $this->nilaiBulan($a, 3));
         // bulan lama tidak berubah
         $this->assertMoney('1000000', $this->nilaiBulan($a, 1));
@@ -164,34 +164,34 @@ class AssetChangeTest extends TestCase
     public function test_renovasi_membuat_jurnal_dan_menaikkan_dasar_penyusutan(): void
     {
         $a = $this->asset('C2');
-        $this->run(1);
+        $this->runDepreciation(1);
 
         $c = $this->draft($a, '2026-01-20', ['tambah_harga' => '2400000', 'akun_sumber_id' => $this->acc('1-1110')]);
-        $this->post($c);
+        $this->postChange($c);
 
         $this->assertMoney('2400000', $this->net('1-2100'));
         $this->assertMoney('-2400000', $this->net('1-1110'));
         $this->assertMoney('14400000', $a->fresh()->harga_perolehan);
 
-        $this->run(2); // (14.400.000 - 1.000.000) / (12 - 1)
+        $this->runDepreciation(2); // (14.400.000 - 1.000.000) / (12 - 1)
         $this->assertMoney('1218181.8181', $this->nilaiBulan($a, 2));
     }
 
     public function test_perubahan_residu_menghitung_ulang_ke_depan(): void
     {
         $a = $this->asset('C3');
-        $this->run(1);
-        $this->post($this->draft($a, '2026-01-20', ['residu_baru' => '1000000']));
+        $this->runDepreciation(1);
+        $this->postChange($this->draft($a, '2026-01-20', ['residu_baru' => '1000000']));
 
-        $this->run(2); // (12.000.000 - 1.000.000 - 1.000.000) / 11
+        $this->runDepreciation(2); // (12.000.000 - 1.000.000 - 1.000.000) / 11
         $this->assertMoney('909090.9090', $this->nilaiBulan($a, 2));
     }
 
     public function test_penyusutan_awal_tanpa_perubahan_tetap_memakai_rumus_lama(): void
     {
         $a = $this->asset('C4', '10', 3); // 3,3333 per bulan; bulan 2 tidak boleh bergeser ke 3,33335
-        $this->run(1);
-        $this->run(2);
+        $this->runDepreciation(1);
+        $this->runDepreciation(2);
         $this->assertMoney('3.3333', $this->nilaiBulan($a, 1));
         $this->assertMoney('3.3333', $this->nilaiBulan($a, 2));
         $this->assertNull($a->fresh()->susut_rebase_bulan);
@@ -200,9 +200,9 @@ class AssetChangeTest extends TestCase
     public function test_ditolak_bila_penyusutan_sampai_bulan_perubahan_belum_lengkap(): void
     {
         $a = $this->asset('C5');
-        $this->run(1);
+        $this->runDepreciation(1);
         $c = $this->draft($a, '2026-02-15', ['umur_baru' => 24]); // Februari belum disusutkan
-        $this->assertErr('depreciation_not_run', fn () => $this->post($c));
+        $this->assertErr('depreciation_not_run', fn () => $this->postChange($c));
         $this->assertSame('draft', $c->fresh()->status);
         $this->assertSame(12, (int) $a->fresh()->umur_bulan);
     }
@@ -210,14 +210,14 @@ class AssetChangeTest extends TestCase
     public function test_ditolak_bila_sudah_disusutkan_sesudah_bulan_perubahan(): void
     {
         $a = $this->asset('C6');
-        $this->run(1);
-        $this->run(2);
+        $this->runDepreciation(1);
+        $this->runDepreciation(2);
         $c = $this->draft($a, '2026-01-20', ['umur_baru' => 24]);
-        $this->assertErr('depreciation_after_change', fn () => $this->post($c));
+        $this->assertErr('depreciation_after_change', fn () => $this->postChange($c));
 
         // setelah Februari dibatalkan, boleh
         app(DepreciationService::class)->void($this->periodId(2), 'Batal', $this->owner);
-        $this->post($c);
+        $this->postChange($c);
         $this->assertSame(24, (int) $a->fresh()->umur_bulan);
     }
 
@@ -225,8 +225,8 @@ class AssetChangeTest extends TestCase
     {
         $a = $this->asset('C7');
         $svc = app(AssetChangeService::class);
-        $this->run(1);
-        $this->run(2);
+        $this->runDepreciation(1);
+        $this->runDepreciation(2);
 
         $this->assertErr('no_change', fn () => $this->draft($a, '2026-02-15'));
         $this->assertErr('account_invalid', fn () => $this->draft($a, '2026-02-15', ['tambah_harga' => '1000']));
@@ -255,11 +255,11 @@ class AssetChangeTest extends TestCase
     public function test_void_memulihkan_aset_dan_diblokir_penyusutan_sesudahnya(): void
     {
         $a = $this->asset('C9');
-        $this->run(1);
-        $this->run(2);
+        $this->runDepreciation(1);
+        $this->runDepreciation(2);
         $c = $this->draft($a, '2026-02-15', ['umur_baru' => 24]);
-        $this->post($c);
-        $this->run(3);
+        $this->postChange($c);
+        $this->runDepreciation(3);
 
         try {
             $this->voidChange($c);
@@ -278,18 +278,18 @@ class AssetChangeTest extends TestCase
         $this->assertSame(12, (int) $a->umur_bulan);
         $this->assertNull($a->susut_rebase_bulan);
 
-        $this->run(3); // kembali ke rumus awal
+        $this->runDepreciation(3); // kembali ke rumus awal
         $this->assertMoney('1000000', $this->nilaiBulan($a, 3));
     }
 
     public function test_void_renovasi_membalik_jurnal_dan_urutan_void_terbalik(): void
     {
         $a = $this->asset('C10');
-        $this->run(1);
+        $this->runDepreciation(1);
         $reno = $this->draft($a, '2026-01-20', ['tambah_harga' => '1200000', 'akun_sumber_id' => $this->acc('1-1110')]);
-        $this->post($reno);
+        $this->postChange($reno);
         $umur = $this->draft($a, '2026-01-25', ['umur_baru' => 24]);
-        $this->post($umur);
+        $this->postChange($umur);
 
         try {
             $this->voidChange($reno); // ada perubahan lebih baru
@@ -318,7 +318,7 @@ class AssetChangeTest extends TestCase
         $this->assertSame(2, (int) $u->version);
         $this->assertErr('edit_conflict', fn () => $svc->update($c->id, ['umur_baru' => 48, 'version' => 1], $this->owner));
 
-        $this->post($c);
+        $this->postChange($c);
         $this->assertErr('not_draft', fn () => $svc->update($c->id, ['umur_baru' => 48], $this->owner));
         $this->assertErr('not_draft', fn () => $svc->delete($c->id, $this->owner));
 
@@ -334,7 +334,7 @@ class AssetChangeTest extends TestCase
         app(PeriodService::class)->close(AccountingPeriod::query()->findOrFail($this->periodId(1)), $this->owner);
 
         $this->expectException(\DomainException::class);
-        $this->post($c);
+        $this->postChange($c);
     }
 
     public function test_isolasi_antar_perusahaan(): void
@@ -355,7 +355,7 @@ class AssetChangeTest extends TestCase
     {
         $h = ['X-Company-Id' => $this->co->public_id];
         $a = $this->asset('C14');
-        $this->run(1);
+        $this->runDepreciation(1);
         $body = ['tanggal' => '2026-01-20', 'asset_id' => $a->id, 'umur_baru' => 24, 'alasan' => 'Koreksi umur'];
 
         Sanctum::actingAs($this->member('Kasir'));
