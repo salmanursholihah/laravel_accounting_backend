@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Accounting;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\AccountResource;
 use App\Models\Account;
 use App\Services\Accounting\ChartOfAccounts\AccountService;
 use Illuminate\Http\JsonResponse;
@@ -24,7 +25,7 @@ class AccountController extends Controller
             $query->where('is_header', false);
         }
 
-        $rows = $query->get()->map(fn (Account $a) => $this->present($a));
+        $rows = $query->get()->map(fn (Account $a) => AccountResource::make($a)->resolve());
 
         if ($request->boolean('tree')) {
             $byParent = $rows->groupBy(fn ($r) => $r['parent_id'] ?? 0);
@@ -50,7 +51,7 @@ class AccountController extends Controller
             'saldo_normal' => ['sometimes', 'in:debit,credit'],
         ]);
 
-        return response()->json(['data' => $this->present($accounts->create($data, $request->user()))], 201);
+        return response()->json(['data' => AccountResource::make($accounts->create($data, $request->user()))->resolve()], 201);
     }
 
     public function update(Request $request, int $id, AccountService $accounts): JsonResponse
@@ -68,7 +69,7 @@ class AccountController extends Controller
             'saldo_normal' => ['sometimes', 'in:debit,credit'],
         ]);
 
-        return response()->json(['data' => $this->present($accounts->update($account, $data, $request->user()))]);
+        return response()->json(['data' => AccountResource::make($accounts->update($account, $data, $request->user()))->resolve()]);
     }
 
     public function destroy(int $id, AccountService $accounts): JsonResponse
@@ -76,14 +77,5 @@ class AccountController extends Controller
         $accounts->delete(Account::query()->findOrFail($id));
 
         return response()->json(['message' => 'Akun dihapus.']);
-    }
-
-    private function present(Account $a): array
-    {
-        return [
-            'id' => $a->id, 'kode' => $a->kode, 'nama' => $a->nama, 'tipe' => $a->tipe, 'sub_tipe' => $a->sub_tipe,
-            'parent_id' => $a->parent_id, 'saldo_normal' => $a->saldo_normal,
-            'is_header' => $a->is_header, 'is_aktif' => $a->is_aktif,
-        ];
     }
 }

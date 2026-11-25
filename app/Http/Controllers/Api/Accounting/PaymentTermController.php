@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Accounting;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Accounting\StorePaymentTermRequest;
+use App\Http\Resources\PaymentTermResource;
 use App\Models\PaymentTerm;
 use App\Services\Accounting\PaymentTerms\PaymentTermService;
 use Illuminate\Http\JsonResponse;
@@ -18,14 +19,14 @@ class PaymentTermController extends Controller
             $q->where('is_aktif', true);
         }
 
-        return response()->json(['data' => $q->get()->map(fn (PaymentTerm $t) => $this->present($t))->values()]);
+        return response()->json(['data' => $q->get()->map(fn (PaymentTerm $t) => PaymentTermResource::make($t)->resolve())->values()]);
     }
 
     public function store(StorePaymentTermRequest $request, PaymentTermService $terms): JsonResponse
     {
         $data = $request->validated();
 
-        return response()->json(['data' => $this->present($terms->create($data, $request->user()))], 201);
+        return response()->json(['data' => PaymentTermResource::make($terms->create($data, $request->user()))->resolve()], 201);
     }
 
     public function update(Request $request, int $id, PaymentTermService $terms): JsonResponse
@@ -40,7 +41,7 @@ class PaymentTermController extends Controller
             'is_aktif' => ['sometimes', 'boolean'],
         ]);
 
-        return response()->json(['data' => $this->present($terms->update($term, $data, $request->user()))]);
+        return response()->json(['data' => PaymentTermResource::make($terms->update($term, $data, $request->user()))->resolve()]);
     }
 
     public function destroy(int $id, PaymentTermService $terms): JsonResponse
@@ -48,13 +49,5 @@ class PaymentTermController extends Controller
         $terms->delete(PaymentTerm::query()->findOrFail($id));
 
         return response()->json(['message' => 'Syarat pembayaran dihapus.']);
-    }
-
-    private function present(PaymentTerm $t): array
-    {
-        return [
-            'id' => $t->id, 'nama' => $t->nama, 'jumlah_hari' => $t->jumlah_hari,
-            'diskon_persen' => (string) $t->diskon_persen, 'diskon_hari' => $t->diskon_hari, 'is_aktif' => $t->is_aktif,
-        ];
     }
 }

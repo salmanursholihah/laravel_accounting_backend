@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Accounting;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Accounting\IndexTaxCodeRequest;
 use App\Http\Requests\Api\Accounting\StoreTaxCodeRequest;
+use App\Http\Resources\TaxCodeResource;
 use App\Models\TaxCode;
 use App\Services\Accounting\Tax\TaxCodeService;
 use Illuminate\Http\JsonResponse;
@@ -27,14 +28,14 @@ class TaxCodeController extends Controller
             $q->where('jenis', $request->input('jenis'));
         }
 
-        return response()->json(['data' => $q->get()->map(fn (TaxCode $t) => $this->present($t))->values()]);
+        return response()->json(['data' => $q->get()->map(fn (TaxCode $t) => TaxCodeResource::make($t)->resolve())->values()]);
     }
 
     public function store(StoreTaxCodeRequest $request, TaxCodeService $taxes): JsonResponse
     {
         $data = $request->validated();
 
-        return response()->json(['data' => $this->present($taxes->create($data, $request->user()))], 201);
+        return response()->json(['data' => TaxCodeResource::make($taxes->create($data, $request->user()))->resolve()], 201);
     }
 
     public function update(Request $request, int $id, TaxCodeService $taxes): JsonResponse
@@ -53,7 +54,7 @@ class TaxCodeController extends Controller
             'is_aktif' => ['sometimes', 'boolean'],
         ]);
 
-        return response()->json(['data' => $this->present($taxes->update($tax, $data, $request->user()))]);
+        return response()->json(['data' => TaxCodeResource::make($taxes->update($tax, $data, $request->user()))->resolve()]);
     }
 
     public function destroy(int $id, TaxCodeService $taxes): JsonResponse
@@ -61,16 +62,5 @@ class TaxCodeController extends Controller
         $taxes->delete(TaxCode::query()->findOrFail($id));
 
         return response()->json(['message' => 'Kode pajak dihapus.']);
-    }
-
-    private function present(TaxCode $t): array
-    {
-        return [
-            'id' => $t->id, 'kode' => $t->kode, 'nama' => $t->nama, 'jenis' => $t->jenis,
-            'tarif' => (string) $t->tarif, 'dpp_pembilang' => $t->dpp_pembilang, 'dpp_penyebut' => $t->dpp_penyebut,
-            'akun_penjualan_id' => $t->akun_penjualan_id, 'akun_pembelian_id' => $t->akun_pembelian_id,
-            'berlaku_dari' => $t->berlaku_dari?->toDateString(), 'berlaku_sampai' => $t->berlaku_sampai?->toDateString(),
-            'is_aktif' => $t->is_aktif,
-        ];
     }
 }
