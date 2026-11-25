@@ -1,0 +1,10 @@
+@extends('layouts.guest')
+@section('title', 'Masuk')
+@section('content')
+<form method="POST" action="{{ route('web.login.store') }}">
+    @csrf
+    <x-form.input name="email" label="Email" type="email" autocomplete="username" required autofocus />
+    <x-form.input name="password" label="Kata sandi" type="password" autocomplete="current-password" required />
+    <button type="submit" class="btn btn-brand" style="width:100%;justify-content:center">Masuk</button>
+</form>
+@endsection

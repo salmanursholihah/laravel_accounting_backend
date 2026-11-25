@@ -12,3 +12,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/app');
 Route::view('/app/{any?}', 'kasira.app')->where('any', '.*');
+
+// Panel Web (Blade, sesi): /panel/*  (SPA di atas tidak berubah)
+require __DIR__.'/web/panel.php';

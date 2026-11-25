@@ -22,5 +22,8 @@ class PlatformServiceProvider extends ServiceProvider
         $router = $this->app['router'];
         $router->aliasMiddleware('company', SetCurrentCompany::class);
         $router->aliasMiddleware('feature', RequireFeature::class);
+        $router->aliasMiddleware('web.auth', \App\Http\Middleware\Web\EnsureWebAuthenticated::class);
+        $router->aliasMiddleware('company.web', \App\Http\Middleware\Web\SetCurrentCompanyFromSession::class);
+        $router->aliasMiddleware('feature.web', \App\Http\Middleware\Web\RequireFeatureForWeb::class);
     }
 }
