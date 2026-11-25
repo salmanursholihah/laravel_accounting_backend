@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Accounting;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Accounting\StorePaymentTermRequest;
 use App\Models\PaymentTerm;
 use App\Services\Accounting\PaymentTerms\PaymentTermService;
 use Illuminate\Http\JsonResponse;
@@ -20,14 +21,9 @@ class PaymentTermController extends Controller
         return response()->json(['data' => $q->get()->map(fn (PaymentTerm $t) => $this->present($t))->values()]);
     }
 
-    public function store(Request $request, PaymentTermService $terms): JsonResponse
+    public function store(StorePaymentTermRequest $request, PaymentTermService $terms): JsonResponse
     {
-        $data = $request->validate([
-            'nama' => ['required', 'string', 'max:80'],
-            'jumlah_hari' => ['required', 'integer', 'between:0,3650'],
-            'diskon_persen' => ['sometimes', 'numeric', 'between:0,100'],
-            'diskon_hari' => ['sometimes', 'integer', 'between:0,3650'],
-        ]);
+        $data = $request->validated();
 
         return response()->json(['data' => $this->present($terms->create($data, $request->user()))], 201);
     }
