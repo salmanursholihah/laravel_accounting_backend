@@ -58,11 +58,11 @@ class DisposalCalculator
         }
 
         $harga = Money::round((string) $a->harga_perolehan);
-        $buku = Money::sub($harga, $akum);
+        $buku = Money::round(Money::sub($harga, $akum));
 
         return [
             'harga_perolehan' => $harga, 'akumulasi' => $akum, 'nilai_buku' => $buku,
-            'laba_rugi' => Money::sub(Money::round($nilaiPelepasan), $buku), 'bulan_disusutkan' => $rows->count(),
+            'laba_rugi' => Money::round(Money::sub(Money::round($nilaiPelepasan), $buku)), 'bulan_disusutkan' => $rows->count(),
         ];
     }
 
@@ -82,7 +82,7 @@ class DisposalCalculator
         }
         $debit[] = ['amount' => $f['akumulasi'], 'account_id' => (int) $cat->akun_akumulasi_id, 'memo' => "Akumulasi penyusutan {$label}"];
         if (Money::cmp($f['laba_rugi'], '0') < 0) {
-            $debit[] = ['amount' => Money::sub('0', $f['laba_rugi']), 'account_key' => 'laba_rugi_pelepasan_aset', 'memo' => "Rugi pelepasan {$label}"];
+            $debit[] = ['amount' => Money::round(Money::sub('0', $f['laba_rugi'])), 'account_key' => 'laba_rugi_pelepasan_aset', 'memo' => "Rugi pelepasan {$label}"];
         }
 
         $kredit[] = ['amount' => $f['harga_perolehan'], 'account_id' => (int) $cat->akun_aset_id, 'memo' => "Harga perolehan {$label}"];

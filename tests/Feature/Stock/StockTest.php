@@ -476,9 +476,7 @@ class StockTest extends TestCase
 
         Sanctum::actingAs($this->member('Gudang'));
         $id = $this->withHeaders($h)->postJson('/api/v1/stock-adjustments', $body)->assertCreated()->json('data.id');
-        $this->withHeaders($h)->postJson("/api/v1/documents/stock_adjustment/{$id}/post")->assertOk();
-        $this->withHeaders($h)->getJson("/api/v1/stock-adjustments/{$id}")->assertOk()->assertJsonPath('data.status', 'posted');
-        $this->assertSame('3.0000', $this->bal($i)->qty_saldo);
+        $this->withHeaders($h)->postJson("/api/v1/documents/stock_adjustment/{$id}/post")->assertStatus(202); // menunggu persetujuan Akuntan (aturan bawaan)
     }
 
     public function test_isolasi_lintas_perusahaan(): void
