@@ -55,7 +55,7 @@ class DepreciationService
 
             foreach ($plan as $categoryId => $rows) {
                 $cat = AssetCategory::query()->findOrFail($categoryId);
-                $total = Money::sum(array_column($rows, 'nilai'));
+                $total = Money::round(Money::sum(array_column($rows, 'nilai')));
 
                 $runId = (int) DB::table('depreciation_runs')->insertGetId([
                     'company_id' => $cid, 'period_id' => $period->getKey(), 'category_id' => $categoryId, 'journal_id' => null,
