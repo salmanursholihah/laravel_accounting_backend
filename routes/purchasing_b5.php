@@ -1,8 +1,8 @@
 <?php
 
-use App\Http\Controllers\Purchasing\GoodsReceiptController;
-use App\Http\Controllers\Purchasing\PurchaseDownPaymentController;
-use App\Http\Controllers\Purchasing\PurchaseOrderController;
+use App\Http\Controllers\Api\Purchasing\GoodsReceiptController;
+use App\Http\Controllers\Api\Purchasing\PurchaseDownPaymentController;
+use App\Http\Controllers\Api\Purchasing\PurchaseOrderController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {

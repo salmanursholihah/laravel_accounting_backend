@@ -1,9 +1,9 @@
 <?php
 
-use App\Http\Controllers\Purchasing\PurchaseInvoiceController;
-use App\Http\Controllers\Purchasing\PurchasePaymentController;
-use App\Http\Controllers\Purchasing\PurchaseReturnController;
-use App\Http\Controllers\Purchasing\SupplierController;
+use App\Http\Controllers\Api\Purchasing\PurchaseInvoiceController;
+use App\Http\Controllers\Api\Purchasing\PurchasePaymentController;
+use App\Http\Controllers\Api\Purchasing\PurchaseReturnController;
+use App\Http\Controllers\Api\Purchasing\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {

@@ -1,10 +1,10 @@
 <?php
 
-use App\Http\Controllers\Purchasing\PaymentOrderController;
-use App\Http\Controllers\Stock\ItemRequestController;
-use App\Http\Controllers\Stock\WorkOrderAdditionController;
-use App\Http\Controllers\Stock\WorkOrderCompletionController;
-use App\Http\Controllers\Stock\WorkOrderController;
+use App\Http\Controllers\Api\Purchasing\PaymentOrderController;
+use App\Http\Controllers\Api\Stock\ItemRequestController;
+use App\Http\Controllers\Api\Stock\WorkOrderAdditionController;
+use App\Http\Controllers\Api\Stock\WorkOrderCompletionController;
+use App\Http\Controllers\Api\Stock\WorkOrderController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {

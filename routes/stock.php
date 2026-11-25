@@ -1,9 +1,9 @@
 <?php
 
-use App\Http\Controllers\Stock\OpeningStockController;
-use App\Http\Controllers\Stock\StockAdjustmentController;
-use App\Http\Controllers\Stock\StockMasterController;
-use App\Http\Controllers\Stock\StockReportController;
+use App\Http\Controllers\Api\Stock\OpeningStockController;
+use App\Http\Controllers\Api\Stock\StockAdjustmentController;
+use App\Http\Controllers\Api\Stock\StockMasterController;
+use App\Http\Controllers\Api\Stock\StockReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {
@@ -39,6 +39,6 @@ Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(f
     Route::get('reports/stock-card', [StockReportController::class, 'stockCard'])->middleware('feature:barang_per_gudang,view');
 
     // Step 7A: hitung ulang HPP transaksi mundur
-    Route::get('stock/recalc/pending', [\App\Http\Controllers\Stock\StockRecalcController::class, 'pending'])->middleware('feature:barang_per_gudang,view');
-    Route::post('stock/recalc', [\App\Http\Controllers\Stock\StockRecalcController::class, 'run'])->middleware('feature:penyesuaian_persediaan,view');
+    Route::get('stock/recalc/pending', [\App\Http\Controllers\Api\Stock\StockRecalcController::class, 'pending'])->middleware('feature:barang_per_gudang,view');
+    Route::post('stock/recalc', [\App\Http\Controllers\Api\Stock\StockRecalcController::class, 'run'])->middleware('feature:penyesuaian_persediaan,view');
 });

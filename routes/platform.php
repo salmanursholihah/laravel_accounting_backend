@@ -1,8 +1,8 @@
 <?php
 
-use App\Http\Controllers\Platform\AuthController;
-use App\Http\Controllers\Platform\CompanyController;
-use App\Http\Controllers\Platform\SettingsController;
+use App\Http\Controllers\Api\Platform\AuthController;
+use App\Http\Controllers\Api\Platform\CompanyController;
+use App\Http\Controllers\Api\Platform\SettingsController;
 use Illuminate\Support\Facades\Route;
 
 // Publik: login (dibatasi 5x per menit per email dan IP)

@@ -1,8 +1,8 @@
 <?php
 
-use App\Http\Controllers\CashBank\BankAccountController;
-use App\Http\Controllers\CashBank\BankHistoryController;
-use App\Http\Controllers\CashBank\CashDocumentController;
+use App\Http\Controllers\Api\CashBank\BankAccountController;
+use App\Http\Controllers\Api\CashBank\BankHistoryController;
+use App\Http\Controllers\Api\CashBank\CashDocumentController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {

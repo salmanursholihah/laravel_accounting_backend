@@ -1,9 +1,9 @@
 <?php
 
-use App\Http\Controllers\FixedAssets\AssetCategoryController;
-use App\Http\Controllers\FixedAssets\AssetDisposalController;
-use App\Http\Controllers\FixedAssets\DepreciationController;
-use App\Http\Controllers\FixedAssets\FixedAssetController;
+use App\Http\Controllers\Api\FixedAssets\AssetCategoryController;
+use App\Http\Controllers\Api\FixedAssets\AssetDisposalController;
+use App\Http\Controllers\Api\FixedAssets\DepreciationController;
+use App\Http\Controllers\Api\FixedAssets\FixedAssetController;
 use Illuminate\Support\Facades\Route;
 
 // Aset Tetap (Tahap 7D). Menjalankan penyusutan = hak khusus tutup_periode (Owner, Akuntan), seperti Proses Akhir Bulan.

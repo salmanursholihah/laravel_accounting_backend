@@ -1,9 +1,9 @@
 <?php
 
-use App\Http\Controllers\Sales\SalesDeliveryController;
-use App\Http\Controllers\Sales\SalesDownPaymentController;
-use App\Http\Controllers\Sales\SalesOrderController;
-use App\Http\Controllers\Sales\SalesQuotationController;
+use App\Http\Controllers\Api\Sales\SalesDeliveryController;
+use App\Http\Controllers\Api\Sales\SalesDownPaymentController;
+use App\Http\Controllers\Api\Sales\SalesOrderController;
+use App\Http\Controllers\Api\Sales\SalesQuotationController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {

@@ -1,8 +1,8 @@
 <?php
 
-use App\Http\Controllers\Stock\OpnameOrderController;
-use App\Http\Controllers\Stock\OpnameResultController;
-use App\Http\Controllers\Stock\StockTransferController;
+use App\Http\Controllers\Api\Stock\OpnameOrderController;
+use App\Http\Controllers\Api\Stock\OpnameResultController;
+use App\Http\Controllers\Api\Stock\StockTransferController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {

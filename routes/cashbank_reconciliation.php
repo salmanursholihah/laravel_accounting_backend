@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\CashBank\BankReconciliationController;
-use App\Http\Controllers\CashBank\BankStatementController;
+use App\Http\Controllers\Api\CashBank\BankReconciliationController;
+use App\Http\Controllers\Api\CashBank\BankStatementController;
 use Illuminate\Support\Facades\Route;
 
 // Rekonsiliasi Bank (UC-26 dan UC-27). Berkas CSV dipetakan di layar lalu disimpan lewat POST bank-statements (tanpa endpoint impor server). Hak: fitur rekening_koran dan rekonsiliasi_bank (Akuntan penuh; Owner penuh; Admin lihat).

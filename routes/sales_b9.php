@@ -1,8 +1,8 @@
 <?php
 
-use App\Http\Controllers\Accounting\VatReturnController;
-use App\Http\Controllers\Sales\B9MasterController as M;
-use App\Http\Controllers\Sales\CommissionController;
+use App\Http\Controllers\Api\Accounting\VatReturnController;
+use App\Http\Controllers\Api\Sales\B9MasterController as M;
+use App\Http\Controllers\Api\Sales\CommissionController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {

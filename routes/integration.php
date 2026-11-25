@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\Integration\IntegrationController;
-use App\Http\Controllers\Integration\MidtransWebhookController;
+use App\Http\Controllers\Api\Integration\IntegrationController;
+use App\Http\Controllers\Api\Integration\MidtransWebhookController;
 use Illuminate\Support\Facades\Route;
 
 // Publik: daftarkan URL ini sebagai Payment Notification URL di dashboard Midtrans.

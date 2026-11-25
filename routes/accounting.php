@@ -1,23 +1,23 @@
 <?php
 
-use App\Http\Controllers\Accounting\AccountController;
-use App\Http\Controllers\Accounting\AgingReportController;
-use App\Http\Controllers\Accounting\ApprovalController;
-use App\Http\Controllers\Accounting\ApprovalRuleController;
-use App\Http\Controllers\Accounting\CashFlowController;
-use App\Http\Controllers\Accounting\DashboardController;
-use App\Http\Controllers\Accounting\DocumentPostingController;
-use App\Http\Controllers\Accounting\FinancialReportController;
-use App\Http\Controllers\Accounting\JournalController;
-use App\Http\Controllers\Accounting\LedgerReportController;
-use App\Http\Controllers\Accounting\NumberingController;
-use App\Http\Controllers\Accounting\OpeningBalanceController;
-use App\Http\Controllers\Accounting\PaymentTermController;
-use App\Http\Controllers\Accounting\PeriodController;
-use App\Http\Controllers\Accounting\PeriodCloseController;
-use App\Http\Controllers\Accounting\SalesPurchaseReportController;
-use App\Http\Controllers\Accounting\SystemAccountController;
-use App\Http\Controllers\Accounting\TaxCodeController;
+use App\Http\Controllers\Api\Accounting\AccountController;
+use App\Http\Controllers\Api\Accounting\AgingReportController;
+use App\Http\Controllers\Api\Accounting\ApprovalController;
+use App\Http\Controllers\Api\Accounting\ApprovalRuleController;
+use App\Http\Controllers\Api\Accounting\CashFlowController;
+use App\Http\Controllers\Api\Accounting\DashboardController;
+use App\Http\Controllers\Api\Accounting\DocumentPostingController;
+use App\Http\Controllers\Api\Accounting\FinancialReportController;
+use App\Http\Controllers\Api\Accounting\JournalController;
+use App\Http\Controllers\Api\Accounting\LedgerReportController;
+use App\Http\Controllers\Api\Accounting\NumberingController;
+use App\Http\Controllers\Api\Accounting\OpeningBalanceController;
+use App\Http\Controllers\Api\Accounting\PaymentTermController;
+use App\Http\Controllers\Api\Accounting\PeriodController;
+use App\Http\Controllers\Api\Accounting\PeriodCloseController;
+use App\Http\Controllers\Api\Accounting\SalesPurchaseReportController;
+use App\Http\Controllers\Api\Accounting\SystemAccountController;
+use App\Http\Controllers\Api\Accounting\TaxCodeController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {

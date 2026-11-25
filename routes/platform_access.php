@@ -1,8 +1,8 @@
 <?php
 
-use App\Http\Controllers\Platform\AccessGroupController;
-use App\Http\Controllers\Platform\ActivityLogController;
-use App\Http\Controllers\Platform\CompanyUserController;
+use App\Http\Controllers\Api\Platform\AccessGroupController;
+use App\Http\Controllers\Api\Platform\ActivityLogController;
+use App\Http\Controllers\Api\Platform\CompanyUserController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware(['api', 'auth:sanctum'])->group(function () {

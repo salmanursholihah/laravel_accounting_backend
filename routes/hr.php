@@ -1,10 +1,10 @@
 <?php
 
-use App\Http\Controllers\Hr\ContactController;
-use App\Http\Controllers\Hr\EmployeeController;
-use App\Http\Controllers\Hr\PayrollRunController;
-use App\Http\Controllers\Hr\RecurringController;
-use App\Http\Controllers\Hr\SalaryComponentController;
+use App\Http\Controllers\Api\Hr\ContactController;
+use App\Http\Controllers\Api\Hr\EmployeeController;
+use App\Http\Controllers\Api\Hr\PayrollRunController;
+use App\Http\Controllers\Api\Hr\RecurringController;
+use App\Http\Controllers\Api\Hr\SalaryComponentController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {

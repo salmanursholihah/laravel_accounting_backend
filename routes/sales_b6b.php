@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Sales\SalesInvoiceBillableController;
+use App\Http\Controllers\Api\Sales\SalesInvoiceBillableController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {
