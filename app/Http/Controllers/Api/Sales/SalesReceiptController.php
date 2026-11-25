@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Sales;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Sales\IndexSalesReceiptRequest;
+use App\Http\Requests\Api\Sales\OpenInvoicesSalesReceiptRequest;
 use App\Models\SalesReceipt;
 use App\Services\Sales\Receipts\SalesReceiptService;
 use Illuminate\Http\JsonResponse;
@@ -11,14 +13,8 @@ use Illuminate\Http\Request;
 /** CRUD Draft Penerimaan Penjualan + daftar faktur terbuka. Posting/Void: POST /documents/sales_receipt/{id}/post|void. */
 class SalesReceiptController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(IndexSalesReceiptRequest $request): JsonResponse
     {
-        $request->validate([
-            'status' => ['sometimes', 'in:draft,pending_approval,posted,void'], 'contact_id' => ['sometimes', 'integer'],
-            'dari' => ['sometimes', 'date'], 'sampai' => ['sometimes', 'date', 'after_or_equal:dari'], 'q' => ['sometimes', 'string', 'max:50'],
-            'before_id' => ['sometimes', 'integer', 'min:1'], 'limit' => ['sometimes', 'integer', 'between:1,100'],
-        ]);
-
         $limit = (int) $request->input('limit', 50);
         $q = SalesReceipt::query()->orderByDesc('id');
         foreach (['status', 'contact_id'] as $c) {
@@ -69,11 +65,9 @@ class SalesReceiptController extends Controller
     }
 
     /** Faktur terbuka satu pelanggan; dengan nominal, sekaligus saran alokasi otomatis (jatuh tempo terlama dulu). */
-    public function openInvoices(Request $request, SalesReceiptService $s): JsonResponse
+    public function openInvoices(OpenInvoicesSalesReceiptRequest $request, SalesReceiptService $s): JsonResponse
     {
-        $q = $request->validate([
-            'contact_id' => ['required', 'integer'], 'nominal' => ['sometimes', 'regex:/^\d+(\.\d{1,4})?$/'], 'tanggal' => ['sometimes', 'date'],
-        ]);
+        $q = $request->validated();
 
         return response()->json(['data' => $s->openInvoices((int) $q['contact_id'], $q['nominal'] ?? null, isset($q['tanggal']) ? $request->date('tanggal')->toDateString() : null)]);
     }

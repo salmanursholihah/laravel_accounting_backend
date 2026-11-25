@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\FixedAssets;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\FixedAssets\IndexAssetDisposalRequest;
+use App\Http\Requests\Api\FixedAssets\PreviewAssetDisposalRequest;
 use App\Services\FixedAssets\Disposal\AssetDisposalService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -10,20 +12,16 @@ use Illuminate\Http\Request;
 /** Disposisi Aset Tetap (draf). Posting dan Void lewat endpoint generik documents/asset_disposal/{id}/post|void. */
 class AssetDisposalController extends Controller
 {
-    public function index(Request $request, AssetDisposalService $svc): JsonResponse
+    public function index(IndexAssetDisposalRequest $request, AssetDisposalService $svc): JsonResponse
     {
-        $request->validate(['status' => ['sometimes', 'in:draft,pending_approval,posted,void'], 'asset_id' => ['sometimes', 'integer'], 'before_id' => ['sometimes', 'integer', 'min:1'], 'limit' => ['sometimes', 'integer', 'between:1,100']]);
         $r = $svc->list($request->only(['status', 'asset_id', 'before_id', 'limit']));
 
         return response()->json(['data' => $r['data']->map(fn ($d) => $svc->present($d))->values(), 'next_before_id' => $r['next_before_id']]);
     }
 
-    public function preview(Request $request, AssetDisposalService $svc): JsonResponse
+    public function preview(PreviewAssetDisposalRequest $request, AssetDisposalService $svc): JsonResponse
     {
-        $d = $request->validate([
-            'asset_id' => ['required', 'integer'], 'tanggal' => ['required', 'date'],
-            'nilai_pelepasan' => ['sometimes', 'regex:/^\d{1,15}(\.\d{1,4})?$/'], 'akun_penerimaan_id' => ['nullable', 'integer'],
-        ]);
+        $d = $request->validated();
 
         return response()->json(['data' => $svc->preview((int) $d['asset_id'], $d['tanggal'], $d['nilai_pelepasan'] ?? '0', isset($d['akun_penerimaan_id']) ? (int) $d['akun_penerimaan_id'] : null)]);
     }

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Purchasing;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Purchasing\CancelPurchaseOrderRequest;
+use App\Http\Requests\Api\Purchasing\IndexPurchaseOrderRequest;
 use App\Models\PurchaseOrder;
 use App\Services\Purchasing\Orders\PurchaseOrderService;
 use Illuminate\Http\JsonResponse;
@@ -14,9 +16,8 @@ class PurchaseOrderController extends Controller
     {
     }
 
-    public function index(Request $request): JsonResponse
+    public function index(IndexPurchaseOrderRequest $request): JsonResponse
     {
-        $request->validate(['status' => ['sometimes', 'string', 'max:20'], 'contact_id' => ['sometimes', 'integer'], 'before_id' => ['sometimes', 'integer', 'min:1'], 'limit' => ['sometimes', 'integer', 'between:1,100']]);
         $limit = (int) $request->input('limit', 50);
         $q = PurchaseOrder::query()->orderByDesc('id');
         foreach (['status', 'contact_id'] as $f) {
@@ -59,9 +60,9 @@ class PurchaseOrderController extends Controller
         return response()->json(['data' => $this->present($this->service->open($id, $request->user()), true)]);
     }
 
-    public function cancel(Request $request, int $id): JsonResponse
+    public function cancel(CancelPurchaseOrderRequest $request, int $id): JsonResponse
     {
-        $d = $request->validate(['alasan' => ['required', 'string', 'max:500']]);
+        $d = $request->validated();
 
         return response()->json(['data' => $this->present($this->service->cancel($id, $d['alasan'], $request->user()), true)]);
     }

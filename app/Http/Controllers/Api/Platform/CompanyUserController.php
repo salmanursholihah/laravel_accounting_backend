@@ -3,6 +3,10 @@
 namespace App\Http\Controllers\Api\Platform;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Platform\AcceptCompanyUserRequest;
+use App\Http\Requests\Api\Platform\ChangeRoleCompanyUserRequest;
+use App\Http\Requests\Api\Platform\InviteCompanyUserRequest;
+use App\Http\Requests\Api\Platform\SetStatusCompanyUserRequest;
 use App\Services\Platform\Access\CompanyUserService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,9 +18,9 @@ class CompanyUserController extends Controller
         return response()->json(['data' => $s->list($request->user())]);
     }
 
-    public function invite(Request $request, CompanyUserService $s): JsonResponse
+    public function invite(InviteCompanyUserRequest $request, CompanyUserService $s): JsonResponse
     {
-        $d = $request->validate(['email' => ['required', 'email', 'max:190'], 'role_id' => ['required', 'integer']]);
+        $d = $request->validated();
 
         return response()->json(['data' => $s->invite($d['email'], (int) $d['role_id'], $request->user())], 201);
     }
@@ -28,26 +32,26 @@ class CompanyUserController extends Controller
         return response()->json(['message' => 'Undangan dibatalkan.']);
     }
 
-    public function changeRole(int $id, Request $request, CompanyUserService $s): JsonResponse
+    public function changeRole(int $id, ChangeRoleCompanyUserRequest $request, CompanyUserService $s): JsonResponse
     {
-        $d = $request->validate(['role_id' => ['required', 'integer']]);
+        $d = $request->validated();
         $s->changeRole($id, (int) $d['role_id'], $request->user());
 
         return response()->json(['message' => 'Role pengguna diubah.']);
     }
 
-    public function setStatus(int $id, Request $request, CompanyUserService $s): JsonResponse
+    public function setStatus(int $id, SetStatusCompanyUserRequest $request, CompanyUserService $s): JsonResponse
     {
-        $d = $request->validate(['status' => ['required', 'in:active,inactive']]);
+        $d = $request->validated();
         $s->setStatus($id, $d['status'], $request->user());
 
         return response()->json(['message' => 'Status pengguna diperbarui.']);
     }
 
     /** Tanpa konteks perusahaan: user login yang menerima undangan. */
-    public function accept(Request $request, CompanyUserService $s): JsonResponse
+    public function accept(AcceptCompanyUserRequest $request, CompanyUserService $s): JsonResponse
     {
-        $d = $request->validate(['token' => ['required', 'string', 'max:100']]);
+        $d = $request->validated();
 
         return response()->json(['data' => $s->accept($d['token'], $request->user())]);
     }

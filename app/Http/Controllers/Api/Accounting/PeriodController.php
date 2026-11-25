@@ -3,12 +3,13 @@
 namespace App\Http\Controllers\Api\Accounting;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Accounting\ReopenPeriodRequest;
+use App\Http\Requests\Api\Accounting\StorePeriodRequest;
 use App\Models\AccountingPeriod;
 use App\Models\FiscalYear;
 use App\Services\Accounting\Periods\PeriodService;
 use DomainException;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class PeriodController extends Controller
 {
@@ -32,9 +33,9 @@ class PeriodController extends Controller
         return response()->json(['data' => $years]);
     }
 
-    public function store(Request $request, PeriodService $periods): JsonResponse
+    public function store(StorePeriodRequest $request, PeriodService $periods): JsonResponse
     {
-        $data = $request->validate(['tahun' => ['required', 'integer', 'between:2000,2100']]);
+        $data = $request->validated();
 
         try {
             $fy = $periods->createFiscalYear((int) $data['tahun']);
@@ -46,9 +47,9 @@ class PeriodController extends Controller
     }
 
     /** UC-14: buka kunci periode (hanya Owner lewat hak khusus). */
-    public function reopen(Request $request, int $id, PeriodService $periods): JsonResponse
+    public function reopen(ReopenPeriodRequest $request, int $id, PeriodService $periods): JsonResponse
     {
-        $data = $request->validate(['alasan' => ['required', 'string', 'max:500']]);
+        $data = $request->validated();
         $period = AccountingPeriod::query()->findOrFail($id); // otomatis terfilter perusahaan aktif
 
         try {

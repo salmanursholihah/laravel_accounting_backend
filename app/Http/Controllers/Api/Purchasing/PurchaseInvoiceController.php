@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Purchasing;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Purchasing\IndexPurchaseInvoiceRequest;
 use App\Services\Purchasing\Invoices\PurchaseInvoiceService;
 use App\Models\PurchaseInvoice;
 use Illuminate\Http\JsonResponse;
@@ -11,14 +12,8 @@ use Illuminate\Http\Request;
 /** CRUD Draft Faktur Pembelian. Posting/Void: POST /documents/purchase_invoice/{id}/post|void (hak dicek orkestrator per dokumen). */
 class PurchaseInvoiceController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(IndexPurchaseInvoiceRequest $request): JsonResponse
     {
-        $request->validate([
-            'status' => ['sometimes', 'in:draft,pending_approval,posted,void'], 'status_pembayaran' => ['sometimes', 'in:belum,sebagian,lunas'],
-            'contact_id' => ['sometimes', 'integer'], 'dari' => ['sometimes', 'date'], 'sampai' => ['sometimes', 'date', 'after_or_equal:dari'],
-            'q' => ['sometimes', 'string', 'max:50'], 'no_faktur_pemasok' => ['sometimes', 'string', 'max:80'], 'before_id' => ['sometimes', 'integer', 'min:1'], 'limit' => ['sometimes', 'integer', 'between:1,100'],
-        ]);
-
         $limit = (int) $request->input('limit', 50);
         $q = PurchaseInvoice::query()->orderByDesc('id');
         foreach (['status', 'status_pembayaran', 'contact_id'] as $c) {

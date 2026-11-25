@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\CashBank;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\CashBank\StoreBankAccountRequest;
+use App\Http\Requests\Api\CashBank\UpdateBankAccountRequest;
 use App\Services\CashBank\BankAccounts\BankAccountService;
 use App\Services\CashBank\History\BankHistoryService;
 use App\Models\BankAccount;
@@ -35,34 +37,18 @@ class BankAccountController extends Controller
         return response()->json(['data' => $data]);
     }
 
-    public function store(Request $request, BankAccountService $service, BankHistoryService $history): JsonResponse
+    public function store(StoreBankAccountRequest $request, BankAccountService $service, BankHistoryService $history): JsonResponse
     {
-        $data = $request->validate([
-            'account_id' => ['required_without:akun_baru', 'nullable', 'integer'],
-            'akun_baru' => ['required_without:account_id', 'nullable', 'array'],
-            'akun_baru.kode' => ['required_with:akun_baru', 'string', 'max:20'],
-            'akun_baru.nama' => ['required_with:akun_baru', 'string', 'max:190'],
-            'akun_baru.parent_id' => ['nullable', 'integer'],
-            'nama_bank' => ['nullable', 'string', 'max:100'],
-            'no_rekening' => ['nullable', 'string', 'max:50'],
-            'atas_nama' => ['nullable', 'string', 'max:150'],
-            'is_kas' => ['sometimes', 'boolean'],
-        ]);
+        $data = $request->validated();
 
         $bank = $service->create($data, $request->user());
 
         return response()->json(['data' => $history->present($bank->load('account'))], 201);
     }
 
-    public function update(Request $request, int $id, BankAccountService $service, BankHistoryService $history): JsonResponse
+    public function update(UpdateBankAccountRequest $request, int $id, BankAccountService $service, BankHistoryService $history): JsonResponse
     {
-        $data = $request->validate([
-            'nama_bank' => ['nullable', 'string', 'max:100'],
-            'no_rekening' => ['nullable', 'string', 'max:50'],
-            'atas_nama' => ['nullable', 'string', 'max:150'],
-            'is_kas' => ['sometimes', 'boolean'],
-            'is_aktif' => ['sometimes', 'boolean'],
-        ]);
+        $data = $request->validated();
 
         $bank = $service->update(BankAccount::query()->findOrFail($id), $data, $request->user());
 

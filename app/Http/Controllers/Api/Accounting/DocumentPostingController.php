@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Accounting;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Accounting\VoidDocumentPostingRequest;
 use App\Services\Accounting\Approval\ApprovalService;
 use App\Services\Accounting\Posting\PostingHandlerRegistry;
 use App\Services\Accounting\Posting\PostingOrchestrator;
@@ -37,9 +38,9 @@ class DocumentPostingController extends Controller
         ]]);
     }
 
-    public function void(Request $request, string $docType, int $id, PostingOrchestrator $orchestrator, ApprovalService $approvals, PostingHandlerRegistry $handlers): JsonResponse
+    public function void(VoidDocumentPostingRequest $request, string $docType, int $id, PostingOrchestrator $orchestrator, ApprovalService $approvals, PostingHandlerRegistry $handlers): JsonResponse
     {
-        $data = $request->validate(['alasan' => ['required', 'string', 'max:500']]);
+        $data = $request->validated();
         $h = $handlers->get($docType);
         $doc = $h->find($id);
 

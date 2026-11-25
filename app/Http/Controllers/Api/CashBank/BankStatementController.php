@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\CashBank;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\CashBank\IndexBankStatementRequest;
 use App\Services\CashBank\Statements\BankStatementService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -10,9 +11,9 @@ use Illuminate\Http\Request;
 /** Rekening Koran (UC-26): daftar, lihat, simpan (baris sudah terstruktur; CSV dipetakan di layar), hapus. */
 class BankStatementController extends Controller
 {
-    public function index(Request $request, BankStatementService $svc): JsonResponse
+    public function index(IndexBankStatementRequest $request, BankStatementService $svc): JsonResponse
     {
-        $d = $request->validate(['bank_account_id' => ['sometimes', 'integer'], 'before_id' => ['sometimes', 'integer', 'min:1'], 'limit' => ['sometimes', 'integer', 'between:1,100']]);
+        $d = $request->validated();
         [$rows, $next] = $svc->list(isset($d['bank_account_id']) ? (int) $d['bank_account_id'] : null, isset($d['before_id']) ? (int) $d['before_id'] : null, (int) ($d['limit'] ?? 50));
 
         return response()->json(['data' => $rows, 'next_before_id' => $next]);

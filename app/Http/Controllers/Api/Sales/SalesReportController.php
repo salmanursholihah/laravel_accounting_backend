@@ -3,19 +3,15 @@
 namespace App\Http\Controllers\Api\Sales;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Sales\SalesReportRequest;
 use App\Services\Sales\Reports\SalesReportService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class SalesReportController extends Controller
 {
-    public function __invoke(Request $request, SalesReportService $svc): JsonResponse
+    public function __invoke(SalesReportRequest $request, SalesReportService $svc): JsonResponse
     {
-        $d = $request->validate([
-            'dari' => ['required', 'date'], 'sampai' => ['required', 'date', 'after_or_equal:dari'],
-            'kelompok' => ['sometimes', 'in:bulan,pelanggan,barang,faktur'], 'contact_id' => ['sometimes', 'integer'],
-            'before_id' => ['sometimes', 'integer', 'min:1'], 'limit' => ['sometimes', 'integer', 'between:1,100'],
-        ]);
+        $d = $request->validated();
 
         return response()->json(['data' => $svc->build(
             $d['kelompok'] ?? 'bulan', $request->date('dari')->toDateString(), $request->date('sampai')->toDateString(),

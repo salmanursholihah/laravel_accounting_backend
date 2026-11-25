@@ -3,35 +3,28 @@
 namespace App\Http\Controllers\Api\Accounting;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Accounting\BalanceSheetFinancialReportRequest;
+use App\Http\Requests\Api\Accounting\GeneralLedgerFinancialReportRequest;
+use App\Http\Requests\Api\Accounting\IncomeStatementFinancialReportRequest;
 use App\Models\AccountingPeriod;
 use App\Services\Accounting\Reports\FinancialStatementService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 /** Neraca, Laba Rugi, Buku Besar (6B). Izin: fitur laporan_keuangan (Owner, Admin, Akuntan). */
 class FinancialReportController extends Controller
 {
-    public function balanceSheet(Request $request, FinancialStatementService $svc): JsonResponse
+    public function balanceSheet(BalanceSheetFinancialReportRequest $request, FinancialStatementService $svc): JsonResponse
     {
-        $d = $request->validate([
-            'period_id' => ['required', 'integer'],
-            'mode' => ['sometimes', 'in:ringkas,rinci'],
-            'bandingkan' => ['sometimes', 'in:sebelumnya,tahun_lalu'],
-        ]);
+        $d = $request->validated();
         $period = AccountingPeriod::query()->findOrFail((int) $d['period_id']); // terfilter perusahaan aktif
 
         return response()->json(['data' => $svc->balanceSheet($period, $d['mode'] ?? 'rinci', $d['bandingkan'] ?? null)]);
     }
 
-    public function incomeStatement(Request $request, FinancialStatementService $svc): JsonResponse
+    public function incomeStatement(IncomeStatementFinancialReportRequest $request, FinancialStatementService $svc): JsonResponse
     {
-        $d = $request->validate([
-            'dari_period_id' => ['required', 'integer'],
-            'sampai_period_id' => ['sometimes', 'integer'],
-            'mode' => ['sometimes', 'in:ringkas,rinci'],
-            'bandingkan' => ['sometimes', 'in:sebelumnya,tahun_lalu'],
-        ]);
+        $d = $request->validated();
         $dari = AccountingPeriod::query()->findOrFail((int) $d['dari_period_id']);
         $sampai = isset($d['sampai_period_id']) ? AccountingPeriod::query()->findOrFail((int) $d['sampai_period_id']) : $dari;
 
@@ -42,15 +35,9 @@ class FinancialReportController extends Controller
         return response()->json(['data' => $svc->incomeStatement($dari, $sampai, $d['mode'] ?? 'rinci', $d['bandingkan'] ?? null)]);
     }
 
-    public function generalLedger(Request $request, FinancialStatementService $svc): JsonResponse
+    public function generalLedger(GeneralLedgerFinancialReportRequest $request, FinancialStatementService $svc): JsonResponse
     {
-        $d = $request->validate([
-            'dari' => ['required', 'date'],
-            'sampai' => ['required', 'date', 'after_or_equal:dari'],
-            'cursor' => ['sometimes', 'string', 'max:20'],
-            'limit' => ['sometimes', 'integer', 'between:1,200'],
-            'termasuk_penutup' => ['sometimes', 'boolean'],
-        ]);
+        $d = $request->validated();
 
         return response()->json(['data' => $svc->generalLedger(
             $request->date('dari')->toDateString(),

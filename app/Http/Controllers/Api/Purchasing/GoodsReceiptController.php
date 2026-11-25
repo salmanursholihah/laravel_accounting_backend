@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Purchasing;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Purchasing\IndexGoodsReceiptRequest;
 use App\Models\GoodsReceipt;
 use App\Services\Purchasing\Receipts\GoodsReceiptService;
 use Illuminate\Http\JsonResponse;
@@ -14,9 +15,8 @@ class GoodsReceiptController extends Controller
     {
     }
 
-    public function index(Request $request): JsonResponse
+    public function index(IndexGoodsReceiptRequest $request): JsonResponse
     {
-        $request->validate(['status' => ['sometimes', 'string', 'max:20'], 'contact_id' => ['sometimes', 'integer'], 'before_id' => ['sometimes', 'integer', 'min:1'], 'limit' => ['sometimes', 'integer', 'between:1,100']]);
         $limit = (int) $request->input('limit', 50);
         $q = GoodsReceipt::query()->orderByDesc('id');
         foreach (['status', 'contact_id'] as $f) {

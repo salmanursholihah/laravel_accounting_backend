@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Purchasing;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Purchasing\IndexPurchaseReturnRequest;
 use App\Models\PurchaseReturn;
 use App\Services\Purchasing\Returns\PurchaseReturnService;
 use Illuminate\Http\JsonResponse;
@@ -11,13 +12,8 @@ use Illuminate\Http\Request;
 /** CRUD Draft Retur Pembelian. Posting/Void: POST /documents/purchase_return/{id}/post|void (hak dicek orkestrator). */
 class PurchaseReturnController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(IndexPurchaseReturnRequest $request): JsonResponse
     {
-        $request->validate([
-            'status' => ['sometimes', 'in:draft,pending_approval,posted,void'], 'contact_id' => ['sometimes', 'integer'],
-            'purchase_invoice_id' => ['sometimes', 'integer'], 'dari' => ['sometimes', 'date'], 'sampai' => ['sometimes', 'date', 'after_or_equal:dari'],
-            'q' => ['sometimes', 'string', 'max:50'], 'before_id' => ['sometimes', 'integer', 'min:1'], 'limit' => ['sometimes', 'integer', 'between:1,100'],
-        ]);
         $limit = (int) $request->input('limit', 50);
         $q = PurchaseReturn::query()->orderByDesc('id');
         foreach (['status', 'contact_id', 'purchase_invoice_id'] as $c) {

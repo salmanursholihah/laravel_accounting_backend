@@ -3,16 +3,16 @@
 namespace App\Http\Controllers\Api\Accounting;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Accounting\CashFlowRequest;
 use App\Services\Accounting\Reports\CashFlowService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 /** Laporan Arus Kas (fitur laporan_keuangan). */
 class CashFlowController extends Controller
 {
-    public function __invoke(Request $request, CashFlowService $svc): JsonResponse
+    public function __invoke(CashFlowRequest $request, CashFlowService $svc): JsonResponse
     {
-        $d = $request->validate(['dari' => ['required', 'date'], 'sampai' => ['required', 'date', 'after_or_equal:dari'], 'mode' => ['sometimes', 'in:ringkas,rinci']]);
+        $d = $request->validated();
 
         return response()->json(['data' => $svc->build($request->date('dari')->toDateString(), $request->date('sampai')->toDateString(), $d['mode'] ?? 'ringkas')]);
     }

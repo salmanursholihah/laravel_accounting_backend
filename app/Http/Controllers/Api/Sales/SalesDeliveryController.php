@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Sales;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Sales\IndexSalesDeliveryRequest;
 use App\Services\Sales\Deliveries\SalesDeliveryService;
 use App\Models\SalesDelivery;
 use Illuminate\Http\JsonResponse;
@@ -15,9 +16,8 @@ class SalesDeliveryController extends Controller
     {
     }
 
-    public function index(Request $request): JsonResponse
+    public function index(IndexSalesDeliveryRequest $request): JsonResponse
     {
-        $request->validate(['status' => ['sometimes', 'string', 'max:20'], 'sales_order_id' => ['sometimes', 'integer'], 'contact_id' => ['sometimes', 'integer'], 'before_id' => ['sometimes', 'integer', 'min:1'], 'limit' => ['sometimes', 'integer', 'between:1,100']]);
         $limit = (int) $request->input('limit', 50);
         $q = SalesDelivery::query()->orderByDesc('id');
         foreach (['status', 'sales_order_id', 'contact_id'] as $f) {

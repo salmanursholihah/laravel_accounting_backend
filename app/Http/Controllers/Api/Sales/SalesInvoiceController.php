@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Sales;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Sales\IndexSalesInvoiceRequest;
 use App\Services\Sales\Invoices\SalesInvoiceService;
 use App\Models\SalesInvoice;
 use Illuminate\Http\JsonResponse;
@@ -11,14 +12,8 @@ use Illuminate\Http\Request;
 /** CRUD Draft Faktur Penjualan. Posting/Void: POST /documents/sales_invoice/{id}/post|void (hak dicek orkestrator per dokumen). */
 class SalesInvoiceController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(IndexSalesInvoiceRequest $request): JsonResponse
     {
-        $request->validate([
-            'status' => ['sometimes', 'in:draft,pending_approval,posted,void'], 'status_pembayaran' => ['sometimes', 'in:belum,sebagian,lunas'],
-            'contact_id' => ['sometimes', 'integer'], 'dari' => ['sometimes', 'date'], 'sampai' => ['sometimes', 'date', 'after_or_equal:dari'],
-            'q' => ['sometimes', 'string', 'max:50'], 'before_id' => ['sometimes', 'integer', 'min:1'], 'limit' => ['sometimes', 'integer', 'between:1,100'],
-        ]);
-
         $limit = (int) $request->input('limit', 50);
         $q = SalesInvoice::query()->orderByDesc('id');
         foreach (['status', 'status_pembayaran', 'contact_id'] as $c) {

@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Api\Sales;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Sales\CalculateCommissionRequest;
+use App\Http\Requests\Api\Sales\IndexCommissionRequest;
+use App\Http\Requests\Api\Sales\SetSalespersonCommissionRequest;
 use App\Services\Sales\Commission\CommissionService;
 use App\Models\CommissionRecord;
 use App\Models\SalesTarget;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class CommissionController extends Controller
 {
@@ -15,19 +17,16 @@ class CommissionController extends Controller
     {
     }
 
-    public function calculate(Request $r): JsonResponse
+    public function calculate(CalculateCommissionRequest $r): JsonResponse
     {
-        $d = $r->validate(['dari' => ['required', 'date'], 'sampai' => ['required', 'date', 'after_or_equal:dari']]);
+        $d = $r->validated();
 
         return response()->json(['data' => $this->svc->calculate($r->date('dari')->toDateString(), $r->date('sampai')->toDateString(), $r->user())]);
     }
 
-    public function index(Request $r): JsonResponse
+    public function index(IndexCommissionRequest $r): JsonResponse
     {
-        $d = $r->validate([
-            'dari' => ['required', 'date'], 'sampai' => ['required', 'date', 'after_or_equal:dari'], 'salesperson_id' => ['sometimes', 'integer'],
-            'before_id' => ['sometimes', 'integer', 'min:1'], 'limit' => ['sometimes', 'integer', 'between:1,100'],
-        ]);
+        $d = $r->validated();
         $dari = $r->date('dari')->toDateString();
         $sampai = $r->date('sampai')->toDateString();
         $limit = (int) ($d['limit'] ?? 50);
@@ -56,9 +55,9 @@ class CommissionController extends Controller
         return response()->json(['data' => $this->svc->achievement(SalesTarget::query()->findOrFail($id))]);
     }
 
-    public function setSalesperson(Request $r, int $id): JsonResponse
+    public function setSalesperson(SetSalespersonCommissionRequest $r, int $id): JsonResponse
     {
-        $d = $r->validate(['salesperson_id' => ['present', 'nullable', 'integer']]);
+        $d = $r->validated();
         $inv = $this->svc->assignSalesperson($id, $d['salesperson_id'], $r->user());
 
         return response()->json(['data' => ['id' => (int) $inv->id, 'salesperson_id' => $inv->salesperson_id]]);

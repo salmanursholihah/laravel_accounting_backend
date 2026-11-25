@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Api\Accounting;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Accounting\ClosePeriodCloseRequest;
+use App\Http\Requests\Api\Accounting\YearClosePeriodCloseRequest;
+use App\Http\Requests\Api\Accounting\YearReopenPeriodCloseRequest;
 use App\Models\AccountingPeriod;
 use App\Services\Accounting\Periods\Close\FiscalYearCloseService;
 use App\Services\Accounting\Periods\Close\PeriodCloseService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 /**
  * Proses Akhir Bulan dan Tutup Tahun (ALG-11, UC-11 s.d. UC-14).
@@ -26,9 +28,9 @@ class PeriodCloseController extends Controller
         return response()->json(['data' => $service->logs(AccountingPeriod::query()->findOrFail($id))]);
     }
 
-    public function close(Request $request, int $id, PeriodCloseService $service): JsonResponse
+    public function close(ClosePeriodCloseRequest $request, int $id, PeriodCloseService $service): JsonResponse
     {
-        $data = $request->validate(['konfirmasi' => ['sometimes', 'boolean']]);
+        $data = $request->validated();
         $hasil = $service->close($id, $request->user(), (bool) ($data['konfirmasi'] ?? false));
 
         return response()->json(['data' => ['id' => $id, 'status' => 'closed', 'hasil' => $hasil]]);
@@ -39,16 +41,16 @@ class PeriodCloseController extends Controller
         return response()->json(['data' => $service->preview($id)]);
     }
 
-    public function yearClose(Request $request, int $id, FiscalYearCloseService $service): JsonResponse
+    public function yearClose(YearClosePeriodCloseRequest $request, int $id, FiscalYearCloseService $service): JsonResponse
     {
-        $data = $request->validate(['konfirmasi' => ['sometimes', 'boolean']]);
+        $data = $request->validated();
 
         return response()->json(['data' => $service->close($id, $request->user(), (bool) ($data['konfirmasi'] ?? false))]);
     }
 
-    public function yearReopen(Request $request, int $id, FiscalYearCloseService $service): JsonResponse
+    public function yearReopen(YearReopenPeriodCloseRequest $request, int $id, FiscalYearCloseService $service): JsonResponse
     {
-        $data = $request->validate(['alasan' => ['required', 'string', 'max:500']]);
+        $data = $request->validated();
 
         return response()->json(['data' => $service->reopen($id, $request->user(), $data['alasan'])]);
     }

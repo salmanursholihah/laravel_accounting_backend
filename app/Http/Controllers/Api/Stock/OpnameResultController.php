@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Stock;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Stock\IndexOpnameResultRequest;
 use App\Models\StockOpnameResult;
 use App\Services\Stock\Opname\OpnameResultService;
 use Illuminate\Http\JsonResponse;
@@ -15,9 +16,8 @@ class OpnameResultController extends Controller
     {
     }
 
-    public function index(Request $request): JsonResponse
+    public function index(IndexOpnameResultRequest $request): JsonResponse
     {
-        $request->validate(['status' => ['sometimes', 'in:draft,pending_approval,posted,void'], 'order_id' => ['sometimes', 'integer'], 'before_id' => ['sometimes', 'integer', 'min:1'], 'limit' => ['sometimes', 'integer', 'between:1,100']]);
         $limit = (int) $request->input('limit', 50);
         $q = StockOpnameResult::query()->withCount('lines')->orderByDesc('id');
         foreach (['status', 'order_id'] as $f) {

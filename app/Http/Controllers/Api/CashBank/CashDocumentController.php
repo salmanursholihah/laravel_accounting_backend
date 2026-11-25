@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\CashBank;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\CashBank\IndexCashDocumentRequest;
 use App\Services\CashBank\Documents\BankTransferService;
 use App\Services\CashBank\Documents\CashPaymentService;
 use App\Services\CashBank\Documents\CashReceiptService;
@@ -29,16 +30,8 @@ class CashDocumentController extends Controller
         'bank_transfer' => [BankTransferService::class, BankTransfer::class],
     ];
 
-    public function index(Request $request, string $doc): JsonResponse
+    public function index(IndexCashDocumentRequest $request, string $doc): JsonResponse
     {
-        $request->validate([
-            'status' => ['sometimes', 'in:draft,pending_approval,posted,void'],
-            'dari' => ['sometimes', 'date'], 'sampai' => ['sometimes', 'date', 'after_or_equal:dari'],
-            'q' => ['sometimes', 'string', 'max:50'],
-            'contact_id' => ['sometimes', 'integer'],
-            'before_id' => ['sometimes', 'integer', 'min:1'], 'limit' => ['sometimes', 'integer', 'between:1,100'],
-        ]);
-
         $limit = (int) $request->input('limit', 50);
         $q = (self::DOCS[$doc][1])::query()->orderByDesc('id');
         if ($doc !== 'bank_transfer') {

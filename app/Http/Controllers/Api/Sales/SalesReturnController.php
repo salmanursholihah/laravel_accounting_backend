@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Sales;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Sales\IndexSalesReturnRequest;
 use App\Models\SalesReturn;
 use App\Services\Sales\Returns\SalesReturnService;
 use Illuminate\Http\JsonResponse;
@@ -11,13 +12,8 @@ use Illuminate\Http\Request;
 /** CRUD Draft Retur Penjualan. Posting/Void: POST /documents/sales_return/{id}/post|void (hak dicek orkestrator). */
 class SalesReturnController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(IndexSalesReturnRequest $request): JsonResponse
     {
-        $request->validate([
-            'status' => ['sometimes', 'in:draft,pending_approval,posted,void'], 'contact_id' => ['sometimes', 'integer'],
-            'sales_invoice_id' => ['sometimes', 'integer'], 'dari' => ['sometimes', 'date'], 'sampai' => ['sometimes', 'date', 'after_or_equal:dari'],
-            'q' => ['sometimes', 'string', 'max:50'], 'before_id' => ['sometimes', 'integer', 'min:1'], 'limit' => ['sometimes', 'integer', 'between:1,100'],
-        ]);
         $limit = (int) $request->input('limit', 50);
         $q = SalesReturn::query()->orderByDesc('id');
         foreach (['status', 'contact_id', 'sales_invoice_id'] as $c) {

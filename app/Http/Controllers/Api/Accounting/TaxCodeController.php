@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Accounting;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Accounting\IndexTaxCodeRequest;
+use App\Http\Requests\Api\Accounting\StoreTaxCodeRequest;
 use App\Models\TaxCode;
 use App\Services\Accounting\Tax\TaxCodeService;
 use Illuminate\Http\JsonResponse;
@@ -11,10 +13,8 @@ use Illuminate\Http\Request;
 class TaxCodeController extends Controller
 {
     /** ?tanggal=YYYY-MM-DD hanya versi yang berlaku pada tanggal itu; ?aktif=1 hanya yang aktif. */
-    public function index(Request $request): JsonResponse
+    public function index(IndexTaxCodeRequest $request): JsonResponse
     {
-        $request->validate(['tanggal' => ['sometimes', 'date'], 'jenis' => ['sometimes', 'in:ppn,ppnbm,pph']]);
-
         $q = TaxCode::query()->orderBy('kode')->orderBy('berlaku_dari');
         if ($request->filled('tanggal')) {
             $t = $request->date('tanggal')->toDateString();
@@ -30,21 +30,9 @@ class TaxCodeController extends Controller
         return response()->json(['data' => $q->get()->map(fn (TaxCode $t) => $this->present($t))->values()]);
     }
 
-    public function store(Request $request, TaxCodeService $taxes): JsonResponse
+    public function store(StoreTaxCodeRequest $request, TaxCodeService $taxes): JsonResponse
     {
-        $data = $request->validate([
-            'kode' => ['required', 'string', 'max:30', 'regex:/^[0-9A-Za-z\-._]+$/'],
-            'nama' => ['required', 'string', 'max:120'],
-            'jenis' => ['required', 'in:ppn,ppnbm,pph'],
-            'tarif' => ['required', 'numeric', 'between:0,1'],
-            'dpp_pembilang' => ['sometimes', 'integer', 'min:1', 'max:65535'],
-            'dpp_penyebut' => ['sometimes', 'integer', 'min:1', 'max:65535'],
-            'akun_penjualan_id' => ['nullable', 'integer'],
-            'akun_pembelian_id' => ['nullable', 'integer'],
-            'berlaku_dari' => ['required', 'date'],
-            'berlaku_sampai' => ['nullable', 'date', 'after_or_equal:berlaku_dari'],
-            'is_aktif' => ['sometimes', 'boolean'],
-        ]);
+        $data = $request->validated();
 
         return response()->json(['data' => $this->present($taxes->create($data, $request->user()))], 201);
     }

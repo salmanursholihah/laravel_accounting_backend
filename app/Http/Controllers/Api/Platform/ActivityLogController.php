@@ -3,24 +3,15 @@
 namespace App\Http\Controllers\Api\Platform;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Platform\IndexActivityLogRequest;
 use App\Services\Platform\Audit\ActivityLogService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class ActivityLogController extends Controller
 {
-    public function index(Request $request, ActivityLogService $s): JsonResponse
+    public function index(IndexActivityLogRequest $request, ActivityLogService $s): JsonResponse
     {
-        $f = $request->validate([
-            'user_id' => ['sometimes', 'integer'],
-            'entity_type' => ['sometimes', 'string', 'max:60'],
-            'entity_id' => ['sometimes', 'integer'],
-            'aksi' => ['sometimes', 'string', 'max:40'],
-            'dari' => ['sometimes', 'date'],
-            'sampai' => ['sometimes', 'date', 'after_or_equal:dari'],
-            'before_id' => ['sometimes', 'integer'],
-            'limit' => ['sometimes', 'integer', 'between:10,100'],
-        ]);
+        $f = $request->validated();
 
         return response()->json($s->search($f));
     }

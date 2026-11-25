@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Stock;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Stock\IndexStockMasterRequest;
 use App\Services\Stock\Masters\StockMasterService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
@@ -15,12 +16,9 @@ class StockMasterController extends Controller
     {
     }
 
-    public function index(Request $request, string $res): JsonResponse
+    public function index(IndexStockMasterRequest $request, string $res): JsonResponse
     {
-        $f = $request->validate([
-            'q' => ['sometimes', 'string', 'max:50'], 'is_aktif' => ['sometimes', 'boolean'], 'tipe' => ['sometimes', 'in:barang,jasa'],
-            'after_id' => ['sometimes', 'integer', 'min:1'], 'limit' => ['sometimes', 'integer', 'between:1,100'],
-        ]);
+        $f = $request->validated();
         $r = $this->service->list($res, $f);
 
         return response()->json(['data' => $r['rows']->map(fn (Model $m) => $this->present($res, $m))->values(), 'next_after_id' => $r['next_after_id']]);

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Accounting;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Accounting\IndexApprovalRequest;
+use App\Http\Requests\Api\Accounting\RejectApprovalRequest;
 use App\Services\Accounting\Approval\ApprovalService;
 use App\Exceptions\PostingException;
 use App\Services\Accounting\Posting\PostingHandlerRegistry;
@@ -19,13 +21,9 @@ use Illuminate\Support\Facades\DB;
  */
 class ApprovalController extends Controller
 {
-    public function index(Request $request, ApprovalService $svc, PostingHandlerRegistry $handlers): JsonResponse
+    public function index(IndexApprovalRequest $request, ApprovalService $svc, PostingHandlerRegistry $handlers): JsonResponse
     {
-        $v = $request->validate([
-            'tab' => ['sometimes', 'in:waiting,mine,history'],
-            'before_id' => ['sometimes', 'integer', 'min:1'],
-            'limit' => ['sometimes', 'integer', 'between:1,100'],
-        ]);
+        $v = $request->validated();
         $limit = (int) ($v['limit'] ?? 50);
         $rows = $svc->inbox($request->user(), $v['tab'] ?? 'waiting', $v['before_id'] ?? null, $limit);
         $names = $this->names($rows);
@@ -41,9 +39,9 @@ class ApprovalController extends Controller
         return response()->json(['data' => $this->present($svc->approve($id, $request->user()), $svc, $handlers)]);
     }
 
-    public function reject(Request $request, int $id, ApprovalService $svc, PostingHandlerRegistry $handlers): JsonResponse
+    public function reject(RejectApprovalRequest $request, int $id, ApprovalService $svc, PostingHandlerRegistry $handlers): JsonResponse
     {
-        $data = $request->validate(['alasan' => ['required', 'string', 'max:500']]);
+        $data = $request->validated();
 
         return response()->json(['data' => $this->present($svc->reject($id, $request->user(), $data['alasan']), $svc, $handlers)]);
     }

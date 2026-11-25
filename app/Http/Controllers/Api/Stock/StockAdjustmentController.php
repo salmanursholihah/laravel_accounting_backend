@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Stock;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Stock\IndexStockAdjustmentRequest;
 use App\Services\Stock\Adjustments\StockAdjustmentService;
 use App\Models\StockAdjustment;
 use Illuminate\Http\JsonResponse;
@@ -15,9 +16,8 @@ class StockAdjustmentController extends Controller
     {
     }
 
-    public function index(Request $request): JsonResponse
+    public function index(IndexStockAdjustmentRequest $request): JsonResponse
     {
-        $request->validate(['status' => ['sometimes', 'in:draft,pending_approval,posted,void'], 'before_id' => ['sometimes', 'integer', 'min:1'], 'limit' => ['sometimes', 'integer', 'between:1,100']]);
         $limit = (int) $request->input('limit', 50);
         $q = StockAdjustment::query()->withCount('lines')->orderByDesc('id');
         if ($request->filled('status')) {

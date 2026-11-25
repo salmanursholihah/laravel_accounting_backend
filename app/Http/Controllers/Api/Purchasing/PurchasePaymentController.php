@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Purchasing;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Purchasing\IndexPurchasePaymentRequest;
+use App\Http\Requests\Api\Purchasing\OpenInvoicesPurchasePaymentRequest;
 use App\Models\PurchasePayment;
 use App\Services\Purchasing\Payments\PurchasePaymentService;
 use Illuminate\Http\JsonResponse;
@@ -11,14 +13,8 @@ use Illuminate\Http\Request;
 /** CRUD Draft Pembayaran Pembelian + daftar faktur terbuka (P4). Posting/Void: POST /documents/purchase_payment/{id}/post|void. */
 class PurchasePaymentController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(IndexPurchasePaymentRequest $request): JsonResponse
     {
-        $request->validate([
-            'status' => ['sometimes', 'in:draft,pending_approval,posted,void'], 'contact_id' => ['sometimes', 'integer'],
-            'dari' => ['sometimes', 'date'], 'sampai' => ['sometimes', 'date', 'after_or_equal:dari'], 'q' => ['sometimes', 'string', 'max:50'],
-            'before_id' => ['sometimes', 'integer', 'min:1'], 'limit' => ['sometimes', 'integer', 'between:1,100'],
-        ]);
-
         $limit = (int) $request->input('limit', 50);
         $q = PurchasePayment::query()->orderByDesc('id');
         foreach (['status', 'contact_id'] as $c) {
@@ -69,11 +65,9 @@ class PurchasePaymentController extends Controller
     }
 
     /** Faktur terbuka satu pemasok; dengan nominal, sekaligus saran alokasi otomatis (jatuh tempo terlama dulu). */
-    public function openInvoices(Request $request, PurchasePaymentService $s): JsonResponse
+    public function openInvoices(OpenInvoicesPurchasePaymentRequest $request, PurchasePaymentService $s): JsonResponse
     {
-        $q = $request->validate([
-            'contact_id' => ['required', 'integer'], 'nominal' => ['sometimes', 'regex:/^\d+(\.\d{1,4})?$/'], 'tanggal' => ['sometimes', 'date'],
-        ]);
+        $q = $request->validated();
 
         return response()->json(['data' => $s->openInvoices((int) $q['contact_id'], $q['nominal'] ?? null, isset($q['tanggal']) ? $request->date('tanggal')->toDateString() : null)]);
     }

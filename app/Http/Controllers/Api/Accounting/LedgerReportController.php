@@ -3,25 +3,19 @@
 namespace App\Http\Controllers\Api\Accounting;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Accounting\AccountHistoryLedgerReportRequest;
+use App\Http\Requests\Api\Accounting\TrialBalanceLedgerReportRequest;
 use App\Services\Accounting\Ledger\AccountBalanceService;
 use App\Services\Accounting\Ledger\AccountHistoryService;
 use App\Models\AccountingPeriod;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 /** Histori Akun (UC-22) dan Neraca Saldo. */
 class LedgerReportController extends Controller
 {
-    public function accountHistory(Request $request, AccountHistoryService $svc): JsonResponse
+    public function accountHistory(AccountHistoryLedgerReportRequest $request, AccountHistoryService $svc): JsonResponse
     {
-        $d = $request->validate([
-            'account_id' => ['required', 'integer'],
-            'dari' => ['required', 'date'],
-            'sampai' => ['required', 'date', 'after_or_equal:dari'],
-            'cursor' => ['sometimes', 'string', 'max:40'],
-            'limit' => ['sometimes', 'integer', 'between:1,500'],
-            'termasuk_penutup' => ['sometimes', 'boolean'],
-        ]);
+        $d = $request->validated();
 
         return response()->json(['data' => $svc->history(
             (int) $d['account_id'],
@@ -33,12 +27,9 @@ class LedgerReportController extends Controller
         )]);
     }
 
-    public function trialBalance(Request $request, AccountBalanceService $svc): JsonResponse
+    public function trialBalance(TrialBalanceLedgerReportRequest $request, AccountBalanceService $svc): JsonResponse
     {
-        $d = $request->validate([
-            'period_id' => ['required', 'integer'],
-            'termasuk_penutup' => ['sometimes', 'boolean'],
-        ]);
+        $d = $request->validated();
         $period = AccountingPeriod::query()->findOrFail((int) $d['period_id']); // terfilter perusahaan aktif
 
         return response()->json(['data' => $svc->trialBalance($period, $request->boolean('termasuk_penutup'))]);

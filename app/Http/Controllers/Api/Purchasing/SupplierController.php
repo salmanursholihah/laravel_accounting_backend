@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Purchasing;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Purchasing\IndexSupplierRequest;
 use App\Services\Purchasing\Suppliers\SupplierService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -10,10 +11,8 @@ use Illuminate\Http\Request;
 /** Pemasok (UC-38). Hak: fitur 'pemasok' (Purchasing mengelola; ekstensi 1:1 dari contacts). */
 class SupplierController extends Controller
 {
-    public function index(Request $request, SupplierService $svc): JsonResponse
+    public function index(IndexSupplierRequest $request, SupplierService $svc): JsonResponse
     {
-        $request->validate(['q' => ['sometimes', 'string', 'max:50'], 'aktif' => ['sometimes', 'boolean'], 'after_id' => ['sometimes', 'integer'], 'limit' => ['sometimes', 'integer', 'between:1,100']]);
-
         return response()->json($svc->list($request->input('q'), $request->has('aktif') ? $request->boolean('aktif') : null, (int) $request->input('limit', 50), $request->integer('after_id') ?: null));
     }
 

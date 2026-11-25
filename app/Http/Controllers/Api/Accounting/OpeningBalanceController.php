@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Accounting;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Accounting\UpdateOpeningBalanceRequest;
+use App\Http\Requests\Api\Accounting\VoidOpeningBalanceRequest;
 use App\Services\Accounting\Ledger\OpeningBalanceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,14 +24,9 @@ class OpeningBalanceController extends Controller
         ]]);
     }
 
-    public function update(Request $request, OpeningBalanceService $svc): JsonResponse
+    public function update(UpdateOpeningBalanceRequest $request, OpeningBalanceService $svc): JsonResponse
     {
-        $data = $request->validate([
-            'rows' => ['present', 'array', 'max:2000'],
-            'rows.*.account_id' => ['required', 'integer'],
-            'rows.*.contact_id' => ['nullable', 'integer'],
-            'rows.*.jumlah' => ['required', 'regex:/^-?\d+(\.\d{1,4})?$/'],
-        ]);
+        $data = $request->validated();
 
         return response()->json(['data' => ['baris' => $svc->save($data['rows'], $request->user())]]);
     }
@@ -41,9 +38,9 @@ class OpeningBalanceController extends Controller
         return response()->json(['data' => ['journal_id' => $j->id, 'nomor' => $j->nomor]], 201);
     }
 
-    public function void(Request $request, OpeningBalanceService $svc): JsonResponse
+    public function void(VoidOpeningBalanceRequest $request, OpeningBalanceService $svc): JsonResponse
     {
-        $data = $request->validate(['alasan' => ['required', 'string', 'max:400']]);
+        $data = $request->validated();
         $rev = $svc->void($data['alasan'], $request->user());
 
         return response()->json(['data' => ['journal_id' => $rev->id, 'nomor' => $rev->nomor]]);

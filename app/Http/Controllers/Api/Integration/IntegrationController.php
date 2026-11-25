@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Integration;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Integration\CreateLinkIntegrationRequest;
+use App\Http\Requests\Api\Integration\LinksIntegrationRequest;
 use App\Services\Integration\IntegrationConfigService;
 use App\Services\Integration\MidtransNotificationHandler;
 use App\Services\Integration\PaymentLinkService;
@@ -24,16 +26,16 @@ class IntegrationController extends Controller
         return response()->json(['data' => $s->save($r->validate($s->rules()))]);
     }
 
-    public function createLink(Request $r, PaymentLinkService $s): JsonResponse
+    public function createLink(CreateLinkIntegrationRequest $r, PaymentLinkService $s): JsonResponse
     {
-        $d = $r->validate(['invoice_id' => ['required', 'integer']]);
+        $d = $r->validated();
 
         return response()->json(['data' => $s->create((int) $d['invoice_id'], $r->user())], 201);
     }
 
-    public function links(Request $r, PaymentLinkService $s): JsonResponse
+    public function links(LinksIntegrationRequest $r, PaymentLinkService $s): JsonResponse
     {
-        $d = $r->validate(['invoice_id' => ['required', 'integer']]);
+        $d = $r->validated();
 
         return response()->json(['data' => $s->list((int) $d['invoice_id'])]);
     }

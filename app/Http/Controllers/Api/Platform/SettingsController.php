@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Api\Platform;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Platform\UpdateSettingsRequest;
 use App\Services\Platform\Audit\AuditLogger;
 use App\Services\Platform\Events\TaxModeChanged;
 use App\Models\CompanySetting;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -20,17 +20,9 @@ class SettingsController extends Controller
         return response()->json(['data' => CompanySetting::current()->toArray()]);
     }
 
-    public function update(Request $request, CurrentCompany $current, AuditLogger $audit): JsonResponse
+    public function update(UpdateSettingsRequest $request, CurrentCompany $current, AuditLogger $audit): JsonResponse
     {
-        $data = $request->validate([
-            'izinkan_stok_minus' => ['sometimes', 'boolean'],
-            'metode_persediaan' => ['sometimes', 'in:average,fifo'],
-            'toleransi_kirim_persen' => ['sometimes', 'numeric', 'between:0,100'],
-            'aturan_awal_penyusutan' => ['sometimes', 'in:acquisition_month,next_month'],
-            'tanggal_void_periode_terkunci' => ['sometimes', 'in:today,next_open_period'],
-            'kebijakan_draft_akhir_bulan' => ['sometimes', 'in:warn,block'],
-            'mode_pajak' => ['sometimes', 'in:pkp,non_pkp'],
-        ]);
+        $data = $request->validated();
 
         $setting = CompanySetting::current();
         $setting->fill($data);

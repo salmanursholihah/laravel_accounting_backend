@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Api\Stock;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Stock\UpdateOpeningStockRequest;
 use App\Services\Accounting\Support\Money;
 use App\Services\Stock\OpeningStock\OpeningStockService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 /** Saldo awal stok. Posting dan Void lewat /opening-balances/post dan /opening-balances/void (satu jurnal saldo awal). */
 class OpeningStockController extends Controller
@@ -22,15 +22,9 @@ class OpeningStockController extends Controller
         ]]);
     }
 
-    public function update(Request $request, OpeningStockService $svc): JsonResponse
+    public function update(UpdateOpeningStockRequest $request, OpeningStockService $svc): JsonResponse
     {
-        $data = $request->validate([
-            'rows' => ['present', 'array', 'max:5000'],
-            'rows.*.item_id' => ['required', 'integer'],
-            'rows.*.warehouse_id' => ['required', 'integer'],
-            'rows.*.qty' => ['required', 'regex:/^\d{1,14}(\.\d{1,4})?$/'],
-            'rows.*.harga_satuan' => ['required', 'regex:/^\d{1,15}(\.\d{1,4})?$/'],
-        ]);
+        $data = $request->validated();
 
         return response()->json(['data' => ['baris' => $svc->save($data['rows'], $request->user())]]);
     }

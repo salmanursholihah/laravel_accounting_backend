@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Accounting;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Accounting\IndexJournalRequest;
+use App\Http\Requests\Api\Accounting\VoidJournalRequest;
 use App\Services\Accounting\Ledger\GeneralJournalService;
 use App\Models\Journal;
 use App\Models\JournalLine;
@@ -14,16 +16,8 @@ class JournalController extends Controller
 {
     private const AMOUNT_RULE = ['nullable', 'regex:/^\d+(\.\d{1,4})?$/'];
 
-    public function index(Request $request): JsonResponse
+    public function index(IndexJournalRequest $request): JsonResponse
     {
-        $request->validate([
-            'dari' => ['sometimes', 'date'], 'sampai' => ['sometimes', 'date', 'after_or_equal:dari'],
-            'tipe' => ['sometimes', 'in:general,auto,correction,opening,closing,reversal'],
-            'source_type' => ['sometimes', 'string', 'max:60'], 'source_id' => ['sometimes', 'integer'],
-            'q' => ['sometimes', 'string', 'max:50'],
-            'before_id' => ['sometimes', 'integer', 'min:1'], 'limit' => ['sometimes', 'integer', 'between:1,100'],
-        ]);
-
         $limit = (int) $request->input('limit', 50);
         $q = Journal::query()->withReversalInfo()->orderByDesc('journals.id');
 
@@ -112,9 +106,9 @@ class JournalController extends Controller
         return response()->json(['data' => ['id' => $j->id, 'nomor' => $j->nomor, 'tanggal' => $j->tanggal->toDateString()]], 201);
     }
 
-    public function void(Request $request, int $id, GeneralJournalService $svc): JsonResponse
+    public function void(VoidJournalRequest $request, int $id, GeneralJournalService $svc): JsonResponse
     {
-        $data = $request->validate(['alasan' => ['required', 'string', 'max:400']]);
+        $data = $request->validated();
 
         $rev = $svc->void($id, $data['alasan'], $request->user());
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Sales;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Sales\IndexSalesDownPaymentRequest;
 use App\Services\Sales\DownPayments\SalesDownPaymentService;
 use App\Models\SalesDownPayment;
 use Illuminate\Http\JsonResponse;
@@ -15,9 +16,8 @@ class SalesDownPaymentController extends Controller
     {
     }
 
-    public function index(Request $request): JsonResponse
+    public function index(IndexSalesDownPaymentRequest $request): JsonResponse
     {
-        $request->validate(['status' => ['sometimes', 'string', 'max:20'], 'contact_id' => ['sometimes', 'integer'], 'sales_order_id' => ['sometimes', 'integer'], 'before_id' => ['sometimes', 'integer', 'min:1'], 'limit' => ['sometimes', 'integer', 'between:1,100']]);
         $limit = (int) $request->input('limit', 50);
         $q = SalesDownPayment::query()->orderByDesc('id');
         foreach (['status', 'contact_id', 'sales_order_id'] as $f) {

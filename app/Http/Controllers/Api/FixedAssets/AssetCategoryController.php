@@ -3,26 +3,23 @@
 namespace App\Http\Controllers\Api\FixedAssets;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\FixedAssets\IndexAssetCategoryRequest;
+use App\Http\Requests\Api\FixedAssets\StoreAssetCategoryRequest;
+use App\Http\Requests\Api\FixedAssets\UpdateAssetCategoryRequest;
 use App\Services\FixedAssets\Categories\AssetCategoryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class AssetCategoryController extends Controller
 {
-    public function index(Request $request, AssetCategoryService $svc): JsonResponse
+    public function index(IndexAssetCategoryRequest $request, AssetCategoryService $svc): JsonResponse
     {
-        $request->validate(['is_aktif' => ['sometimes', 'boolean']]);
-
         return response()->json(['data' => $svc->list($request->has('is_aktif') ? $request->boolean('is_aktif') : null)]);
     }
 
-    public function store(Request $request, AssetCategoryService $svc): JsonResponse
+    public function store(StoreAssetCategoryRequest $request, AssetCategoryService $svc): JsonResponse
     {
-        $d = $request->validate([
-            'kode' => ['required', 'string', 'max:30'], 'nama' => ['required', 'string', 'max:150'],
-            'akun_aset_id' => ['required', 'integer'], 'akun_akumulasi_id' => ['required', 'integer'], 'akun_beban_id' => ['required', 'integer'],
-            'umur_default_bulan' => ['nullable', 'integer', 'between:1,600'],
-        ]);
+        $d = $request->validated();
 
         return response()->json(['data' => $svc->create($d, $request->user())], 201);
     }
@@ -32,13 +29,9 @@ class AssetCategoryController extends Controller
         return response()->json(['data' => $svc->find($id)]);
     }
 
-    public function update(Request $request, int $id, AssetCategoryService $svc): JsonResponse
+    public function update(UpdateAssetCategoryRequest $request, int $id, AssetCategoryService $svc): JsonResponse
     {
-        $d = $request->validate([
-            'nama' => ['sometimes', 'string', 'max:150'], 'is_aktif' => ['sometimes', 'boolean'],
-            'akun_aset_id' => ['sometimes', 'integer'], 'akun_akumulasi_id' => ['sometimes', 'integer'], 'akun_beban_id' => ['sometimes', 'integer'],
-            'umur_default_bulan' => ['sometimes', 'nullable', 'integer', 'between:1,600'],
-        ]);
+        $d = $request->validated();
 
         return response()->json(['data' => $svc->update($id, $d, $request->user())]);
     }

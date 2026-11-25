@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Platform;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Platform\SelectCompanyRequest;
 use App\Services\Platform\Access\PermissionChecker;
 use App\Services\Platform\Actions\CreateCompany;
 use App\Http\Requests\Platform\StoreCompanyRequest;
@@ -44,9 +45,9 @@ class CompanyController extends Controller
     }
 
     /** Memilih perusahaan aktif untuk sesi (SPA/cookie). Klien token memakai header X-Company-Id. */
-    public function select(Request $request): JsonResponse
+    public function select(SelectCompanyRequest $request): JsonResponse
     {
-        $data = $request->validate(['company_id' => ['required', 'string', 'size:26']]);
+        $data = $request->validated();
 
         $membership = CompanyUser::query()
             ->where('user_id', $request->user()->getKey())

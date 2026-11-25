@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Stock;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Stock\PerWarehouseStockReportRequest;
+use App\Http\Requests\Api\Stock\StockCardStockReportRequest;
 use App\Services\Platform\Access\PermissionChecker;
 use App\Models\Item;
 use App\Models\Warehouse;
@@ -22,24 +24,16 @@ class StockReportController extends Controller
         return $this->permissions->can($request->user(), 'khusus', 'lihat_hpp');
     }
 
-    public function perWarehouse(Request $request): JsonResponse
+    public function perWarehouse(PerWarehouseStockReportRequest $request): JsonResponse
     {
-        $f = $request->validate([
-            'warehouse_id' => ['sometimes', 'integer'], 'item_id' => ['sometimes', 'integer'], 'hanya_ada_stok' => ['sometimes', 'boolean'],
-            'q' => ['sometimes', 'string', 'max:50'], 'after_item_id' => ['sometimes', 'integer'], 'after_warehouse_id' => ['sometimes', 'integer'],
-            'limit' => ['sometimes', 'integer', 'between:1,100'],
-        ]);
+        $f = $request->validated();
 
         return response()->json($this->reports->perWarehouse($f, $this->withCost($request)));
     }
 
-    public function stockCard(Request $request): JsonResponse
+    public function stockCard(StockCardStockReportRequest $request): JsonResponse
     {
-        $f = $request->validate([
-            'item_id' => ['required', 'integer'], 'warehouse_id' => ['required', 'integer'],
-            'dari' => ['required', 'date'], 'sampai' => ['required', 'date', 'after_or_equal:dari'],
-            'after_id' => ['sometimes', 'integer'], 'limit' => ['sometimes', 'integer', 'between:1,200'],
-        ]);
+        $f = $request->validated();
         // barang/gudang harus milik perusahaan aktif (CompanyScope): 404 bila tidak
         Item::query()->findOrFail((int) $f['item_id']);
         Warehouse::query()->findOrFail((int) $f['warehouse_id']);
