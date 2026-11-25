@@ -6,11 +6,11 @@ use App\Http\Controllers\Api\Platform\SettingsController;
 use Illuminate\Support\Facades\Route;
 
 // Publik: login (dibatasi 5x per menit per email dan IP)
-Route::prefix('api/v1/auth')->middleware('api')->group(function () {
+Route::prefix('v1/auth')->group(function () {
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
 });
 
-Route::prefix('api/v1')->middleware(['api', 'auth:sanctum'])->group(function () {
+Route::prefix('v1')->middleware(['auth:sanctum'])->group(function () {
     Route::get('auth/me', [AuthController::class, 'me']);
     Route::post('auth/logout', [AuthController::class, 'logout']);
 

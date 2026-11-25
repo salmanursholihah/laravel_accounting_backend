@@ -5,7 +5,7 @@ use App\Http\Controllers\Api\Platform\ActivityLogController;
 use App\Http\Controllers\Api\Platform\CompanyUserController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('api/v1')->middleware(['api', 'auth:sanctum'])->group(function () {
+Route::prefix('v1')->middleware(['auth:sanctum'])->group(function () {
     // Tanpa konteks perusahaan: menerima undangan
     Route::post('invitations/accept', [CompanyUserController::class, 'accept']);
 

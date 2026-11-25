@@ -20,6 +20,5 @@ class StockB8ServiceProvider extends ServiceProvider
             $handlers->register($handler);
             $rules->register(...$handler->journalRules());
         }
-        $this->loadRoutesFrom(base_path('routes/stock_b8.php'));
     }
 }

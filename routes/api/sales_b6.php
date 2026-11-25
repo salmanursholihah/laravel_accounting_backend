@@ -6,7 +6,7 @@ use App\Http\Controllers\Api\Sales\SalesOrderController;
 use App\Http\Controllers\Api\Sales\SalesQuotationController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {
+Route::prefix('v1')->middleware(['auth:sanctum', 'company'])->group(function () {
     // UC-29 Penawaran (tanpa jurnal): draft -> open/cancel/close; to-order menyalin ke Pesanan draft
     $docs = [
         ['sales-quotations', SalesQuotationController::class, 'penawaran_penjualan'],

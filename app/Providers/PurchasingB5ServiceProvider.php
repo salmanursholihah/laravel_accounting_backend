@@ -19,6 +19,5 @@ class PurchasingB5ServiceProvider extends ServiceProvider
             $handlers->register($handler);
             $rules->register(...$handler->journalRules());
         }
-        $this->loadRoutesFrom(base_path('routes/purchasing_b5.php'));
     }
 }

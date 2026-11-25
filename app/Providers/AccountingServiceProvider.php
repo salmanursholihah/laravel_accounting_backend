@@ -41,7 +41,5 @@ class AccountingServiceProvider extends ServiceProvider
         Event::listen(CompanyCreated::class, SeedApprovalRulesForCompany::class); // 6A.5: aturan approval bawaan
 
         Event::listen(TaxModeChanged::class, DeactivatePpnForNonPkp::class);
-
-        $this->loadRoutesFrom(base_path('routes/accounting.php'));
     }
 }

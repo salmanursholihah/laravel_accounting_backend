@@ -19,7 +19,5 @@ class SalesB6ServiceProvider extends ServiceProvider
             $handlers->register($handler);
             $rules->register(...$handler->journalRules());
         }
-        $this->loadRoutesFrom(base_path('routes/sales_b6.php'));
-        $this->loadRoutesFrom(base_path('routes/sales_b6b.php'));
     }
 }

@@ -20,7 +20,7 @@ use App\Http\Controllers\Api\Accounting\SystemAccountController;
 use App\Http\Controllers\Api\Accounting\TaxCodeController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {
+Route::prefix('v1')->middleware(['auth:sanctum', 'company'])->group(function () {
     // UC-07 Penomoran
     Route::get('numbering', [NumberingController::class, 'index'])->middleware('feature:penomoran,view');
     Route::put('numbering/{docType}', [NumberingController::class, 'update'])->middleware('feature:penomoran,update');

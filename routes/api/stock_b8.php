@@ -7,7 +7,7 @@ use App\Http\Controllers\Api\Stock\WorkOrderCompletionController;
 use App\Http\Controllers\Api\Stock\WorkOrderController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {
+Route::prefix('v1')->middleware(['auth:sanctum', 'company'])->group(function () {
     // CRUD Draft. Dokumen akuntansi (work_order, work_order_addition, work_order_completion): Posting/Void lewat /documents/{type}/{id}/post|void.
     $crud = [
         'item-requests' => [ItemRequestController::class, 'permintaan_barang'],

@@ -7,7 +7,7 @@ use App\Http\Controllers\Api\FixedAssets\FixedAssetController;
 use Illuminate\Support\Facades\Route;
 
 // Aset Tetap (Tahap 7D). Menjalankan penyusutan = hak khusus tutup_periode (Owner, Akuntan), seperti Proses Akhir Bulan.
-Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {
+Route::prefix('v1')->middleware(['auth:sanctum', 'company'])->group(function () {
     Route::get('asset-categories', [AssetCategoryController::class, 'index'])->middleware('feature:kategori_aset,view');
     Route::post('asset-categories', [AssetCategoryController::class, 'store'])->middleware('feature:kategori_aset,create');
     Route::get('asset-categories/{id}', [AssetCategoryController::class, 'show'])->whereNumber('id')->middleware('feature:kategori_aset,view');

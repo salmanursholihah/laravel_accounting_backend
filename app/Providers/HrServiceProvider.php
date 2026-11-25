@@ -15,6 +15,5 @@ class HrServiceProvider extends ServiceProvider
         $handler = new PayrollPostingHandler();
         $this->app->make(PostingHandlerRegistry::class)->register($handler);
         $this->app->make(JournalRuleRegistry::class)->register(...$handler->journalRules());
-        $this->loadRoutesFrom(base_path('routes/hr.php'));
     }
 }

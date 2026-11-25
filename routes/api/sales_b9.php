@@ -5,7 +5,7 @@ use App\Http\Controllers\Api\Sales\B9MasterController as M;
 use App\Http\Controllers\Api\Sales\CommissionController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {
+Route::prefix('v1')->middleware(['auth:sanctum', 'company'])->group(function () {
     $masters = ['commission-rules' => 'komisi_penjual', 'sales-targets' => 'target_penjualan', 'print-templates' => 'desain_cetakan'];
     // desain bawaan per jenis dokumen (didaftarkan sebelum {id})
     Route::get('print-templates/default/{docType}', [M::class, 'defaultTemplate'])->middleware('feature:desain_cetakan,view');

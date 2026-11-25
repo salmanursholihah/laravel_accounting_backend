@@ -5,7 +5,7 @@ use App\Http\Controllers\Api\CashBank\BankStatementController;
 use Illuminate\Support\Facades\Route;
 
 // Rekonsiliasi Bank (UC-26 dan UC-27). Berkas CSV dipetakan di layar lalu disimpan lewat POST bank-statements (tanpa endpoint impor server). Hak: fitur rekening_koran dan rekonsiliasi_bank (Akuntan penuh; Owner penuh; Admin lihat).
-Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {
+Route::prefix('v1')->middleware(['auth:sanctum', 'company'])->group(function () {
     Route::get('bank-statements', [BankStatementController::class, 'index'])->middleware('feature:rekening_koran,view');
     Route::post('bank-statements', [BankStatementController::class, 'store'])->middleware('feature:rekening_koran,create');
     Route::get('bank-statements/{id}', [BankStatementController::class, 'show'])->whereNumber('id')->middleware('feature:rekening_koran,view');

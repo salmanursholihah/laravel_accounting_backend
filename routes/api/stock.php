@@ -6,7 +6,7 @@ use App\Http\Controllers\Api\Stock\StockMasterController;
 use App\Http\Controllers\Api\Stock\StockReportController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {
+Route::prefix('v1')->middleware(['auth:sanctum', 'company'])->group(function () {
     // Master stok: uri => fitur RBAC. Jenis master dikirim ke controller lewat default 'res'.
     $masters = [
         'units' => 'satuan_barang',

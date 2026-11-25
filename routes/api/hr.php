@@ -7,7 +7,7 @@ use App\Http\Controllers\Api\Hr\RecurringController;
 use App\Http\Controllers\Api\Hr\SalaryComponentController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {
+Route::prefix('v1')->middleware(['auth:sanctum', 'company'])->group(function () {
     // Posting/Void Pencatatan Gaji: POST documents/payroll_run/{id}/post|void
     $crud = [
         ['contacts', ContactController::class, 'kontak'],              // UC-10 (Kontak)

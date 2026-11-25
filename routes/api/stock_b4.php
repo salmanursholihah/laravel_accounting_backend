@@ -5,7 +5,7 @@ use App\Http\Controllers\Api\Stock\OpnameResultController;
 use App\Http\Controllers\Api\Stock\StockTransferController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {
+Route::prefix('v1')->middleware(['auth:sanctum', 'company'])->group(function () {
     // Pemindahan Barang (Draft). Posting/Void: /documents/stock_transfer/{id}/post|void
     Route::get('stock-transfers', [StockTransferController::class, 'index'])->middleware('feature:pemindahan_barang,view');
     Route::post('stock-transfers', [StockTransferController::class, 'store'])->middleware('feature:pemindahan_barang,create');

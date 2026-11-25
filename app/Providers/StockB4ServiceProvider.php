@@ -17,7 +17,5 @@ class StockB4ServiceProvider extends ServiceProvider
             $this->app->make(PostingHandlerRegistry::class)->register($handler);
             $this->app->make(JournalRuleRegistry::class)->register(...$handler->journalRules());
         }
-
-        $this->loadRoutesFrom(base_path('routes/stock_b4.php'));
     }
 }

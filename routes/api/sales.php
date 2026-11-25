@@ -6,7 +6,7 @@ use App\Http\Controllers\Api\Sales\SalesReceiptController;
 use App\Http\Controllers\Api\Sales\SalesReturnController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {
+Route::prefix('v1')->middleware(['auth:sanctum', 'company'])->group(function () {
     // UC-28 Pelanggan
     Route::get('customers', [CustomerController::class, 'index'])->middleware('feature:pelanggan,view');
     Route::post('customers', [CustomerController::class, 'store'])->middleware('feature:pelanggan,create');

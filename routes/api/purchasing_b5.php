@@ -5,7 +5,7 @@ use App\Http\Controllers\Api\Purchasing\PurchaseDownPaymentController;
 use App\Http\Controllers\Api\Purchasing\PurchaseOrderController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {
+Route::prefix('v1')->middleware(['auth:sanctum', 'company'])->group(function () {
     // UC-39 Pesanan Pembelian (tanpa jurnal): Draft -> open/cancel/close
     Route::get('purchase-orders', [PurchaseOrderController::class, 'index'])->middleware('feature:pesanan_pembelian,view');
     Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->middleware('feature:pesanan_pembelian,create');

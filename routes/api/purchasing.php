@@ -6,7 +6,7 @@ use App\Http\Controllers\Api\Purchasing\PurchaseReturnController;
 use App\Http\Controllers\Api\Purchasing\SupplierController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {
+Route::prefix('v1')->middleware(['auth:sanctum', 'company'])->group(function () {
     // UC-38 Pemasok
     Route::get('suppliers', [SupplierController::class, 'index'])->middleware('feature:pemasok,view');
     Route::post('suppliers', [SupplierController::class, 'store'])->middleware('feature:pemasok,create');

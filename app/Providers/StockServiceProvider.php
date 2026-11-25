@@ -28,7 +28,5 @@ class StockServiceProvider extends ServiceProvider
         $handler = new StockAdjustmentPostingHandler();
         $this->app->make(PostingHandlerRegistry::class)->register($handler);
         $this->app->make(JournalRuleRegistry::class)->register(...$handler->journalRules());
-
-        $this->loadRoutesFrom(base_path('routes/stock.php'));
     }
 }

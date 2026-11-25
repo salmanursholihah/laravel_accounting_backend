@@ -22,8 +22,5 @@ class PlatformServiceProvider extends ServiceProvider
         $router = $this->app['router'];
         $router->aliasMiddleware('company', SetCurrentCompany::class);
         $router->aliasMiddleware('feature', RequireFeature::class);
-
-        $this->loadRoutesFrom(base_path('routes/platform.php'));
-        $this->loadRoutesFrom(base_path('routes/platform_access.php'));
     }
 }

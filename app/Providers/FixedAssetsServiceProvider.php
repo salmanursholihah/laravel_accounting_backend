@@ -18,7 +18,5 @@ class FixedAssetsServiceProvider extends ServiceProvider
         $handler = new AssetDisposalPostingHandler();
         $this->app->make(PostingHandlerRegistry::class)->register($handler);
         $this->app->make(JournalRuleRegistry::class)->register(...$handler->journalRules());
-
-        $this->loadRoutesFrom(base_path('routes/fixedassets.php'));
     }
 }

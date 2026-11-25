@@ -5,7 +5,7 @@ use App\Http\Controllers\Api\CashBank\BankHistoryController;
 use App\Http\Controllers\Api\CashBank\CashDocumentController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'company'])->group(function () {
+Route::prefix('v1')->middleware(['auth:sanctum', 'company'])->group(function () {
     // Master Rekening Kas/Bank (hak: Akun Perkiraan; daftar boleh dibaca pembuat dokumen Kas & Bank)
     Route::get('bank-accounts', [BankAccountController::class, 'index']);
     Route::post('bank-accounts', [BankAccountController::class, 'store'])->middleware('feature:akun_perkiraan,create');
