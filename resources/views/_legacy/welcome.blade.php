@@ -1,3 +1,4 @@
+{{-- LEGACY -- tidak terdaftar di routes (dipindah di Fase 7). Lokasi semula: resources/views/welcome.blade.php --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
