@@ -2,9 +2,9 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Hr\RecurringTemplate;
+use App\Models\RecurringTemplate;
 use App\Services\Hr\Recurring\RecurringService;
-use App\Models\Platform\Company;
+use App\Models\Company;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Carbon\Carbon;
 use Illuminate\Console\Command;

@@ -3,14 +3,14 @@
 namespace Tests\Feature\Accounting;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
-use App\Models\Accounting\PaymentTerm;
+use App\Models\Account;
+use App\Models\PaymentTerm;
 use App\Services\Accounting\Setup\SeedTaxAndTermDefaults;
 use App\Services\Accounting\Tax\TaxCalculator;
-use App\Models\Accounting\TaxCode;
+use App\Models\TaxCode;
 use App\Services\Accounting\Tax\TaxCodeService;
 use App\Services\Platform\Actions\CreateCompany;
-use App\Models\Platform\Company;
+use App\Models\Company;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;

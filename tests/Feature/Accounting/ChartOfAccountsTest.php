@@ -3,15 +3,15 @@
 namespace Tests\Feature\Accounting;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
+use App\Models\Account;
 use App\Exceptions\AccountException;
 use App\Services\Accounting\ChartOfAccounts\AccountService;
 use App\Exceptions\SystemAccountMissing;
 use App\Services\Accounting\ChartOfAccounts\SystemAccountService;
 use App\Services\Platform\Actions\CreateCompany;
-use App\Models\Platform\Company;
-use App\Models\Platform\CompanyUser;
-use App\Models\Platform\Role;
+use App\Models\Company;
+use App\Models\CompanyUser;
+use App\Models\Role;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;

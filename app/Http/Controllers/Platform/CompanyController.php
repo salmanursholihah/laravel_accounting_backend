@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Platform\Access\PermissionChecker;
 use App\Services\Platform\Actions\CreateCompany;
 use App\Http\Requests\Platform\StoreCompanyRequest;
-use App\Models\Platform\CompanyUser;
+use App\Models\CompanyUser;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

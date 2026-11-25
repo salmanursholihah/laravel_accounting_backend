@@ -11,12 +11,12 @@ use App\Services\Accounting\Posting\StockMovementResult;
 use App\Services\Accounting\Support\Money;
 use App\Services\Accounting\Tax\TaxCalculator;
 use App\Services\Sales\Invoices\SalesInvoiceService;
-use App\Models\Sales\Customer;
-use App\Models\Sales\SalesInvoice;
-use App\Models\Sales\SalesReturn;
+use App\Models\Customer;
+use App\Models\SalesInvoice;
+use App\Models\SalesReturn;
 use App\Services\Stock\Ledger\StockLedgerService;
-use App\Models\Stock\Item;
-use App\Models\Stock\ItemCategory;
+use App\Models\Item;
+use App\Models\ItemCategory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 

@@ -4,9 +4,9 @@ namespace Tests\Feature\Platform;
 
 use App\Models\User;
 use App\Services\Platform\Actions\CreateCompany;
-use App\Models\Platform\Company;
-use App\Models\Platform\CompanyUser;
-use App\Models\Platform\Role;
+use App\Models\Company;
+use App\Models\CompanyUser;
+use App\Models\Role;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;

@@ -4,8 +4,8 @@ namespace App\Services\Stock\ItemRequests;
 
 use App\Models\User;
 use App\Services\Accounting\Support\DraftService;
-use App\Models\Stock\ItemRequest;
-use App\Models\Stock\ItemRequestLine;
+use App\Models\ItemRequest;
+use App\Models\ItemRequestLine;
 use App\Exceptions\StockException;
 use App\Services\Stock\Support\ChecksStockLines;
 use Carbon\Carbon;

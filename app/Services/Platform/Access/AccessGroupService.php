@@ -6,8 +6,8 @@ use App\Exceptions\AccessException;
 
 use App\Models\User;
 use App\Services\Platform\Audit\AuditLogger;
-use App\Models\Platform\Permission;
-use App\Models\Platform\Role;
+use App\Models\Permission;
+use App\Models\Role;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Illuminate\Support\Facades\DB;
 

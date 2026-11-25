@@ -5,7 +5,7 @@ namespace App\Services\FixedAssets\Locations;
 use App\Models\User;
 use App\Services\Accounting\Support\Money;
 use App\Exceptions\FixedAssetException;
-use App\Models\FixedAssets\AssetLocation;
+use App\Models\AssetLocation;
 use App\Services\Platform\Audit\AuditLogger;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Illuminate\Support\Facades\DB;

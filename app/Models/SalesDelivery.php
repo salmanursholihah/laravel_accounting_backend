@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\HasPublicId;
+use App\Models\Concerns\BelongsToCompany;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class SalesDelivery extends Model
+{
+    use BelongsToCompany, HasPublicId;
+
+    protected $table = 'sales_deliveries';
+    protected $guarded = [];
+    protected $casts = ['tanggal' => 'date', 'berlaku_sampai' => 'date', 'tanggal_kirim_diminta' => 'date', 'diposting_pada' => 'datetime', 'void_pada' => 'datetime', 'version' => 'integer'];
+
+    public function lines(): HasMany
+    {
+        return $this->hasMany(SalesDeliveryLine::class, 'sales_delivery_id')->orderBy('line_no');
+    }
+}

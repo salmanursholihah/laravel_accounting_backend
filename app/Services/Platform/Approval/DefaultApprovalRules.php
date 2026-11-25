@@ -2,7 +2,7 @@
 
 namespace App\Services\Platform\Approval;
 
-use App\Models\Platform\ApprovalRule;
+use App\Models\ApprovalRule;
 use Illuminate\Support\Facades\DB;
 
 /**

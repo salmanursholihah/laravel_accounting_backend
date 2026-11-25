@@ -3,19 +3,19 @@
 namespace Tests\Feature\Purchasing;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
-use App\Models\Accounting\PaymentTerm;
+use App\Models\Account;
+use App\Models\PaymentTerm;
 use App\Exceptions\PostingException;
 use App\Services\Accounting\Posting\PostingOrchestrator;
 use App\Services\Accounting\Tax\TaxCodeService;
 use App\Services\CashBank\BankAccounts\BankAccountService;
 use App\Services\Platform\Actions\CreateCompany;
-use App\Models\Platform\Company;
-use App\Models\Platform\CompanyUser;
-use App\Models\Platform\Role;
+use App\Models\Company;
+use App\Models\CompanyUser;
+use App\Models\Role;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use App\Services\Purchasing\Invoices\PurchaseInvoiceService;
-use App\Models\Purchasing\PurchaseInvoice;
+use App\Models\PurchaseInvoice;
 use App\Services\Purchasing\Payments\PurchasePaymentService;
 use App\Exceptions\PurchasingException;
 use App\Services\Purchasing\Suppliers\SupplierService;

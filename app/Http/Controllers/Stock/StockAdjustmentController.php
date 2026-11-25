@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Stock;
 
 use App\Http\Controllers\Controller;
 use App\Services\Stock\Adjustments\StockAdjustmentService;
-use App\Models\Stock\StockAdjustment;
+use App\Models\StockAdjustment;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

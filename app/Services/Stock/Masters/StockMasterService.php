@@ -3,16 +3,16 @@
 namespace App\Services\Stock\Masters;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
-use App\Models\Accounting\TaxCode;
+use App\Models\Account;
+use App\Models\TaxCode;
 use App\Services\Platform\Audit\AuditLogger;
 use App\Services\Platform\Tenancy\CurrentCompany;
-use App\Models\Stock\Brand;
-use App\Models\Stock\Item;
-use App\Models\Stock\ItemCategory;
-use App\Models\Stock\ItemUnitConversion;
-use App\Models\Stock\Unit;
-use App\Models\Stock\Warehouse;
+use App\Models\Brand;
+use App\Models\Item;
+use App\Models\ItemCategory;
+use App\Models\ItemUnitConversion;
+use App\Models\Unit;
+use App\Models\Warehouse;
 use App\Exceptions\StockException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;

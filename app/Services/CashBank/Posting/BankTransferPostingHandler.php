@@ -8,8 +8,8 @@ use App\Services\Accounting\Posting\JournalRule;
 use App\Services\Accounting\Posting\PostingResult;
 use App\Services\Accounting\Posting\StockMovementResult;
 use App\Services\Accounting\Support\Money;
-use App\Models\CashBank\BankAccount;
-use App\Models\CashBank\BankTransfer;
+use App\Models\BankAccount;
+use App\Models\BankTransfer;
 use Illuminate\Database\Eloquent\Model;
 
 /** Transfer Bank: Dr Bank Tujuan (nominal) · Dr Beban Admin Bank (biaya) · Cr Bank Asal (nominal + biaya). */

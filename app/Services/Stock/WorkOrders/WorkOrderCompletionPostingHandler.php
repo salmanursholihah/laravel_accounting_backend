@@ -9,11 +9,11 @@ use App\Exceptions\PostingException;
 use App\Services\Accounting\Posting\PostingResult;
 use App\Services\Accounting\Posting\StockMovementResult;
 use App\Services\Accounting\Support\Money;
-use App\Models\Stock\WorkOrder;
-use App\Models\Stock\WorkOrderAddition;
-use App\Models\Stock\WorkOrderAdditionLine;
-use App\Models\Stock\WorkOrderCompletion;
-use App\Models\Stock\WorkOrderMaterial;
+use App\Models\WorkOrder;
+use App\Models\WorkOrderAddition;
+use App\Models\WorkOrderAdditionLine;
+use App\Models\WorkOrderCompletion;
+use App\Models\WorkOrderMaterial;
 use Illuminate\Database\Eloquent\Model;
 
 /**

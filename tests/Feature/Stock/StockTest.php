@@ -4,22 +4,22 @@ namespace Tests\Feature\Stock;
 
 use App\Models\User;
 use App\Services\Accounting\ChartOfAccounts\SystemAccountService;
-use App\Models\Accounting\Journal;
+use App\Models\Journal;
 use App\Exceptions\PeriodException;
 use App\Services\Accounting\Periods\PeriodService;
 use App\Services\Accounting\Posting\PostingOrchestrator;
 use App\Services\Accounting\Posting\StockMovementApplier;
 use App\Services\Platform\Actions\CreateCompany;
-use App\Models\Platform\Company;
-use App\Models\Platform\CompanyUser;
-use App\Models\Platform\Role;
+use App\Models\Company;
+use App\Models\CompanyUser;
+use App\Models\Role;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use App\Services\Stock\Adjustments\StockAdjustmentService;
 use App\Services\Stock\Ledger\StockLedgerService;
 use App\Services\Stock\Masters\StockMasterService;
-use App\Models\Stock\Item;
-use App\Models\Stock\StockAdjustment;
-use App\Models\Stock\Warehouse;
+use App\Models\Item;
+use App\Models\StockAdjustment;
+use App\Models\Warehouse;
 use App\Exceptions\StockException;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -307,7 +307,7 @@ class StockTest extends TestCase
 
     public function test_akun_persediaan_override_barang_lalu_kategori(): void
     {
-        $akun = (int) \App\Models\Accounting\Account::query()->where('kode', '1-1310')->value('id');
+        $akun = (int) \App\Models\Account::query()->where('kode', '1-1310')->value('id');
         $skip = $akun === 0;
         if ($skip) {
             $this->markTestSkipped('Template tidak punya akun 1-1310.');

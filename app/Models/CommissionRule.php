@@ -1,0 +1,17 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\BelongsToCompany;
+use Illuminate\Database\Eloquent\Model;
+
+class CommissionRule extends Model
+{
+    use BelongsToCompany;
+
+    protected $table = 'commission_rules';
+
+    protected $guarded = [];
+
+    protected $casts = ['persen' => 'decimal:6', 'berlaku_dari' => 'date', 'berlaku_sampai' => 'date', 'is_aktif' => 'boolean'];
+}

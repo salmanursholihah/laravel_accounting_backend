@@ -5,7 +5,7 @@ namespace App\Services\Stock\Recalc;
 use App\Services\Accounting\ChartOfAccounts\SystemAccountService;
 use App\Services\Accounting\Ledger\JournalDraft;
 use App\Services\Accounting\Ledger\JournalService;
-use App\Models\Accounting\AccountingPeriod;
+use App\Models\AccountingPeriod;
 use App\Services\Accounting\Support\Money;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use App\Exceptions\StockException;

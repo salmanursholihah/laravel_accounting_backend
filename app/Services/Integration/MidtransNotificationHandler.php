@@ -5,7 +5,7 @@ namespace App\Services\Integration;
 use App\Models\User;
 use App\Services\Accounting\Posting\PostingOrchestrator;
 use App\Services\Accounting\Support\Money;
-use App\Models\Platform\Company;
+use App\Models\Company;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use App\Services\Sales\Receipts\SalesReceiptService;
 use DomainException;

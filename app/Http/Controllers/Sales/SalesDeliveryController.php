@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Sales;
 
 use App\Http\Controllers\Controller;
 use App\Services\Sales\Deliveries\SalesDeliveryService;
-use App\Models\Sales\SalesDelivery;
+use App\Models\SalesDelivery;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

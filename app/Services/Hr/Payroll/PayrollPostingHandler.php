@@ -9,7 +9,7 @@ use App\Exceptions\PostingException;
 use App\Services\Accounting\Posting\PostingResult;
 use App\Services\Accounting\Posting\StockMovementResult;
 use App\Services\Accounting\Support\Money;
-use App\Models\Hr\PayrollRun;
+use App\Models\PayrollRun;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 

@@ -4,8 +4,8 @@ namespace Tests\Feature\Platform;
 
 use App\Models\User;
 use App\Services\Platform\Actions\CreateCompany;
-use App\Models\Platform\Branch;
-use App\Models\Platform\Company;
+use App\Models\Branch;
+use App\Models\Company;
 use App\Exceptions\CrossCompanyException;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use App\Services\Platform\Tenancy\NoCompanyContext;

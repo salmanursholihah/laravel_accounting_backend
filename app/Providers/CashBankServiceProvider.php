@@ -6,9 +6,9 @@ use App\Services\Accounting\Posting\JournalRuleRegistry;
 use App\Services\Accounting\Posting\PostingHandlerRegistry;
 use App\Services\CashBank\Posting\BankTransferPostingHandler;
 use App\Services\CashBank\Posting\LineDocumentPostingHandler;
-use App\Models\CashBank\CashPayment;
-use App\Models\CashBank\CashReceipt;
-use App\Models\CashBank\Expense;
+use App\Models\CashPayment;
+use App\Models\CashReceipt;
+use App\Models\Expense;
 use Illuminate\Support\ServiceProvider;
 
 /**

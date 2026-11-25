@@ -2,7 +2,7 @@
 
 namespace App\Exceptions;
 
-use App\Models\Accounting\AccountingPeriod;
+use App\Models\AccountingPeriod;
 
 use DomainException;
 use Illuminate\Http\JsonResponse;

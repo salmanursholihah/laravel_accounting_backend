@@ -3,15 +3,15 @@
 namespace Tests\Feature\CashBank;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
+use App\Models\Account;
 use App\Services\CashBank\BankAccounts\BankAccountService;
 use App\Exceptions\CashBankException;
-use App\Models\CashBank\BankAccount;
+use App\Models\BankAccount;
 use App\Services\CashBank\Reconciliation\BankReconciliationService;
 use App\Services\CashBank\Statements\BankStatementService;
 use App\Services\Platform\Actions\CreateCompany;
-use App\Models\Platform\Company;
-use App\Models\Platform\CompanyUser;
+use App\Models\Company;
+use App\Models\CompanyUser;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;

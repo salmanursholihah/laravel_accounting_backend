@@ -2,11 +2,11 @@
 
 namespace App\Services\Accounting\Tax;
 
-use App\Models\Accounting\TaxCode;
+use App\Models\TaxCode;
 use App\Exceptions\TaxException;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
+use App\Models\Account;
 use App\Services\Platform\Audit\AuditLogger;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Carbon\Carbon;

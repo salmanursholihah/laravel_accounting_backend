@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Purchasing;
 
 use App\Http\Controllers\Controller;
 use App\Services\Purchasing\Invoices\PurchaseInvoiceService;
-use App\Models\Purchasing\PurchaseInvoice;
+use App\Models\PurchaseInvoice;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

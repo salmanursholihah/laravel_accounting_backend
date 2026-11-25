@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Purchasing;
 
 use App\Http\Controllers\Accounting\DraftDocController;
 use App\Services\Accounting\Support\DraftService;
-use App\Models\Purchasing\PaymentOrder;
+use App\Models\PaymentOrder;
 use App\Services\Purchasing\PaymentOrders\PaymentOrderService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;

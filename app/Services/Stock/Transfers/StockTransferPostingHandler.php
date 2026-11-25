@@ -10,7 +10,7 @@ use App\Services\Accounting\Posting\PostingResult;
 use App\Services\Accounting\Posting\StockMovementResult;
 use App\Services\Accounting\Support\Money;
 use App\Services\Platform\Tenancy\CurrentCompany;
-use App\Models\Stock\StockTransfer;
+use App\Models\StockTransfer;
 use App\Exceptions\StockException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;

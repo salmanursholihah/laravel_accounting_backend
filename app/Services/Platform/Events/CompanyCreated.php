@@ -3,7 +3,7 @@
 namespace App\Services\Platform\Events;
 
 use App\Models\User;
-use App\Models\Platform\Company;
+use App\Models\Company;
 
 /**
  * Dikirim di dalam transaksi pembuatan perusahaan. Modul lain (Accounting, dst.) menyiapkan

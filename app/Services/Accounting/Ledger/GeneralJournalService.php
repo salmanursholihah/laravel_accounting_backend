@@ -2,7 +2,7 @@
 
 namespace App\Services\Accounting\Ledger;
 
-use App\Models\Accounting\Journal;
+use App\Models\Journal;
 use App\Exceptions\JournalException;
 
 use App\Models\User;

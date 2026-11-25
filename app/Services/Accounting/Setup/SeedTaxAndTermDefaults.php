@@ -3,11 +3,11 @@
 namespace App\Services\Accounting\Setup;
 
 use App\Services\Accounting\ChartOfAccounts\SystemAccountService;
-use App\Models\Accounting\PaymentTerm;
+use App\Models\PaymentTerm;
 use App\Services\Accounting\PaymentTerms\PaymentTermService;
-use App\Models\Accounting\TaxCode;
+use App\Models\TaxCode;
 use App\Services\Accounting\Tax\TaxCodeService;
-use App\Models\Platform\Company;
+use App\Models\Company;
 use App\Services\Platform\Tenancy\CurrentCompany;
 
 /**

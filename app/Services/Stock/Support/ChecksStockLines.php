@@ -2,8 +2,8 @@
 
 namespace App\Services\Stock\Support;
 
-use App\Models\Stock\Item;
-use App\Models\Stock\Warehouse;
+use App\Models\Item;
+use App\Models\Warehouse;
 use App\Exceptions\StockException;
 
 trait ChecksStockLines

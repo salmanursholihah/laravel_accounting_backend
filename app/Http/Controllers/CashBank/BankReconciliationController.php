@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\CashBank;
 
 use App\Http\Controllers\Controller;
-use App\Models\CashBank\BankReconciliation;
+use App\Models\BankReconciliation;
 use App\Services\CashBank\Reconciliation\BankReconciliationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

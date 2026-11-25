@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Accounting\Approval\ApprovalService;
 use App\Exceptions\PostingException;
 use App\Services\Accounting\Posting\PostingHandlerRegistry;
-use App\Models\Platform\ApprovalRequest;
+use App\Models\ApprovalRequest;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

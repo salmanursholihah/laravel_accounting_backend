@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Accounting;
 
 use App\Http\Controllers\Controller;
-use App\Models\Accounting\Account;
+use App\Models\Account;
 use App\Services\Accounting\ChartOfAccounts\AccountService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

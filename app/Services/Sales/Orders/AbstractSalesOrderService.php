@@ -3,19 +3,19 @@
 namespace App\Services\Sales\Orders;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
+use App\Models\Account;
 use App\Services\Accounting\DocumentLinks\DocumentLinkService;
 use App\Services\Accounting\Numbering\NumberingService;
 use App\Services\Accounting\Periods\PeriodService;
 use App\Services\Accounting\Support\Money;
 use App\Services\Accounting\Tax\TaxCalculator;
-use App\Models\Accounting\TaxCode;
+use App\Models\TaxCode;
 use App\Services\Platform\Audit\AuditLogger;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use App\Services\Sales\Invoices\SalesInvoiceService;
-use App\Models\Sales\Customer;
+use App\Models\Customer;
 use App\Exceptions\SalesException;
-use App\Models\Stock\Item;
+use App\Models\Item;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;

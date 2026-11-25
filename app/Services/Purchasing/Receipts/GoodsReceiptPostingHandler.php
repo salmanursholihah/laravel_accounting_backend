@@ -11,12 +11,12 @@ use App\Services\Accounting\Posting\PostingResult;
 use App\Services\Accounting\Posting\StockMovementResult;
 use App\Services\Accounting\Support\Money;
 use App\Services\Purchasing\Invoices\PurchaseInvoiceService;
-use App\Models\Purchasing\GoodsReceipt;
-use App\Models\Purchasing\PurchaseOrder;
-use App\Models\Purchasing\PurchaseOrderLine;
+use App\Models\GoodsReceipt;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderLine;
 use App\Services\Purchasing\Orders\PurchaseOrderService;
-use App\Models\Stock\Item;
-use App\Models\Stock\ItemCategory;
+use App\Models\Item;
+use App\Models\ItemCategory;
 use Illuminate\Database\Eloquent\Model;
 
 /**

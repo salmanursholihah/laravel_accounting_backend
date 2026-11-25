@@ -2,8 +2,8 @@
 
 namespace App\Services\Platform\Tenancy;
 
-use App\Models\Platform\Company;
-use App\Models\Platform\CompanyUser;
+use App\Models\Company;
+use App\Models\CompanyUser;
 use Closure;
 
 /**

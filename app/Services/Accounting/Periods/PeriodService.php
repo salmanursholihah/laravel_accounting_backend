@@ -2,8 +2,8 @@
 
 namespace App\Services\Accounting\Periods;
 
-use App\Models\Accounting\AccountingPeriod;
-use App\Models\Accounting\FiscalYear;
+use App\Models\AccountingPeriod;
+use App\Models\FiscalYear;
 use App\Exceptions\PeriodException;
 
 use App\Models\User;

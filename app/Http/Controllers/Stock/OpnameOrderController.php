@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Stock;
 
 use App\Http\Controllers\Controller;
-use App\Models\Stock\StockOpnameOrder;
+use App\Models\StockOpnameOrder;
 use App\Services\Stock\Opname\OpnameOrderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

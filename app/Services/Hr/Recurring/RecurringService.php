@@ -5,7 +5,7 @@ namespace App\Services\Hr\Recurring;
 use App\Models\User;
 use App\Services\CashBank\Documents\ExpenseService;
 use App\Exceptions\HrException;
-use App\Models\Hr\RecurringTemplate;
+use App\Models\RecurringTemplate;
 use App\Services\Hr\Payroll\PayrollService;
 use App\Services\Platform\Audit\AuditLogger;
 use App\Services\Purchasing\Invoices\PurchaseInvoiceService;

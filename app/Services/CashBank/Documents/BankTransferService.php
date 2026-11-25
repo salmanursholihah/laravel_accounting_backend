@@ -8,7 +8,7 @@ use App\Services\Accounting\Periods\PeriodService;
 use App\Services\Accounting\Support\Money;
 use App\Services\CashBank\BankAccounts\BankAccountService;
 use App\Exceptions\CashBankException;
-use App\Models\CashBank\BankTransfer;
+use App\Models\BankTransfer;
 use App\Services\Platform\Audit\AuditLogger;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Carbon\Carbon;

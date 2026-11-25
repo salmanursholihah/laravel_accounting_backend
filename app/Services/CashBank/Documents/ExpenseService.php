@@ -3,8 +3,8 @@
 namespace App\Services\CashBank\Documents;
 
 use App\Exceptions\CashBankException;
-use App\Models\CashBank\Expense;
-use App\Models\CashBank\ExpenseLine;
+use App\Models\Expense;
+use App\Models\ExpenseLine;
 use Illuminate\Database\Eloquent\Model;
 
 /**

@@ -3,9 +3,9 @@
 namespace App\Services\Hr\Payroll;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
+use App\Models\Account;
 use App\Exceptions\HrException;
-use App\Models\Hr\SalaryComponent;
+use App\Models\SalaryComponent;
 use App\Services\Platform\Audit\AuditLogger;
 use Illuminate\Support\Facades\DB;
 

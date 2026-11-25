@@ -3,8 +3,8 @@
 namespace Tests\Feature\FixedAssets;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
-use App\Models\Accounting\AccountingPeriod;
+use App\Models\Account;
+use App\Models\AccountingPeriod;
 use App\Services\Accounting\Posting\PostingOrchestrator;
 use App\Services\FixedAssets\Assets\FixedAssetService;
 use App\Services\FixedAssets\Categories\AssetCategoryService;
@@ -13,11 +13,11 @@ use App\Services\FixedAssets\Changes\AssetChangeService;
 use App\Services\FixedAssets\Depreciation\DepreciationService;
 use App\Exceptions\FixedAssetException;
 use App\Services\FixedAssets\Locations\AssetLocationService;
-use App\Models\FixedAssets\AssetCategory;
-use App\Models\FixedAssets\FixedAsset;
+use App\Models\AssetCategory;
+use App\Models\FixedAsset;
 use App\Services\Platform\Actions\CreateCompany;
-use App\Models\Platform\Company;
-use App\Models\Platform\CompanyUser;
+use App\Models\Company;
+use App\Models\CompanyUser;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;

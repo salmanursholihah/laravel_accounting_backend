@@ -3,14 +3,14 @@
 namespace App\Services\CashBank\Posting;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
+use App\Models\Account;
 use App\Services\Accounting\Posting\AbstractPostingHandler;
 use App\Services\Accounting\Posting\JournalRule;
 use App\Exceptions\PostingException;
 use App\Services\Accounting\Posting\PostingResult;
 use App\Services\Accounting\Posting\StockMovementResult;
 use App\Services\Accounting\Support\Money;
-use App\Models\CashBank\BankAccount;
+use App\Models\BankAccount;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 

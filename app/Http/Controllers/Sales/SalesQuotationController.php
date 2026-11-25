@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Sales;
 
-use App\Models\Sales\SalesQuotation;
+use App\Models\SalesQuotation;
 use App\Services\Sales\Orders\AbstractSalesOrderService;
 use App\Services\Sales\Quotations\SalesQuotationService;
 use Illuminate\Http\JsonResponse;

@@ -2,7 +2,7 @@
 
 namespace App\Services\Platform\Tenancy;
 
-use App\Models\Platform\CompanyUser;
+use App\Models\CompanyUser;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;

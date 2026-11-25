@@ -2,8 +2,8 @@
 
 namespace App\Services\CashBank\Documents;
 
-use App\Models\CashBank\CashReceipt;
-use App\Models\CashBank\CashReceiptLine;
+use App\Models\CashReceipt;
+use App\Models\CashReceiptLine;
 
 /** Penerimaan Kas/Bank di luar faktur (UC-23): Dr Kas/Bank · Cr akun pendapatan/lainnya (+ PPN Keluaran). */
 class CashReceiptService extends LineDocumentService

@@ -5,7 +5,7 @@ namespace App\Services\CashBank\History;
 use App\Services\Accounting\Ledger\AccountHistoryService;
 use App\Services\Accounting\Support\Money;
 use App\Exceptions\CashBankException;
-use App\Models\CashBank\BankAccount;
+use App\Models\BankAccount;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Illuminate\Support\Facades\DB;
 

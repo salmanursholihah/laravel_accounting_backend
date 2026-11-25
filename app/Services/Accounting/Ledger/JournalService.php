@@ -2,15 +2,15 @@
 
 namespace App\Services\Accounting\Ledger;
 
-use App\Models\Accounting\Journal;
+use App\Models\Journal;
 use App\Exceptions\JournalException;
-use App\Models\Accounting\JournalLine;
+use App\Models\JournalLine;
 
 use App\Services\Accounting\Numbering\NumberingService;
-use App\Models\Accounting\AccountingPeriod;
+use App\Models\AccountingPeriod;
 use App\Services\Accounting\Periods\PeriodService;
 use App\Services\Platform\Audit\AuditLogger;
-use App\Models\Platform\CompanySetting;
+use App\Models\CompanySetting;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;

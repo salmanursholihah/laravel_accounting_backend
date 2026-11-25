@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Sales;
 
 use App\Http\Controllers\Controller;
 use App\Services\Sales\Commission\CommissionService;
-use App\Models\Sales\CommissionRecord;
-use App\Models\Sales\SalesTarget;
+use App\Models\CommissionRecord;
+use App\Models\SalesTarget;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

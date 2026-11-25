@@ -3,14 +3,14 @@
 namespace App\Services\FixedAssets\Disposal;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
+use App\Models\Account;
 use App\Services\Accounting\ChartOfAccounts\SystemAccountService;
 use App\Services\Accounting\Periods\PeriodService;
 use App\Services\Accounting\Support\Money;
 use App\Exceptions\FixedAssetException;
-use App\Models\FixedAssets\AssetCategory;
-use App\Models\FixedAssets\AssetDisposal;
-use App\Models\FixedAssets\FixedAsset;
+use App\Models\AssetCategory;
+use App\Models\AssetDisposal;
+use App\Models\FixedAsset;
 use App\Services\Platform\Audit\AuditLogger;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Carbon\Carbon;

@@ -4,20 +4,20 @@ namespace App\Services\Purchasing\Invoices;
 
 use App\Services\Accounting\Approval\ApprovalService;
 use App\Models\User;
-use App\Models\Accounting\Account;
-use App\Models\Accounting\PaymentTerm;
+use App\Models\Account;
+use App\Models\PaymentTerm;
 use App\Services\Accounting\Periods\PeriodService;
 use App\Services\Accounting\Support\Money;
 use App\Services\Accounting\Tax\TaxCalculator;
-use App\Models\Accounting\TaxCode;
+use App\Models\TaxCode;
 use App\Services\Platform\Audit\AuditLogger;
 use App\Services\Platform\Tenancy\CurrentCompany;
-use App\Models\Purchasing\PurchaseInvoice;
-use App\Models\Purchasing\PurchaseInvoiceLine;
-use App\Models\Purchasing\Supplier;
+use App\Models\PurchaseInvoice;
+use App\Models\PurchaseInvoiceLine;
+use App\Models\Supplier;
 use App\Exceptions\PurchasingException;
-use App\Models\Stock\Item;
-use App\Models\Stock\ItemUnitConversion;
+use App\Models\Item;
+use App\Models\ItemUnitConversion;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 

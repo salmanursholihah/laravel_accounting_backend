@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Purchasing;
 
 use App\Http\Controllers\Controller;
-use App\Models\Purchasing\PurchaseOrder;
+use App\Models\PurchaseOrder;
 use App\Services\Purchasing\Orders\PurchaseOrderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

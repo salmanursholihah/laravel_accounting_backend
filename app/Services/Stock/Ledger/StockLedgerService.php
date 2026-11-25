@@ -2,14 +2,14 @@
 
 namespace App\Services\Stock\Ledger;
 
-use App\Models\Accounting\AccountingPeriod;
+use App\Models\AccountingPeriod;
 use App\Services\Accounting\Posting\StockMovementApplier;
 use App\Services\Accounting\Posting\StockMovementResult;
 use App\Services\Accounting\Support\Money;
 use App\Services\Platform\Tenancy\CurrentCompany;
-use App\Models\Stock\Item;
-use App\Models\Stock\StockLedgerEntry;
-use App\Models\Stock\Warehouse;
+use App\Models\Item;
+use App\Models\StockLedgerEntry;
+use App\Models\Warehouse;
 use App\Exceptions\StockException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;

@@ -2,7 +2,7 @@
 
 namespace App\Services\Accounting\PaymentTerms;
 
-use App\Models\Accounting\PaymentTerm;
+use App\Models\PaymentTerm;
 use App\Exceptions\PaymentTermException;
 
 use App\Models\User;

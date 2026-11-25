@@ -3,10 +3,10 @@
 namespace App\Services\Sales\Quotations;
 
 use App\Models\User;
-use App\Models\Sales\Customer;
-use App\Models\Sales\SalesOrder;
-use App\Models\Sales\SalesQuotation;
-use App\Models\Sales\SalesQuotationLine;
+use App\Models\Customer;
+use App\Models\SalesOrder;
+use App\Models\SalesQuotation;
+use App\Models\SalesQuotationLine;
 use App\Services\Sales\Orders\AbstractSalesOrderService;
 use App\Services\Sales\Orders\SalesOrderService;
 use App\Exceptions\SalesException;

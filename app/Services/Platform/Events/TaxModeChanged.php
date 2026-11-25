@@ -2,7 +2,7 @@
 
 namespace App\Services\Platform\Events;
 
-use App\Models\Platform\Company;
+use App\Models\Company;
 
 /**
  * Dikirim di dalam transaksi pengubahan Preferensi saat mode pajak (PKP / non-PKP) berganti.

@@ -8,12 +8,12 @@ use App\Services\Accounting\Support\Money;
 use App\Services\Platform\Audit\AuditLogger;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use App\Services\Sales\Invoices\SalesInvoiceService;
-use App\Models\Sales\SalesDelivery;
-use App\Models\Sales\SalesDeliveryLine;
-use App\Models\Sales\SalesOrder;
-use App\Models\Sales\SalesOrderLine;
+use App\Models\SalesDelivery;
+use App\Models\SalesDeliveryLine;
+use App\Models\SalesOrder;
+use App\Models\SalesOrderLine;
 use App\Exceptions\SalesException;
-use App\Models\Stock\Item;
+use App\Models\Item;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 

@@ -2,7 +2,7 @@
 
 namespace App\Services\Accounting\Reports;
 
-use App\Models\Accounting\AccountingPeriod;
+use App\Models\AccountingPeriod;
 use App\Services\Accounting\Support\Money;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Carbon\CarbonImmutable;

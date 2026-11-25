@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Sales;
 
 use App\Http\Controllers\Controller;
 use App\Services\Sales\DownPayments\SalesDownPaymentService;
-use App\Models\Sales\SalesDownPayment;
+use App\Models\SalesDownPayment;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

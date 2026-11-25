@@ -4,9 +4,9 @@ namespace App\Services\FixedAssets\Locations;
 
 use App\Models\User;
 use App\Exceptions\FixedAssetException;
-use App\Models\FixedAssets\AssetLocation;
-use App\Models\FixedAssets\AssetTransfer;
-use App\Models\FixedAssets\FixedAsset;
+use App\Models\AssetLocation;
+use App\Models\AssetTransfer;
+use App\Models\FixedAsset;
 use App\Services\Platform\Audit\AuditLogger;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Carbon\Carbon;

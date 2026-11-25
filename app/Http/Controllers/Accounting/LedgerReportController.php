@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Accounting;
 use App\Http\Controllers\Controller;
 use App\Services\Accounting\Ledger\AccountBalanceService;
 use App\Services\Accounting\Ledger\AccountHistoryService;
-use App\Models\Accounting\AccountingPeriod;
+use App\Models\AccountingPeriod;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

@@ -3,22 +3,22 @@
 namespace App\Services\Purchasing\Orders;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
+use App\Models\Account;
 use App\Services\Accounting\DocumentLinks\DocumentLinkService;
 use App\Services\Accounting\Numbering\NumberingService;
-use App\Models\Accounting\PaymentTerm;
+use App\Models\PaymentTerm;
 use App\Services\Accounting\Periods\PeriodService;
 use App\Services\Accounting\Support\Money;
 use App\Services\Accounting\Tax\TaxCalculator;
-use App\Models\Accounting\TaxCode;
+use App\Models\TaxCode;
 use App\Services\Platform\Audit\AuditLogger;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use App\Services\Purchasing\Invoices\PurchaseInvoiceService;
-use App\Models\Purchasing\PurchaseOrder;
-use App\Models\Purchasing\PurchaseOrderLine;
-use App\Models\Purchasing\Supplier;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderLine;
+use App\Models\Supplier;
 use App\Exceptions\PurchasingException;
-use App\Models\Stock\Item;
+use App\Models\Item;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 

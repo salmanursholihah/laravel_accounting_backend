@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Accounting;
 
 use App\Http\Controllers\Controller;
 use App\Services\Accounting\Ledger\GeneralJournalService;
-use App\Models\Accounting\Journal;
-use App\Models\Accounting\JournalLine;
+use App\Models\Journal;
+use App\Models\JournalLine;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

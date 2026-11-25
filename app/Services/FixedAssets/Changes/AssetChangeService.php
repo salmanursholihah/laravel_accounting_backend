@@ -3,13 +3,13 @@
 namespace App\Services\FixedAssets\Changes;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
+use App\Models\Account;
 use App\Services\Accounting\Periods\PeriodService;
 use App\Services\Accounting\Support\Money;
 use App\Exceptions\FixedAssetException;
-use App\Models\FixedAssets\AssetCategory;
-use App\Models\FixedAssets\AssetChange;
-use App\Models\FixedAssets\FixedAsset;
+use App\Models\AssetCategory;
+use App\Models\AssetChange;
+use App\Models\FixedAsset;
 use App\Services\Platform\Audit\AuditLogger;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;

@@ -4,11 +4,11 @@ namespace App\Services\CashBank\Documents;
 
 use App\Services\Accounting\Approval\ApprovalService;
 use App\Models\User;
-use App\Models\Accounting\Account;
+use App\Models\Account;
 use App\Services\Accounting\Periods\PeriodService;
 use App\Services\Accounting\Support\Money;
 use App\Services\Accounting\Tax\TaxCalculator;
-use App\Models\Accounting\TaxCode;
+use App\Models\TaxCode;
 use App\Services\CashBank\BankAccounts\BankAccountService;
 use App\Exceptions\CashBankException;
 use App\Services\Platform\Audit\AuditLogger;

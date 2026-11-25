@@ -4,8 +4,8 @@ namespace App\Services\FixedAssets\Changes;
 
 use App\Services\Accounting\Support\Money;
 use App\Exceptions\FixedAssetException;
-use App\Models\FixedAssets\AssetCategory;
-use App\Models\FixedAssets\FixedAsset;
+use App\Models\AssetCategory;
+use App\Models\FixedAsset;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;

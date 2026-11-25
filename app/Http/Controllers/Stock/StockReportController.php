@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Stock;
 
 use App\Http\Controllers\Controller;
 use App\Services\Platform\Access\PermissionChecker;
-use App\Models\Stock\Item;
-use App\Models\Stock\Warehouse;
+use App\Models\Item;
+use App\Models\Warehouse;
 use App\Services\Stock\Reports\StockReportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

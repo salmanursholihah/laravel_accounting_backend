@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Sales;
 
 use App\Http\Controllers\Controller;
-use App\Models\Sales\SalesReturn;
+use App\Models\SalesReturn;
 use App\Services\Sales\Returns\SalesReturnService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

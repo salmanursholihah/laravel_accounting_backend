@@ -2,7 +2,7 @@
 
 namespace App\Services\Accounting\Tax;
 
-use App\Models\Accounting\TaxCode;
+use App\Models\TaxCode;
 use App\Exceptions\TaxException;
 
 use App\Services\Accounting\Support\Money;

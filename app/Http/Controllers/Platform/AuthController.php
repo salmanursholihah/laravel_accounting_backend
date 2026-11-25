@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\Platform\Audit\AuditLogger;
 use App\Http\Requests\Platform\LoginRequest;
-use App\Models\Platform\CompanyUser;
+use App\Models\CompanyUser;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;

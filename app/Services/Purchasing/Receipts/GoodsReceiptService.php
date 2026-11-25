@@ -8,12 +8,12 @@ use App\Services\Accounting\Periods\PeriodService;
 use App\Services\Accounting\Support\Money;
 use App\Services\Platform\Audit\AuditLogger;
 use App\Services\Purchasing\Invoices\PurchaseInvoiceService;
-use App\Models\Purchasing\GoodsReceipt;
-use App\Models\Purchasing\GoodsReceiptLine;
-use App\Models\Purchasing\PurchaseOrder;
-use App\Models\Purchasing\PurchaseOrderLine;
+use App\Models\GoodsReceipt;
+use App\Models\GoodsReceiptLine;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderLine;
 use App\Exceptions\PurchasingException;
-use App\Models\Stock\Item;
+use App\Models\Item;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 

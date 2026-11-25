@@ -2,12 +2,12 @@
 
 namespace App\Services\Sales\Orders;
 
-use App\Models\Accounting\PaymentTerm;
+use App\Models\PaymentTerm;
 use App\Services\Accounting\Support\Money;
-use App\Models\Sales\Customer;
-use App\Models\Sales\SalesOrder;
-use App\Models\Sales\SalesOrderLine;
-use App\Models\Sales\SalesQuotation;
+use App\Models\Customer;
+use App\Models\SalesOrder;
+use App\Models\SalesOrderLine;
+use App\Models\SalesQuotation;
 use App\Services\Sales\Quotations\SalesQuotationService;
 use App\Exceptions\SalesException;
 use Carbon\Carbon;

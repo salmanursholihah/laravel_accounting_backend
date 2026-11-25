@@ -5,11 +5,11 @@ namespace App\Services\Platform\Actions;
 use App\Models\User;
 use App\Services\Platform\Audit\AuditLogger;
 use App\Services\Platform\Events\CompanyCreated;
-use App\Models\Platform\Branch;
-use App\Models\Platform\Company;
-use App\Models\Platform\CompanySetting;
-use App\Models\Platform\CompanyUser;
-use App\Models\Platform\Role;
+use App\Models\Branch;
+use App\Models\Company;
+use App\Models\CompanySetting;
+use App\Models\CompanyUser;
+use App\Models\Role;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Illuminate\Support\Facades\DB;
 

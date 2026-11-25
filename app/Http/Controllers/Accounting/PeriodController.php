@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Accounting;
 
 use App\Http\Controllers\Controller;
-use App\Models\Accounting\AccountingPeriod;
-use App\Models\Accounting\FiscalYear;
+use App\Models\AccountingPeriod;
+use App\Models\FiscalYear;
 use App\Services\Accounting\Periods\PeriodService;
 use DomainException;
 use Illuminate\Http\JsonResponse;

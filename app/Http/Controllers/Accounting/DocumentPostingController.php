@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Accounting\Approval\ApprovalService;
 use App\Services\Accounting\Posting\PostingHandlerRegistry;
 use App\Services\Accounting\Posting\PostingOrchestrator;
-use App\Models\Platform\ApprovalRule;
+use App\Models\ApprovalRule;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

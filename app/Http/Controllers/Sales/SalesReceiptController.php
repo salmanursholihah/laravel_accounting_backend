@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Sales;
 
 use App\Http\Controllers\Controller;
-use App\Models\Sales\SalesReceipt;
+use App\Models\SalesReceipt;
 use App\Services\Sales\Receipts\SalesReceiptService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

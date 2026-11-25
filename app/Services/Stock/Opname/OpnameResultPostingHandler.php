@@ -8,10 +8,10 @@ use App\Services\Accounting\Posting\JournalRule;
 use App\Exceptions\PostingException;
 use App\Services\Accounting\Posting\PostingResult;
 use App\Services\Accounting\Posting\StockMovementResult;
-use App\Models\Stock\Item;
-use App\Models\Stock\ItemCategory;
-use App\Models\Stock\StockOpnameOrder;
-use App\Models\Stock\StockOpnameResult;
+use App\Models\Item;
+use App\Models\ItemCategory;
+use App\Models\StockOpnameOrder;
+use App\Models\StockOpnameResult;
 use Illuminate\Database\Eloquent\Model;
 
 /**

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Accounting;
 
 use App\Http\Controllers\Controller;
-use App\Models\Accounting\TaxCode;
+use App\Models\TaxCode;
 use App\Services\Accounting\Tax\TaxCodeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

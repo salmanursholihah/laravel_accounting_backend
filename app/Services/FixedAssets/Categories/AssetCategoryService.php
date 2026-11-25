@@ -3,9 +3,9 @@
 namespace App\Services\FixedAssets\Categories;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
+use App\Models\Account;
 use App\Exceptions\FixedAssetException;
-use App\Models\FixedAssets\AssetCategory;
+use App\Models\AssetCategory;
 use App\Services\Platform\Audit\AuditLogger;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;

@@ -2,13 +2,13 @@
 
 namespace Database\Seeders;
 
-use App\Models\Platform\Company;
-use App\Models\Stock\Brand;
-use App\Models\Stock\Item;
-use App\Models\Stock\Unit;
-use App\Models\Stock\Warehouse;
-use App\Models\Sales\Customer;
-use App\Models\Purchasing\Supplier;
+use App\Models\Company;
+use App\Models\Brand;
+use App\Models\Item;
+use App\Models\Unit;
+use App\Models\Warehouse;
+use App\Models\Customer;
+use App\Models\Supplier;
 use App\Services\Platform\Actions\CreateCompany;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Illuminate\Database\Seeder;

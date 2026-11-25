@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Platform;
 use App\Http\Controllers\Controller;
 use App\Services\Platform\Audit\AuditLogger;
 use App\Services\Platform\Events\TaxModeChanged;
-use App\Models\Platform\CompanySetting;
+use App\Models\CompanySetting;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

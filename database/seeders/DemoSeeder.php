@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use App\Services\Platform\Actions\CreateCompany;
-use App\Models\Platform\CompanyUser;
+use App\Models\CompanyUser;
 use Illuminate\Database\Seeder;
 
 /**

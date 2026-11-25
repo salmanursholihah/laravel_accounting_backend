@@ -3,7 +3,7 @@
 namespace Tests\Feature\CashBank;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
+use App\Models\Account;
 use App\Services\Accounting\Periods\PeriodService;
 use App\Exceptions\PostingException;
 use App\Services\Accounting\Posting\PostingOrchestrator;
@@ -11,13 +11,13 @@ use App\Services\CashBank\BankAccounts\BankAccountService;
 use App\Exceptions\CashBankException;
 use App\Services\CashBank\Documents\CashPaymentService;
 use App\Services\CashBank\Documents\CashReceiptService;
-use App\Models\CashBank\BankAccount;
+use App\Models\BankAccount;
 use App\Services\CashBank\Reconciliation\BankReconciliationService;
 use App\Services\CashBank\Statements\BankStatementService;
 use App\Services\Platform\Actions\CreateCompany;
-use App\Models\Platform\Company;
-use App\Models\Platform\CompanyUser;
-use App\Models\Platform\Role;
+use App\Models\Company;
+use App\Models\CompanyUser;
+use App\Models\Role;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;

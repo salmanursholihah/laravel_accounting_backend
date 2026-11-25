@@ -3,10 +3,10 @@
 namespace App\Services\CashBank\BankAccounts;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
+use App\Models\Account;
 use App\Services\Accounting\ChartOfAccounts\AccountService;
 use App\Exceptions\CashBankException;
-use App\Models\CashBank\BankAccount;
+use App\Models\BankAccount;
 use App\Services\Platform\Audit\AuditLogger;
 use Illuminate\Support\Facades\DB;
 

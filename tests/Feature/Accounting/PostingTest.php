@@ -3,9 +3,9 @@
 namespace Tests\Feature\Accounting;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
-use App\Models\Accounting\Journal;
-use App\Models\Accounting\AccountingPeriod;
+use App\Models\Account;
+use App\Models\Journal;
+use App\Models\AccountingPeriod;
 use App\Services\Accounting\Periods\PeriodService;
 use App\Services\Accounting\Posting\AbstractPostingHandler;
 use App\Services\Accounting\Posting\JournalRule;
@@ -19,9 +19,9 @@ use App\Services\Accounting\Posting\StockMovementApplier;
 use App\Services\Accounting\Posting\StockMovementResult;
 use App\Services\Accounting\Tax\TaxCodeService;
 use App\Services\Platform\Actions\CreateCompany;
-use App\Models\Platform\Company;
-use App\Models\Platform\CompanyUser;
-use App\Models\Platform\Role;
+use App\Models\Company;
+use App\Models\CompanyUser;
+use App\Models\Role;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Database\Eloquent\Model;

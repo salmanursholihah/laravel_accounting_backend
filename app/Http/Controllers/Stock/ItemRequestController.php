@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Stock;
 use App\Http\Controllers\Accounting\DraftDocController;
 use App\Services\Accounting\Support\DraftService;
 use App\Services\Stock\ItemRequests\ItemRequestService;
-use App\Models\Stock\ItemRequest;
+use App\Models\ItemRequest;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

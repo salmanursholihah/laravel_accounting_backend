@@ -3,19 +3,19 @@
 namespace Tests\Feature\Stock;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
+use App\Models\Account;
 use App\Services\Accounting\ChartOfAccounts\SystemAccountService;
-use App\Models\Accounting\Journal;
+use App\Models\Journal;
 use App\Exceptions\JournalException;
 use App\Services\Accounting\Ledger\OpeningBalanceService;
 use App\Services\Platform\Actions\CreateCompany;
-use App\Models\Platform\Company;
-use App\Models\Platform\CompanyUser;
-use App\Models\Platform\Role;
+use App\Models\Company;
+use App\Models\CompanyUser;
+use App\Models\Role;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use App\Services\Stock\Ledger\StockLedgerService;
 use App\Services\Stock\Masters\StockMasterService;
-use App\Models\Stock\Item;
+use App\Models\Item;
 use App\Services\Stock\OpeningStock\OpeningStockService;
 use App\Exceptions\StockException;
 use Database\Seeders\RbacSeeder;

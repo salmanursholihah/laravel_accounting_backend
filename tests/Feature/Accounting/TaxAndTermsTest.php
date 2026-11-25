@@ -3,17 +3,17 @@
 namespace Tests\Feature\Accounting;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
-use App\Models\Accounting\PaymentTerm;
+use App\Models\Account;
+use App\Models\PaymentTerm;
 use App\Exceptions\PaymentTermException;
 use App\Services\Accounting\PaymentTerms\PaymentTermService;
-use App\Models\Accounting\TaxCode;
+use App\Models\TaxCode;
 use App\Services\Accounting\Tax\TaxCodeService;
 use App\Exceptions\TaxException;
 use App\Services\Platform\Actions\CreateCompany;
-use App\Models\Platform\Company;
-use App\Models\Platform\CompanyUser;
-use App\Models\Platform\Role;
+use App\Models\Company;
+use App\Models\CompanyUser;
+use App\Models\Role;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;

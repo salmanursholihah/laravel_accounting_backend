@@ -2,7 +2,7 @@
 
 namespace App\Services\Stock\Recalc;
 
-use App\Models\Platform\Company;
+use App\Models\Company;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;

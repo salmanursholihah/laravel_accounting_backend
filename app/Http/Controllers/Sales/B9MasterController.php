@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Sales;
 
 use App\Http\Controllers\Controller;
 use App\Services\Platform\Audit\AuditLogger;
-use App\Models\Platform\PrintTemplate;
-use App\Models\Sales\CommissionRule;
-use App\Models\Sales\SalesTarget;
+use App\Models\PrintTemplate;
+use App\Models\CommissionRule;
+use App\Models\SalesTarget;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

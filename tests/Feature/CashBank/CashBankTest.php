@@ -3,9 +3,9 @@
 namespace Tests\Feature\CashBank;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
-use App\Models\Accounting\Journal;
-use App\Models\Accounting\AccountingPeriod;
+use App\Models\Account;
+use App\Models\Journal;
+use App\Models\AccountingPeriod;
 use App\Exceptions\PeriodException;
 use App\Services\Accounting\Periods\PeriodService;
 use App\Exceptions\PostingException;
@@ -18,11 +18,11 @@ use App\Services\CashBank\Documents\CashPaymentService;
 use App\Services\CashBank\Documents\CashReceiptService;
 use App\Services\CashBank\Documents\ExpenseService;
 use App\Services\CashBank\History\BankHistoryService;
-use App\Models\CashBank\BankAccount;
+use App\Models\BankAccount;
 use App\Services\Platform\Actions\CreateCompany;
-use App\Models\Platform\Company;
-use App\Models\Platform\CompanyUser;
-use App\Models\Platform\Role;
+use App\Models\Company;
+use App\Models\CompanyUser;
+use App\Models\Role;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;

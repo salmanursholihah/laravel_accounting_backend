@@ -2,7 +2,7 @@
 
 namespace App\Services\Accounting\ChartOfAccounts;
 
-use App\Models\Accounting\Account;
+use App\Models\Account;
 use App\Exceptions\AccountException;
 use App\Exceptions\SystemAccountMissing;
 

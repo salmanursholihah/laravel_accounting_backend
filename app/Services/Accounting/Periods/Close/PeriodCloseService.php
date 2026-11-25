@@ -6,10 +6,10 @@ use App\Exceptions\PeriodCloseException;
 
 use App\Models\User;
 use App\Services\Accounting\Ledger\AccountBalanceService;
-use App\Models\Accounting\AccountingPeriod;
+use App\Models\AccountingPeriod;
 use App\Services\Accounting\Periods\PeriodService;
 use App\Services\Accounting\Support\Money;
-use App\Models\Platform\CompanySetting;
+use App\Models\CompanySetting;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use App\Services\Stock\Recalc\StockRecalcService;
 use Illuminate\Support\Facades\DB;

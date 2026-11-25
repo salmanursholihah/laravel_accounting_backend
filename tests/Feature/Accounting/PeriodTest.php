@@ -3,14 +3,14 @@
 namespace Tests\Feature\Accounting;
 
 use App\Models\User;
-use App\Models\Accounting\AccountingPeriod;
-use App\Models\Accounting\FiscalYear;
+use App\Models\AccountingPeriod;
+use App\Models\FiscalYear;
 use App\Exceptions\PeriodException;
 use App\Services\Accounting\Periods\PeriodService;
 use App\Services\Platform\Actions\CreateCompany;
-use App\Models\Platform\Company;
-use App\Models\Platform\CompanyUser;
-use App\Models\Platform\Role;
+use App\Models\Company;
+use App\Models\CompanyUser;
+use App\Models\Role;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use DomainException;
 use Database\Seeders\RbacSeeder;

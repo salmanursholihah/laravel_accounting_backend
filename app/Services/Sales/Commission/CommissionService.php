@@ -5,10 +5,10 @@ namespace App\Services\Sales\Commission;
 use App\Models\User;
 use App\Services\Accounting\Support\Money;
 use App\Services\Platform\Audit\AuditLogger;
-use App\Models\Sales\CommissionRecord;
-use App\Models\Sales\CommissionRule;
-use App\Models\Sales\SalesInvoice;
-use App\Models\Sales\SalesTarget;
+use App\Models\CommissionRecord;
+use App\Models\CommissionRule;
+use App\Models\SalesInvoice;
+use App\Models\SalesTarget;
 use Illuminate\Support\Facades\DB;
 
 /**

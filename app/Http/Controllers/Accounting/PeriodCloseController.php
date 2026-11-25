@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Accounting;
 
 use App\Http\Controllers\Controller;
-use App\Models\Accounting\AccountingPeriod;
+use App\Models\AccountingPeriod;
 use App\Services\Accounting\Periods\Close\FiscalYearCloseService;
 use App\Services\Accounting\Periods\Close\PeriodCloseService;
 use Illuminate\Http\JsonResponse;

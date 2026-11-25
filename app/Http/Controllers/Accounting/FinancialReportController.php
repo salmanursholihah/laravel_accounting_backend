@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Accounting;
 
 use App\Http\Controllers\Controller;
-use App\Models\Accounting\AccountingPeriod;
+use App\Models\AccountingPeriod;
 use App\Services\Accounting\Reports\FinancialStatementService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

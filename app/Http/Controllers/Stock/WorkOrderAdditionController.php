@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Stock;
 
 use App\Http\Controllers\Accounting\DraftDocController;
 use App\Services\Accounting\Support\DraftService;
-use App\Models\Stock\WorkOrderAddition;
+use App\Models\WorkOrderAddition;
 use App\Services\Stock\WorkOrders\WorkOrderAdditionService;
 use Illuminate\Database\Eloquent\Model;
 

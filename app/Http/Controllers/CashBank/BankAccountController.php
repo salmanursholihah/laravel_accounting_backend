@@ -5,7 +5,7 @@ namespace App\Http\Controllers\CashBank;
 use App\Http\Controllers\Controller;
 use App\Services\CashBank\BankAccounts\BankAccountService;
 use App\Services\CashBank\History\BankHistoryService;
-use App\Models\CashBank\BankAccount;
+use App\Models\BankAccount;
 use App\Services\Platform\Access\PermissionChecker;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

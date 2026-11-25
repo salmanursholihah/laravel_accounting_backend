@@ -3,12 +3,12 @@
 namespace App\Services\Purchasing\Suppliers;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
-use App\Models\Accounting\PaymentTerm;
+use App\Models\Account;
+use App\Models\PaymentTerm;
 use App\Services\Accounting\Support\Money;
 use App\Services\Platform\Audit\AuditLogger;
 use App\Services\Platform\Tenancy\CurrentCompany;
-use App\Models\Purchasing\Supplier;
+use App\Models\Supplier;
 use App\Exceptions\PurchasingException;
 use Illuminate\Support\Facades\DB;
 

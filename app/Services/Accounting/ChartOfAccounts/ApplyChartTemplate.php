@@ -2,9 +2,9 @@
 
 namespace App\Services\Accounting\ChartOfAccounts;
 
-use App\Models\Accounting\Account;
+use App\Models\Account;
 
-use App\Models\Platform\Company;
+use App\Models\Company;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use InvalidArgumentException;
 

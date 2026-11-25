@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Purchasing;
 
 use App\Http\Controllers\Controller;
-use App\Models\Purchasing\PurchasePayment;
+use App\Models\PurchasePayment;
 use App\Services\Purchasing\Payments\PurchasePaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

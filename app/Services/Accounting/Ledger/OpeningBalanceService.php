@@ -2,11 +2,11 @@
 
 namespace App\Services\Accounting\Ledger;
 
-use App\Models\Accounting\Journal;
+use App\Models\Journal;
 use App\Exceptions\JournalException;
 
 use App\Models\User;
-use App\Models\Accounting\Account;
+use App\Models\Account;
 use App\Services\Accounting\Support\Money;
 use App\Services\Platform\Audit\AuditLogger;
 use App\Services\Platform\Tenancy\CurrentCompany;

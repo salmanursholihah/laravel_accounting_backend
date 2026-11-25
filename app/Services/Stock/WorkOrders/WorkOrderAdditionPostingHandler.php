@@ -3,9 +3,9 @@
 namespace App\Services\Stock\WorkOrders;
 
 use App\Exceptions\PostingException;
-use App\Models\Stock\WorkOrder;
-use App\Models\Stock\WorkOrderAddition;
-use App\Models\Stock\WorkOrderCompletion;
+use App\Models\WorkOrder;
+use App\Models\WorkOrderAddition;
+use App\Models\WorkOrderCompletion;
 use Illuminate\Database\Eloquent\Model;
 
 class WorkOrderAdditionPostingHandler extends MaterialIssuePostingHandler

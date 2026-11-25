@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Platform\Company;
+use App\Models\Company;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use App\Services\Stock\Recalc\StockRecalcService;
 use Illuminate\Console\Command;

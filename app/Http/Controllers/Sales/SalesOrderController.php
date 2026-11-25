@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Sales;
 
-use App\Models\Sales\SalesOrder;
+use App\Models\SalesOrder;
 use App\Services\Sales\Orders\AbstractSalesOrderService;
 use App\Services\Sales\Orders\SalesOrderService;
 

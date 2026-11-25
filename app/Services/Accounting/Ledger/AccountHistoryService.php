@@ -4,7 +4,7 @@ namespace App\Services\Accounting\Ledger;
 
 use App\Exceptions\JournalException;
 
-use App\Models\Accounting\Account;
+use App\Models\Account;
 use App\Services\Accounting\Periods\PeriodService;
 use App\Services\Accounting\Support\Money;
 use App\Services\Platform\Tenancy\CurrentCompany;

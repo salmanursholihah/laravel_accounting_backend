@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Accounting;
 
 use App\Http\Controllers\Controller;
-use App\Models\Accounting\PaymentTerm;
+use App\Models\PaymentTerm;
 use App\Services\Accounting\PaymentTerms\PaymentTermService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

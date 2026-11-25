@@ -8,8 +8,8 @@ use App\Services\Accounting\Posting\JournalRule;
 use App\Exceptions\PostingException;
 use App\Services\Accounting\Posting\PostingResult;
 use App\Services\Accounting\Posting\StockMovementResult;
-use App\Models\Stock\Item;
-use App\Models\Stock\ItemCategory;
+use App\Models\Item;
+use App\Models\ItemCategory;
 use Illuminate\Database\Eloquent\Model;
 
 /**

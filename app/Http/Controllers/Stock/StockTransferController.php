@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Stock;
 
 use App\Http\Controllers\Controller;
-use App\Models\Stock\StockTransfer;
+use App\Models\StockTransfer;
 use App\Services\Stock\Transfers\StockTransferService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

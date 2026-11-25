@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Purchasing;
 
 use App\Http\Controllers\Controller;
-use App\Models\Purchasing\GoodsReceipt;
+use App\Models\GoodsReceipt;
 use App\Services\Purchasing\Receipts\GoodsReceiptService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -67,7 +67,7 @@ class GoodsReceiptController extends Controller
         $o['void_pada'] = $d->void_pada?->toIso8601String();
         if ($full) {
             // po_line_no: nomor baris PO asal, dibutuhkan layar untuk mengirim ulang draft (line_no penerimaan hanya urutan baris)
-            $poNo = \App\Models\Purchasing\PurchaseOrderLine::query()->where('purchase_order_id', $d->purchase_order_id)->pluck('line_no', 'id');
+            $poNo = \App\Models\PurchaseOrderLine::query()->where('purchase_order_id', $d->purchase_order_id)->pluck('line_no', 'id');
             $o['lines'] = $d->lines->map(fn ($l) => $l->only(['line_no', 'item_id', 'account_id', 'po_line_id', 'deskripsi', 'qty', 'unit_id', 'harga', 'diskon_persen', 'tax_code_id', 'jumlah', 'warehouse_id', 'qty_diterima', 'qty_sisa']) + ['po_line_no' => isset($poNo[$l->po_line_id]) ? (int) $poNo[$l->po_line_id] : null])->values();
         }
 

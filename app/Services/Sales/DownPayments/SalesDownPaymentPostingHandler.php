@@ -10,8 +10,8 @@ use App\Exceptions\PostingException;
 use App\Services\Accounting\Posting\PostingResult;
 use App\Services\Accounting\Posting\StockMovementResult;
 use App\Services\Accounting\Support\Money;
-use App\Models\Sales\SalesDownPayment;
-use App\Models\Sales\SalesOrder;
+use App\Models\SalesDownPayment;
+use App\Models\SalesOrder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
