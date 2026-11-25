@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api\FixedAssets\Legacy;
+namespace App\Http\Controllers\Api\FixedAssets;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\FixedAssets\IndexAssetTransferRequest;
@@ -12,10 +12,6 @@ use App\Services\FixedAssets\Locations\AssetTransferService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/**
- * LEGACY -- tidak terdaftar di routes (dipindah di Fase 7). Aman dihapus kalau sudah pasti tidak dipakai.
- * Lokasi semula: app/Http/Controllers/Api/FixedAssets/AssetLocationController.php
- */
 /** Lokasi Aset, Pindah Aset, dan Aset per Lokasi. Hak: pindah_aset (master + pindah) dan aset_per_lokasi (laporan). */
 class AssetLocationController extends Controller
 {

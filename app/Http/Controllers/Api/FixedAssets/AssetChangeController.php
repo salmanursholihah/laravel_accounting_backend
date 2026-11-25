@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api\FixedAssets\Legacy;
+namespace App\Http\Controllers\Api\FixedAssets;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\FixedAssets\IndexAssetChangeRequest;
@@ -9,10 +9,6 @@ use App\Services\FixedAssets\Changes\AssetChangeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/**
- * LEGACY -- tidak terdaftar di routes (dipindah di Fase 7). Aman dihapus kalau sudah pasti tidak dipakai.
- * Lokasi semula: app/Http/Controllers/Api/FixedAssets/AssetChangeController.php
- */
 /** Perubahan Aset Tetap (draf). Posting dan Void lewat endpoint generik documents/asset_change/{id}/post|void. */
 class AssetChangeController extends Controller
 {
