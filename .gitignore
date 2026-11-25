@@ -21,3 +21,5 @@ yarn-error.log
 *.zip
 *.rar
 *.bak*
+
+*.ps1
