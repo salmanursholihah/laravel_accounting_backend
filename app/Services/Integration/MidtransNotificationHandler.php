@@ -48,9 +48,9 @@ class MidtransNotificationHandler
         if ($dedupe) {
             try {
                 $eventId = DB::table('webhook_events')->insertGetId([
-                    'company_id' => $companyId, 'provider' => 'midtrans', 'external_id' => $extId, 'status' => $status,
-                    'signature_valid' => true, 'status_proses' => 'diterima', 'payload' => json_encode($p),
-                    'diterima_pada' => now(), 'created_at' => now(), 'updated_at' => now(),
+                    'company_id' => $companyId, 'provider' => 'midtrans', 'external_id' => $extId, 'status_event' => $status,
+                    'signature_valid' => true, 'status_proses' => 'received', 'payload' => json_encode($p),
+                    'diterima_pada' => now(),
                 ]);
             } catch (QueryException) {
                 return [200, ['message' => 'sudah diproses']]; // notifikasi sama dikirim ulang
@@ -60,7 +60,7 @@ class MidtransNotificationHandler
         $company = Company::query()->findOrFail($companyId);
         $result = $this->current->runAs($company, fn () => $this->apply($companyId, $p, $status));
         if ($eventId) {
-            DB::table('webhook_events')->where('id', $eventId)->update(['status_proses' => $result === 'gagal' ? 'gagal' : 'selesai', 'updated_at' => now()]);
+            DB::table('webhook_events')->where('id', $eventId)->update(['status_proses' => $result === 'gagal' ? 'failed' : 'done', 'diproses_pada' => now()]);
         }
 
         return [200, ['message' => $result]];
@@ -73,6 +73,7 @@ class MidtransNotificationHandler
         if (! $paid) {
             if (in_array($status, ['expire', 'cancel', 'deny'], true) && $trx->status === 'pending') {
                 DB::table('payment_gateway_transactions')->where('id', $trx->id)->update(['status' => $status, 'metode' => $p['payment_type'] ?? null, 'updated_at' => now()]);
+                $this->closeVa($trx, $status);
             }
 
             return 'status ' . $status;
@@ -87,7 +88,7 @@ class MidtransNotificationHandler
                 if (Money::cmp(Money::round((string) ($p['gross_amount'] ?? '0')), (string) $t->nominal) !== 0) {
                     throw new DomainException('Nominal Midtrans tidak sama dengan nominal tagihan.');
                 }
-                $inv = DB::table('sales_invoices')->where('company_id', $t->company_id)->where('id', $t->invoice_id)->lockForUpdate()->first();
+                $inv = DB::table('sales_invoices')->where('company_id', $t->company_id)->where('id', $t->sales_invoice_id)->lockForUpdate()->first();
                 $cfg = $this->cfg->row((int) $t->company_id);
                 $user = User::query()->find($t->created_by) ?? throw new DomainException('Pembuat link pembayaran tidak ditemukan.');
 
@@ -100,7 +101,7 @@ class MidtransNotificationHandler
                 app(PostingOrchestrator::class)->post('sales_receipt', (int) $receipt->getKey(), $user);
 
                 DB::table('payment_gateway_transactions')->where('id', $t->id)->update([
-                    'status' => 'paid', 'receipt_id' => $receipt->getKey(), 'metode' => $p['payment_type'] ?? null,
+                    'status' => 'paid', 'sales_receipt_id' => $receipt->getKey(), 'metode' => $p['payment_type'] ?? null,
                     'payload_json' => json_encode($p), 'error' => null, 'updated_at' => now(),
                 ]);
             });
@@ -113,6 +114,19 @@ class MidtransNotificationHandler
             return 'gagal';
         }
 
+        $this->closeVa($trx, 'paid');
+
         return 'lunas';
+    }
+
+    /** B18: VA Midtrans sekali pakai. Setelah lunas jadi nonaktif; kedaluwarsa/batal/ditolak jadi kedaluwarsa (tabel virtual_accounts). */
+    private function closeVa(object $trx, string $status): void
+    {
+        $va = $trx->va_number ?? null;
+        if (! $va) {
+            return;
+        }
+        DB::table('virtual_accounts')->where('company_id', $trx->company_id)->where('nomor_va', $va)
+            ->update(['status' => $status === 'paid' ? 'nonaktif' : 'kedaluwarsa', 'updated_at' => now()]);
     }
 }

@@ -36,8 +36,8 @@ class AssetChangeCalculator
         $mulai = $a->tanggal_mulai_susut;
         $n = ($awal->year - $mulai->year) * 12 + ($awal->month - $mulai->month) + 1;
         $umurLama = (int) $a->umur_bulan;
-        $awal = (int) ($a->bulan_susut_awal ?? 0); // aset lama: bulan yang sudah disusutkan sebelum pembukuan
-        if ($awal > 0 && $n <= $awal) {
+        $bulanAwalLama = (int) ($a->bulan_susut_awal ?? 0); // aset lama: bulan yang sudah disusutkan sebelum pembukuan
+        if ($bulanAwalLama > 0 && $n <= $bulanAwalLama) {
             throw new FixedAssetException('Tanggal perubahan jatuh sebelum bulan pertama pembukuan. Aset lama baru bisa diubah mulai bulan pertama pembukuan.', 'change_before_books_start');
         }
         if ($n >= $umurLama) {
@@ -56,8 +56,10 @@ class AssetChangeCalculator
             throw new FixedAssetException('Aset sudah disusutkan sesudah bulan perubahan. Batalkan penyusutan periode terakhir dulu (Pembatalan Penyusutan) atau pakai tanggal yang lebih akhir.', 'depreciation_after_change', 409);
         }
         $wajib = max(0, $n);
-        if ($sampai->count() + $awal !== $wajib) {
-            $perlu = $wajib - $awal;
+        // Bulan pertama aset baru yang belum pernah disusutkan: tidak ada yang perlu dilengkapi; bulan itu menyusut dengan rumus lama.
+        $bulanPertama = $n === 1 && $bulanAwalLama === 0 && $sampai->count() === 0;
+        if (! $bulanPertama && $sampai->count() + $bulanAwalLama !== $wajib) {
+            $perlu = $wajib - $bulanAwalLama;
             throw new FixedAssetException("Penyusutan sampai bulan perubahan belum lengkap ({$sampai->count()} dari {$perlu} bulan). Jalankan Penyusutan periode sebelumnya dulu.", 'depreciation_not_run', 409);
         }
 

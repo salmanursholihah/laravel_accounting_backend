@@ -18,11 +18,26 @@ class AuthController extends Controller
     public function login(LoginRequest $request, AuditLogger $audit): JsonResponse
     {
         $cred = $request->only('email', 'password') + ['status' => 'active'];
+        $guard = Auth::guard('web');
+        $provider = $guard->getProvider();
 
         // Pesan sama untuk email salah, sandi salah, dan akun ditangguhkan (tidak membocorkan keberadaan akun)
-        if (! Auth::guard('web')->attempt($cred)) {
+        $found = $provider->retrieveByCredentials($cred);
+        if (! $found || ! $provider->validateCredentials($found, $cred)) {
             throw ValidationException::withMessages(['email' => 'Email atau kata sandi salah.']);
         }
+
+        // Batch 6: login API belum punya langkah kode 2FA, jadi akun ber-2FA tidak boleh lolos hanya dengan kata sandi.
+        // Mereka masuk lewat panel web (/panel/masuk), atau matikan 2FA di /panel/keamanan.
+        /** @var User $found */
+        if ($found->hasTwoFactorEnabled()) {
+            return response()->json([
+                'message' => 'Akun ini memakai verifikasi dua langkah. Masuk lewat panel web.',
+                'code' => 'two_factor_required',
+            ], 403);
+        }
+
+        $guard->login($found);
 
         if ($request->hasSession()) {
             $request->session()->regenerate();

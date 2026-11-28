@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Services\Accounting\Posting\JournalRuleRegistry;
 use App\Services\Accounting\Posting\PostingHandlerRegistry;
 use App\Services\CashBank\Posting\BankTransferPostingHandler;
+use App\Services\CashBank\Posting\SupplierTransferPostingHandler;
 use App\Services\CashBank\Posting\LineDocumentPostingHandler;
 use App\Models\CashPayment;
 use App\Models\CashReceipt;
@@ -27,6 +28,7 @@ class CashBankServiceProvider extends ServiceProvider
             new LineDocumentPostingHandler('cash_payment', 'pembayaran', CashPayment::class, 'out', 'rekening_sumber_id'),
             new LineDocumentPostingHandler('expense', 'pencatatan_beban', Expense::class, 'out', 'rekening_pembayaran_id'),
             new BankTransferPostingHandler(),
+            new SupplierTransferPostingHandler(),
         ];
 
         foreach ($all as $handler) {

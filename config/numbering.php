@@ -12,6 +12,7 @@ return [
         'cash_receipt' => ['label' => 'Penerimaan Kas/Bank', 'prefix' => 'KM'],
         'cash_payment' => ['label' => 'Pembayaran Kas/Bank', 'prefix' => 'KK'],
         'bank_transfer' => ['label' => 'Transfer Bank', 'prefix' => 'TB'],
+        'supplier_transfer' => ['label' => 'Transfer Pemasok', 'prefix' => 'TP'],
         'sales_quotation' => ['label' => 'Penawaran Penjualan', 'prefix' => 'QT'],
         'sales_order' => ['label' => 'Pesanan Penjualan', 'prefix' => 'SO'],
         'sales_delivery' => ['label' => 'Pengiriman Pesanan', 'prefix' => 'DO'],
@@ -32,6 +33,9 @@ return [
         'stock_opname_order' => ['label' => 'Perintah Stok Opname', 'prefix' => 'SOP'],
         'stock_opname_result' => ['label' => 'Hasil Stok Opname', 'prefix' => 'SOR'],
         'work_order' => ['label' => 'Pekerjaan Pesanan', 'prefix' => 'WO'],
+        'work_order_addition' => ['label' => 'Penambahan Bahan Baku', 'prefix' => 'WOA'],
+        'work_order_completion' => ['label' => 'Penyelesaian Pekerjaan Pesanan', 'prefix' => 'WOC'],
+        'asset_change' => ['label' => 'Perubahan Aset Tetap', 'prefix' => 'PAT'],
         'asset_disposal' => ['label' => 'Disposisi Aset Tetap', 'prefix' => 'DSP'],
     ],
 ];

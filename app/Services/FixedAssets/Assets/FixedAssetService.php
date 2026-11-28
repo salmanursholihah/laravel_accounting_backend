@@ -20,7 +20,9 @@ use Illuminate\Support\Facades\DB;
  */
 class FixedAssetService
 {
-    public const FIELD_KEUANGAN = ['category_id', 'tanggal_perolehan', 'harga_perolehan', 'nilai_residu', 'umur_bulan'];
+    public const FIELD_KEUANGAN = ['category_id', 'tanggal_perolehan', 'harga_perolehan', 'nilai_residu', 'umur_bulan', 'metode', 'tarif_tahunan', 'akumulasi_awal'];
+
+    public const METODE = ['garis_lurus', 'saldo_menurun'];
 
     public function __construct(private CurrentCompany $current, private AuditLogger $audit)
     {
@@ -84,15 +86,18 @@ class FixedAssetService
             [$harga, $residu] = $this->amounts($data['harga_perolehan'] ?? null, $data['nilai_residu'] ?? '0');
             $this->assertLife($umur);
             $tanggal = $this->date($data['tanggal_perolehan'] ?? null);
-            $this->assertAfterBooksStart($tanggal);
+            [$metode, $tarif] = $this->method($data['metode'] ?? 'garis_lurus', $data['tarif_tahunan'] ?? null);
+            $mulaiSusut = $this->startOfDepreciation($tanggal);
+            $opening = $this->opening($mulaiSusut, $harga, $residu, $umur, $data['akumulasi_awal'] ?? null, array_key_exists('akumulasi_awal', $data));
 
             $asset = FixedAsset::create([
                 'kode' => $kode, 'nama' => trim((string) $data['nama']), 'category_id' => $cat->getKey(), 'tanggal_perolehan' => $tanggal,
-                'harga_perolehan' => $harga, 'nilai_residu' => $residu, 'umur_bulan' => $umur, 'metode' => 'garis_lurus',
-                'tanggal_mulai_susut' => $this->startOfDepreciation($tanggal), 'status' => 'aktif', 'keterangan' => $data['keterangan'] ?? null,
+                'harga_perolehan' => $harga, 'nilai_residu' => $residu, 'umur_bulan' => $umur, 'metode' => $metode, 'tarif_tahunan' => $tarif,
+                'tanggal_mulai_susut' => $mulaiSusut, 'status' => 'aktif', 'keterangan' => $data['keterangan'] ?? null,
+                'akumulasi_awal' => $opening['akumulasi'], 'bulan_susut_awal' => $opening['bulan'], 'susut_rebase_bulan' => $opening['rebase'],
                 'created_by' => $user->getKey(), 'updated_by' => $user->getKey(),
             ]);
-            $this->audit->log('fixed_asset', (int) $asset->getKey(), 'create', null, $asset->only(['kode', 'nama', 'harga_perolehan', 'nilai_residu', 'umur_bulan', 'tanggal_mulai_susut']));
+            $this->audit->log('fixed_asset', (int) $asset->getKey(), 'create', null, $asset->only(['kode', 'nama', 'harga_perolehan', 'nilai_residu', 'umur_bulan', 'metode', 'tarif_tahunan', 'tanggal_mulai_susut', 'akumulasi_awal', 'bulan_susut_awal']));
 
             return $asset;
         });
@@ -105,23 +110,27 @@ class FixedAssetService
             if ($a->status === 'dilepas') {
                 throw new FixedAssetException('Aset sudah dilepas dan tidak bisa diubah. Void disposisinya bila salah.', 'asset_disposed', 409);
             }
-            $before = $a->only(['nama', 'keterangan', ...self::FIELD_KEUANGAN, 'tanggal_mulai_susut']);
+            $before = $a->only(['nama', 'keterangan', ...self::FIELD_KEUANGAN, 'tanggal_mulai_susut', 'bulan_susut_awal']);
 
             $keuangan = array_intersect_key($data, array_flip(self::FIELD_KEUANGAN));
             if ($keuangan !== []) {
-                if ($this->hasSchedules($a)) {
-                    throw new FixedAssetException('Aset sudah punya jadwal penyusutan. Harga, residu, umur, tanggal, dan kategori tidak bisa diubah di sini (gunakan Perubahan Aset, belum tersedia).', 'asset_locked', 409);
+                if ($this->hasSchedules($a) || $this->hasPostedChange($a)) {
+                    throw new FixedAssetException('Aset sudah punya jadwal penyusutan atau Perubahan Aset terposting. Harga, residu, umur, tanggal, metode, dan kategori tidak bisa diubah di sini.', 'asset_locked', 409);
                 }
                 $cat = $this->usableCategory((int) ($data['category_id'] ?? $a->category_id));
                 [$harga, $residu] = $this->amounts($data['harga_perolehan'] ?? $a->harga_perolehan, $data['nilai_residu'] ?? $a->nilai_residu);
                 $umur = (int) ($data['umur_bulan'] ?? $a->umur_bulan);
                 $this->assertLife($umur);
                 $tanggal = $this->date($data['tanggal_perolehan'] ?? $a->tanggal_perolehan->toDateString());
-                $this->assertAfterBooksStart($tanggal);
+                [$metode, $tarif] = $this->method($data['metode'] ?? $a->metode, array_key_exists('tarif_tahunan', $data) ? $data['tarif_tahunan'] : $a->tarif_tahunan);
+                $mulaiSusut = $this->startOfDepreciation($tanggal);
+                $eksplisit = array_key_exists('akumulasi_awal', $data);
+                $opening = $this->opening($mulaiSusut, $harga, $residu, $umur, $eksplisit ? $data['akumulasi_awal'] : $a->akumulasi_awal, $eksplisit);
 
                 $a->forceFill([
                     'category_id' => $cat->getKey(), 'harga_perolehan' => $harga, 'nilai_residu' => $residu, 'umur_bulan' => $umur,
-                    'tanggal_perolehan' => $tanggal, 'tanggal_mulai_susut' => $this->startOfDepreciation($tanggal),
+                    'tanggal_perolehan' => $tanggal, 'tanggal_mulai_susut' => $mulaiSusut, 'metode' => $metode, 'tarif_tahunan' => $tarif,
+                    'akumulasi_awal' => $opening['akumulasi'], 'bulan_susut_awal' => $opening['bulan'], 'susut_rebase_bulan' => $opening['rebase'],
                 ]);
             }
             foreach (['nama', 'keterangan'] as $k) {
@@ -135,6 +144,29 @@ class FixedAssetService
 
             return $a;
         });
+    }
+
+    /** Ringkasan aset lama (punya akumulasi awal) per kategori: dasar jurnal saldo awal. */
+    public function openingSummary(): array
+    {
+        $rows = FixedAsset::query()->where('bulan_susut_awal', '>', 0)->whereNotNull('akumulasi_awal')->orderBy('id')->get();
+        $cats = AssetCategory::query()->whereIn('id', $rows->pluck('category_id')->unique()->all())->get()->keyBy('id');
+
+        $data = [];
+        foreach ($rows->groupBy('category_id') as $catId => $list) {
+            $c = $cats->get($catId);
+            $harga = Money::round(Money::sum($list->map(fn ($x) => (string) $x->harga_perolehan)->all()));
+            $akum = Money::round(Money::sum($list->map(fn ($x) => (string) $x->akumulasi_awal)->all()));
+            $data[] = [
+                'category_id' => (int) $catId, 'kode' => $c?->kode, 'nama' => $c?->nama,
+                'akun_aset_id' => $c?->akun_aset_id, 'akun_akumulasi_id' => $c?->akun_akumulasi_id,
+                'jumlah_aset' => $list->count(), 'harga_perolehan' => $harga, 'akumulasi_awal' => $akum, 'nilai_buku_awal' => Money::sub($harga, $akum),
+            ];
+        }
+        $th = Money::round(Money::sum(array_column($data, 'harga_perolehan')));
+        $ta = Money::round(Money::sum(array_column($data, 'akumulasi_awal')));
+
+        return ['data' => $data, 'total' => ['jumlah_aset' => array_sum(array_column($data, 'jumlah_aset')), 'harga_perolehan' => $th, 'akumulasi_awal' => $ta, 'nilai_buku_awal' => Money::sub($th, $ta)]];
     }
 
     public function delete(int $id, User $user): void
@@ -215,12 +247,73 @@ class FixedAssetService
         }
     }
 
-    /** Aset lama sebelum tanggal mulai pembukuan butuh akumulasi awal; belum didukung di 7D. */
-    private function assertAfterBooksStart(string $tanggal): void
+    /** @return array{0:string,1:?string} [metode, tarif_tahunan] */
+    private function method(mixed $metode, mixed $tarif): array
     {
-        $mulai = DB::table('companies')->where('id', $this->current->id())->value('tanggal_mulai_pembukuan');
-        if ($mulai !== null && $tanggal < (string) $mulai) {
-            throw new FixedAssetException("Tanggal perolehan sebelum tanggal mulai pembukuan ({$mulai}). Migrasi aset lama dengan akumulasi awal belum didukung.", 'before_books_start');
+        $metode = (string) $metode;
+        if (! in_array($metode, self::METODE, true)) {
+            throw new FixedAssetException('Metode penyusutan tidak dikenal.', 'validation');
         }
+        if ($metode === 'garis_lurus') {
+            return [$metode, null];
+        }
+        if ($tarif === null || $tarif === '' || ! is_numeric($tarif) || ! preg_match('/^\d{1,3}(\.\d{1,6})?$/', (string) $tarif)) {
+            throw new FixedAssetException('Tarif per tahun wajib untuk metode saldo menurun (persen, maks 6 desimal).', 'validation');
+        }
+        $t = bcadd((string) $tarif, '0', 6);
+        if (bccomp($t, '0', 6) <= 0 || bccomp($t, '100', 6) > 0) {
+            throw new FixedAssetException('Tarif per tahun harus lebih dari 0 dan paling besar 100.', 'validation');
+        }
+
+        return [$metode, $t];
+    }
+
+    /**
+     * Aset lama = bulan mulai susutnya sebelum bulan mulai pembukuan. Mengembalikan akumulasi awal, jumlah bulan yang sudah lewat,
+     * dan penanda hitung ulang (bulan pertama pembukuan = bulan_susut_awal + 1). Bukan aset lama: semuanya null/0.
+     *
+     * @return array{akumulasi:?string,bulan:int,rebase:?int}
+     */
+    private function opening(string $mulaiSusut, string $harga, string $residu, int $umur, mixed $akum, bool $eksplisit): array
+    {
+        $mulaiBuku = DB::table('companies')->where('id', $this->current->id())->value('tanggal_mulai_pembukuan');
+        $bulan = 0;
+        if ($mulaiBuku !== null) {
+            $a = CarbonImmutable::parse($mulaiSusut)->startOfMonth();
+            $b = CarbonImmutable::parse((string) $mulaiBuku)->startOfMonth();
+            $bulan = max(0, ($b->year - $a->year) * 12 + ($b->month - $a->month));
+        }
+
+        $ada = $akum !== null && $akum !== '';
+        if ($ada && (! is_numeric($akum) || ! preg_match('/^\d{1,15}(\.\d{1,4})?$/', (string) $akum))) {
+            throw new FixedAssetException('Akumulasi awal tidak valid (angka tidak negatif, maks 4 desimal).', 'validation');
+        }
+        $nilai = $ada ? bcadd((string) $akum, '0', 4) : '0.0000';
+
+        if ($bulan === 0) {
+            if ($eksplisit && bccomp($nilai, '0', 4) > 0) {
+                throw new FixedAssetException('Akumulasi awal hanya untuk aset lama (mulai disusutkan sebelum tanggal mulai pembukuan).', 'opening_not_allowed');
+            }
+
+            return ['akumulasi' => null, 'bulan' => 0, 'rebase' => null];
+        }
+
+        if (! $ada) {
+            throw new FixedAssetException('Aset ini mulai disusutkan sebelum tanggal mulai pembukuan. Isi akumulasi penyusutan awal.', 'opening_required');
+        }
+        $dasar = Money::sub($harga, $residu);
+        if (Money::cmp($nilai, $dasar) > 0) {
+            throw new FixedAssetException('Akumulasi awal melebihi dasar penyusutan (harga dikurangi residu).', 'opening_exceeds_base');
+        }
+        if ($bulan >= $umur && Money::cmp($nilai, $dasar) !== 0) {
+            throw new FixedAssetException('Umur manfaat aset sudah lewat sebelum pembukuan: akumulasi awal harus sama dengan dasar penyusutan.', 'opening_invalid');
+        }
+
+        return ['akumulasi' => $nilai, 'bulan' => $bulan, 'rebase' => $bulan + 1];
+    }
+
+    private function hasPostedChange(FixedAsset $a): bool
+    {
+        return DB::table('asset_changes')->where('company_id', $a->company_id)->where('asset_id', $a->getKey())->where('status', 'posted')->exists();
     }
 }

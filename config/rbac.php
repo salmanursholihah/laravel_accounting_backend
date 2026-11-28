@@ -41,13 +41,14 @@ return [
             'penjualan' => 'F', 'pembelian' => 'F', 'persediaan' => 'F', 'aset_tetap' => 'C', 'smartlink_tax' => 'V', 'laporan' => 'V',
         ],
         'Akuntan' => [
-            'dashboard' => 'F', 'pengaturan' => 'V',
+            'dashboard' => 'F', 'pengaturan' => ['penomoran' => 'V', 'preferensi' => 'V'], // tanpa Akses Grup, Pengguna, Desain Cetakan, Toko Aplikasi
             'perusahaan' => ['pajak' => 'C', 'syarat_pembayaran' => 'C', 'proses_akhir_bulan' => 'C', 'transaksi_berulang' => 'C', 'log_aktivitas' => 'C'],
             'buku_besar' => 'F', 'kas_bank' => 'F', 'penjualan' => 'F', 'pembelian' => 'F', 'persediaan' => 'F',
             'aset_tetap' => 'F', 'smartlink_tax' => 'F', 'laporan' => 'F',
         ],
         'Kasir' => [
-            'dashboard' => 'V', 'perusahaan' => 'V',
+            'dashboard' => 'V',
+            'perusahaan' => ['pajak' => 'V', 'syarat_pembayaran' => 'V', 'pengiriman' => 'V', 'fob' => 'V', 'transaksi_favorit' => 'V', 'kalender' => 'V'], // tanpa Karyawan, Gaji, Kontak, Akhir Bulan, Transaksi Berulang, Log
             'kas_bank' => ['penerimaan' => 'C', 'pembayaran' => 'C', 'transfer_bank' => 'C'],
             'penjualan' => ['faktur_penjualan' => 'C', 'penerimaan_penjualan' => 'C', 'retur_penjualan' => 'C', 'uang_muka_penjualan' => 'C', 'pelanggan' => 'C', 'penawaran_penjualan' => 'C', 'pesanan_penjualan' => 'C'],
             'pembelian' => ['pembayaran_pembelian' => 'V', 'perintah_pembayaran' => 'V'],
@@ -55,14 +56,16 @@ return [
             'laporan' => ['daftar_laporan' => 'V', 'umur_piutang' => 'V'],
         ],
         'Gudang' => [
-            'dashboard' => 'V', 'perusahaan' => 'V',
+            'dashboard' => 'V',
+            'perusahaan' => ['pengiriman' => 'V', 'fob' => 'V', 'kalender' => 'V'],
             'penjualan' => ['pengiriman_pesanan' => 'C'],
             'pembelian' => ['penerimaan_barang' => 'C'],
             'persediaan' => 'F',
             'laporan' => ['daftar_laporan' => 'V'],
         ],
         'Purchasing' => [
-            'dashboard' => 'V', 'perusahaan' => 'V',
+            'dashboard' => 'V',
+            'perusahaan' => ['pajak' => 'V', 'syarat_pembayaran' => 'V', 'pengiriman' => 'V', 'fob' => 'V', 'transaksi_favorit' => 'V', 'kalender' => 'V'],
             'pembelian' => ['pemasok' => 'C', 'faktur_pembelian' => 'C', 'retur_pembelian' => 'C', 'pesanan_pembelian' => 'C', 'penerimaan_barang' => 'C', 'uang_muka_pembelian' => 'C', 'kategori_pemasok' => 'C', 'harga_pemasok' => 'C', 'perintah_pembayaran' => 'C', 'transfer_pemasok' => 'C'],
             'persediaan' => ['barang_jasa' => 'V', 'barang_per_gudang' => 'V', 'barang_stok_minimum' => 'V', 'permintaan_barang' => 'C'],
             'laporan' => ['daftar_laporan' => 'V', 'umur_utang' => 'V'],

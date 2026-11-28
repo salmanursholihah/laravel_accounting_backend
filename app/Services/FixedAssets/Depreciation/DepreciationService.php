@@ -22,7 +22,10 @@ use Illuminate\Support\Facades\DB;
  * bulan terakhir (n = umur) = sisa agar nilai buku = residu. Jadwal harus berurutan: bulan n hanya bisa diproses bila n-1 bulan
  * sebelumnya sudah ada (kalau tidak: previous_period_not_run). Satu jurnal per kategori per periode, tanggal = akhir periode:
  * Dr akun beban penyusutan, Cr akun akumulasi penyusutan (akun dari Kategori Aset). Seluruh periode diproses dalam satu transaksi.
- * Belum ada pembatalan penyusutan (void) dan penyusutan fiskal.
+ * Aset lama (bulan_susut_awal > 0): bulan ke-n tetap dihitung sejak tanggal_mulai_susut; akumulasi awal dibawa dari akumulasi_awal.
+ * Sesudah Perubahan Aset / pada aset lama (susut_rebase_bulan <= n): bulan = (dasar - akumulasi) / (umur - n + 1), n = umur menutup sisa.
+ * Saldo menurun: nilai = nilai buku awal bulan x tarif_tahunan / 12 (dipotong 4 desimal); bulan terakhir menutup ke residu.
+ * void(): membatalkan penyusutan satu periode (jurnal dibalik, jadwal dan run dihapus). Belum ada penyusutan fiskal.
  */
 class DepreciationService
 {
@@ -93,6 +96,61 @@ class DepreciationService
     }
 
     /**
+     * Batalkan penyusutan satu periode: jurnal tiap run dibalik (JournalService::reverse), baris jadwal dan run dihapus supaya periode bisa
+     * dijalankan ulang. Hanya periode terakhir yang sudah disusutkan (tidak boleh ada jadwal periode sesudahnya), periode belum Closed,
+     * dan tidak ada disposisi terposting sesudah akhir periode untuk aset yang ikut.
+     */
+    public function void(int $periodId, string $reason, User $user): array
+    {
+        $reason = trim($reason);
+        if ($reason === '') {
+            throw new FixedAssetException('Alasan pembatalan wajib diisi.', 'reason_required');
+        }
+
+        return DB::transaction(function () use ($periodId, $reason, $user) {
+            $cid = $this->current->id();
+            $period = AccountingPeriod::query()->lockForUpdate()->findOrFail($periodId);
+            if ($period->status === 'closed') {
+                throw new FixedAssetException('Periode sudah Closed. Penyusutan tidak bisa dibatalkan.', 'period_closed', 409);
+            }
+
+            $runs = DB::table('depreciation_runs')->where('company_id', $cid)->where('period_id', $period->getKey())->lockForUpdate()->orderBy('id')->get();
+            if ($runs->isEmpty()) {
+                throw new FixedAssetException('Periode ini belum disusutkan.', 'nothing_to_void', 409);
+            }
+
+            $start = $period->tanggal_mulai->toDateString();
+            $akhir = $period->tanggal_selesai->toDateString();
+            $later = DB::table('depreciation_schedules as s')
+                ->join('accounting_periods as p', fn ($j) => $j->on('p.id', '=', 's.period_id')->on('p.company_id', '=', 's.company_id'))
+                ->where('s.company_id', $cid)->where('s.jenis', 'komersial')->where('p.tanggal_mulai', '>', $start)->exists();
+            if ($later) {
+                throw new FixedAssetException('Ada penyusutan periode sesudahnya. Batalkan periode terakhir dulu.', 'later_period_exists', 409);
+            }
+
+            $assetIds = DB::table('depreciation_schedules')->where('company_id', $cid)->where('period_id', $period->getKey())->pluck('asset_id')->all();
+            if ($assetIds !== [] && DB::table('asset_disposals')->where('company_id', $cid)->where('status', 'posted')->whereIn('asset_id', $assetIds)->where('tanggal', '>', $akhir)->exists()) {
+                throw new FixedAssetException('Ada disposisi aset terposting sesudah periode ini yang bergantung pada penyusutannya. Void disposisinya dulu.', 'has_disposal', 409);
+            }
+
+            $dibalik = [];
+            foreach ($runs as $run) {
+                if ($run->journal_id !== null) {
+                    $rev = $this->journals->reverse((int) $run->journal_id, $reason, (int) $user->getKey());
+                    $dibalik[] = ['journal_id' => (int) $run->journal_id, 'pembalik_id' => (int) $rev->getKey()];
+                }
+            }
+            DB::table('depreciation_schedules')->where('company_id', $cid)->where('period_id', $period->getKey())->delete();
+            DB::table('depreciation_runs')->where('company_id', $cid)->where('period_id', $period->getKey())->delete();
+
+            $label = $period->tanggal_mulai->format('m/Y');
+            $this->audit->log('depreciation', (int) $period->getKey(), 'void', ['periode' => $label, 'jumlah_run' => $runs->count()], ['alasan' => $reason], $reason);
+
+            return ['period_id' => (int) $period->getKey(), 'periode' => $period->tanggal_mulai->format('Y-m'), 'jurnal_dibalik' => $dibalik];
+        });
+    }
+
+    /**
      * Hitung rencana penyusutan periode, dikelompokkan per kategori: [category_id => list<baris>].
      * Aset yang sudah punya jadwal periode ini dilewati (idempoten). Aset dengan bulan sebelumnya belum diproses menggagalkan seluruhnya.
      */
@@ -121,18 +179,31 @@ class DepreciationService
         $tertunda = [];
         foreach ($assets as $a) {
             $n = $this->monthNumber($a->tanggal_mulai_susut->toDateString(), $start);
-            if ($n > $a->umur_bulan || isset($sudah[$a->id])) {
-                continue; // habis disusutkan atau sudah diproses
+            $umur = (int) $a->umur_bulan;
+            if ($n > $umur || isset($sudah[$a->id])) {
+                continue; // habis disusutkan (termasuk aset lama yang sudah habis sebelum pembukuan) atau sudah diproses
             }
             $p = $prev->get($a->id);
-            if ((int) ($p->c ?? 0) !== $n - 1) {
+            $awalLama = (int) ($a->bulan_susut_awal ?? 0); // bulan yang sudah lewat sebelum pembukuan: tidak punya baris jadwal
+            if ((int) ($p->c ?? 0) !== $n - 1 - $awalLama) {
                 $tertunda[] = $a->kode;
                 continue;
             }
 
             $dasar = Money::sub((string) $a->harga_perolehan, (string) $a->nilai_residu);
-            $akumLalu = $p ? bcadd((string) $p->m, '0', 4) : '0.0000';
-            $nilai = $n === (int) $a->umur_bulan ? Money::sub($dasar, $akumLalu) : bcdiv($dasar, (string) $a->umur_bulan, 4);
+            $akumLalu = $p ? bcadd((string) $p->m, '0', 4) : ($a->akumulasi_awal !== null ? bcadd((string) $a->akumulasi_awal, '0', 4) : '0.0000');
+            $rebase = $a->susut_rebase_bulan !== null ? (int) $a->susut_rebase_bulan : null;
+
+            if ($n === $umur) {
+                $nilai = Money::sub($dasar, $akumLalu); // bulan terakhir menutup sisa sampai residu
+            } elseif ($a->metode === 'saldo_menurun') {
+                $buku = Money::sub((string) $a->harga_perolehan, $akumLalu);
+                $nilai = bcdiv(bcmul($buku, (string) $a->tarif_tahunan, 10), '1200', 4);
+            } elseif ($rebase !== null && $n >= $rebase) {
+                $nilai = bcdiv(Money::sub($dasar, $akumLalu), (string) ($umur - $n + 1), 4);
+            } else {
+                $nilai = bcdiv($dasar, (string) $umur, 4);
+            }
             if (Money::cmp(Money::add($akumLalu, $nilai), $dasar) > 0) {
                 $nilai = Money::sub($dasar, $akumLalu); // jangan lewat residu
             }

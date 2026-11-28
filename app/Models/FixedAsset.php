@@ -13,5 +13,5 @@ class FixedAsset extends Model
 
     protected $guarded = [];
     // 'date:Y-m-d' agar JSON memuat tanggal murni (bukan ISO UTC yang bisa bergeser sehari di zona waktu Indonesia)
-    protected $casts = ['tanggal_perolehan' => 'date:Y-m-d', 'tanggal_mulai_susut' => 'date:Y-m-d'];
+    protected $casts = ['tanggal_perolehan' => 'date:Y-m-d', 'tanggal_mulai_susut' => 'date:Y-m-d', 'tanggal_dilepas' => 'date:Y-m-d'];
 }

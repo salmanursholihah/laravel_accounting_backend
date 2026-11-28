@@ -1,0 +1,23 @@
+            // batch3-preview: Pratinjau Jurnal + info bantu form (Tahap 7, P3). Hanya baca/simulasi; aturan bisnis tetap di orkestrator posting.
+            foreach (TradeDocScreens::all() as $doc => $screen) {
+                $fitur = $screen['fitur'];
+                $flow = $screen['flow'];
+                Route::prefix($screen['prefix'])->name("trade.{$doc}.")->group(function () use ($doc, $fitur, $flow) {
+                    Route::get('info-form', [\App\Http\Controllers\Web\Trade\FormAssistController::class, 'info'])->defaults('doc', $doc)->middleware("feature.web:{$fitur},view")->name('form-info');
+                    if ($flow === 'post') {
+                        Route::post('pratinjau-jurnal', [TradeDocumentController::class, 'previewJournal'])->defaults('doc', $doc)->middleware("feature.web:{$fitur},view")->name('preview-journal');
+                        Route::get('{id}/pratinjau-jurnal', [TradeDocumentController::class, 'previewSaved'])->defaults('doc', $doc)->whereNumber('id')->middleware("feature.web:{$fitur},view")->name('preview-saved');
+                    }
+                });
+            }
+            foreach (StockDocScreens::all() as $doc => $screen) {
+                if ($screen['flow'] !== 'post') {
+                    continue;
+                }
+                $fitur = $screen['fitur'];
+                Route::prefix($screen['prefix'])->name("stockdoc.{$doc}.")->group(function () use ($doc, $fitur) {
+                    Route::post('pratinjau-jurnal', [StockDocumentController::class, 'previewJournal'])->defaults('doc', $doc)->middleware("feature.web:{$fitur},view")->name('preview-journal');
+                    Route::get('{id}/pratinjau-jurnal', [StockDocumentController::class, 'previewSaved'])->defaults('doc', $doc)->whereNumber('id')->middleware("feature.web:{$fitur},view")->name('preview-saved');
+                });
+            }
+

@@ -79,8 +79,9 @@ class NumberingTest extends TestCase
 
         $n->configure('sales_order', 'SO', '{PREFIX}-{YY}-{SEQ:4}', 'none');
 
-        $this->assertSame('SO-26-0004', $n->next('sales_order', '2026-03-01')); // melanjutkan, bukan mulai dari 1
-        $this->assertSame('SO-26-0005', $n->next('sales_order', '2026-03-02'));
+        // Counter Feb menunjuk nomor 3 (sudah terbit 1 dan 2): meneruskannya menerbitkan 3 lalu 4, tanpa celah dan tanpa mulai dari 1.
+        $this->assertSame('SO-26-0003', $n->next('sales_order', '2026-03-01'));
+        $this->assertSame('SO-26-0004', $n->next('sales_order', '2026-03-02'));
     }
 
     public function test_nomor_terpisah_per_perusahaan(): void

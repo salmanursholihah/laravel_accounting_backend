@@ -115,6 +115,11 @@ class JournalRuleEngine
         }
 
         if ($drafts === []) {
+            // Dokumen yang memang tanpa jurnal (mis. Pemindahan Barang antar gudang) menyatakannya eksplisit lewat flag ada_jurnal = false.
+            if (array_key_exists('ada_jurnal', $ctx['flags'] ?? []) && $ctx['flags']['ada_jurnal'] === false) {
+                return [];
+            }
+
             throw PostingException::rule("Dokumen '{$docType}' tidak menghasilkan jurnal (semua nilai nol).");
         }
 

@@ -6,12 +6,12 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | Web Routes
 |--------------------------------------------------------------------------
-| Kasira berjalan sebagai satu halaman (SPA) di /app. Navigasi di dalamnya memakai hash (#/faktur_penjualan),
-| jadi semua data tetap lewat API /api/v1 dengan sesi cookie (Sanctum SPA) dan header X-Company-Id.
+| Seluruh antarmuka web adalah panel Blade di /panel/* (sesi). SPA lama (/app) sudah dihapus: alamat /app dan
+| turunannya dialihkan ke /panel supaya tautan atau bookmark lama tetap bekerja. Data untuk aplikasi Flutter
+| dan toko online tetap lewat API /api/v1.
 */
 
-Route::redirect('/', '/app');
-Route::view('/app/{any?}', 'kasira.app')->where('any', '.*');
+Route::redirect('/', '/panel');
+Route::redirect('/app/{any?}', '/panel')->where('any', '.*');
 
-// Panel Web (Blade, sesi): /panel/*  (SPA di atas tidak berubah)
 require __DIR__.'/web/panel.php';

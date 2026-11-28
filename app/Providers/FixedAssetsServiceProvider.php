@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Services\Accounting\Posting\JournalRuleRegistry;
 use App\Services\Accounting\Posting\PostingHandlerRegistry;
+use App\Services\FixedAssets\Changes\AssetChangePostingHandler;
 use App\Services\FixedAssets\Disposal\AssetDisposalPostingHandler;
 use Illuminate\Support\ServiceProvider;
 
@@ -15,8 +16,9 @@ class FixedAssetsServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        $handler = new AssetDisposalPostingHandler();
-        $this->app->make(PostingHandlerRegistry::class)->register($handler);
-        $this->app->make(JournalRuleRegistry::class)->register(...$handler->journalRules());
+        foreach ([new AssetDisposalPostingHandler(), new AssetChangePostingHandler()] as $handler) {
+            $this->app->make(PostingHandlerRegistry::class)->register($handler);
+            $this->app->make(JournalRuleRegistry::class)->register(...$handler->journalRules());
+        }
     }
 }

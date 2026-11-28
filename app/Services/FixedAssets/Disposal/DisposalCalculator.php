@@ -32,7 +32,8 @@ class DisposalCalculator
 
         $awalBulan = CarbonImmutable::parse($tanggal)->startOfMonth();
         $n = ($awalBulan->year - $a->tanggal_mulai_susut->year) * 12 + ($awalBulan->month - $a->tanggal_mulai_susut->month) + 1; // bulan ke-n
-        $wajib = max(0, min((int) $a->umur_bulan, $n - 1));
+        $awalLama = (int) ($a->bulan_susut_awal ?? 0); // aset lama: bulan sebelum pembukuan tidak punya baris jadwal
+        $wajib = max(0, min((int) $a->umur_bulan, $n - 1) - $awalLama);
 
         $rows = DB::table('depreciation_schedules as s')
             ->join('accounting_periods as p', fn ($j) => $j->on('p.id', '=', 's.period_id')->on('p.company_id', '=', 's.company_id'))
@@ -50,7 +51,7 @@ class DisposalCalculator
             throw new FixedAssetException("Penyusutan sampai bulan sebelum pelepasan belum lengkap ({$sebelum} dari {$wajib} bulan). Jalankan Penyusutan periode sebelumnya dulu.", 'depreciation_not_run', 409);
         }
 
-        $akum = '0.0000';
+        $akum = $a->akumulasi_awal !== null ? Money::round((string) $a->akumulasi_awal) : '0.0000';
         foreach ($rows as $r) {
             if (Money::cmp((string) $r->akumulasi, $akum) > 0) {
                 $akum = Money::round((string) $r->akumulasi);

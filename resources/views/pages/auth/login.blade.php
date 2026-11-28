@@ -7,4 +7,5 @@
     <x-form.input name="password" label="Kata sandi" type="password" autocomplete="current-password" required />
     <button type="submit" class="btn btn-brand" style="width:100%;justify-content:center">Masuk</button>
 </form>
+<p class="hint" style="text-align:center;margin-top:.8rem"><a href="{{ route('web.password.request') }}">Lupa kata sandi?</a></p>
 @endsection

@@ -41,3 +41,5 @@ require __DIR__.'/api/sales.php';
 require __DIR__.'/api/purchasing.php';
 require __DIR__.'/api/fixedassets.php';
 require __DIR__.'/api/hr.php';
+require __DIR__.'/api/integration.php';
+require __DIR__.'/api/batch18.php';

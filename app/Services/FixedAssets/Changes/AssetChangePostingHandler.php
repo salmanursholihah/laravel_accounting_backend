@@ -80,10 +80,16 @@ class AssetChangePostingHandler extends AbstractPostingHandler
         }
         $this->figures($asset, $doc);
 
-        return ['lists' => app(AssetChangeCalculator::class)->journalLists(
+        $ctx = ['lists' => app(AssetChangeCalculator::class)->journalLists(
             AssetCategory::query()->findOrFail($asset->category_id), (string) $doc->tambah_harga,
             $doc->akun_sumber_id !== null ? (int) $doc->akun_sumber_id : null, $asset->kode,
         )];
+        // Koreksi umur/residu tanpa renovasi: memang tanpa jurnal (orkestrator hanya menulis nomor dan status).
+        if (bccomp((string) $doc->tambah_harga, '0', 4) <= 0) {
+            $ctx['flags'] = ['ada_jurnal' => false];
+        }
+
+        return $ctx;
     }
 
     public function markPosted(Model $doc, PostingResult $result, User $user): void

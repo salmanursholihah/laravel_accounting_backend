@@ -146,7 +146,7 @@ class FixedAssetTest extends TestCase
         $this->assertErr('validation', fn () => $this->makeAsset('B1', '1000000', 12, '2026-01-10', '1000000')); // residu >= harga
         $this->assertErr('validation', fn () => $this->makeAsset('B2', '0', 12));
         $this->assertErr('validation', fn () => $this->makeAsset('B3', '1000000', 0));
-        $this->assertErr('before_books_start', fn () => $this->makeAsset('B4', '1000000', 12, '2025-12-31'));
+        $this->assertErr('opening_required', fn () => $this->makeAsset('B4', '1000000', 12, '2025-12-31'));
         $this->makeAsset('B5', '1000000', 12);
         $this->assertErr('duplicate_code', fn () => $this->makeAsset('B5', '1000000', 12));
 

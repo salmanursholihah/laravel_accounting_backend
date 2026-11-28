@@ -26,7 +26,7 @@ class PaymentLinkService
         }
         // satu link aktif per faktur: pakai ulang yang masih pending
         $open = DB::table('payment_gateway_transactions')->where('company_id', $cid)->where('provider', 'midtrans')
-            ->where('invoice_id', $invoiceId)->where('status', 'pending')->first();
+            ->where('sales_invoice_id', $invoiceId)->where('status', 'pending')->first();
         if ($open && $open->payment_url) {
             return $this->present($open);
         }
@@ -44,7 +44,7 @@ class PaymentLinkService
         ], 'Faktur ' . ($inv->nomor ?? $invoiceId));
 
         $id = DB::table('payment_gateway_transactions')->insertGetId([
-            'company_id' => $cid, 'provider' => 'midtrans', 'order_id' => $orderId, 'invoice_id' => $invoiceId,
+            'company_id' => $cid, 'provider' => 'midtrans', 'order_id' => $orderId, 'sales_invoice_id' => $invoiceId,
             'nominal' => $amount, 'status' => 'pending', 'payment_url' => $pay['payment_url'],
             'created_by' => $user->getKey(), 'created_at' => now(), 'updated_at' => now(),
         ]);
@@ -55,12 +55,12 @@ class PaymentLinkService
     public function list(int $invoiceId): array
     {
         return DB::table('payment_gateway_transactions')->where('company_id', $this->current->id())->where('provider', 'midtrans')
-            ->where('invoice_id', $invoiceId)->orderByDesc('id')->get()->map(fn ($r) => $this->present($r))->all();
+            ->where('sales_invoice_id', $invoiceId)->orderByDesc('id')->get()->map(fn ($r) => $this->present($r))->all();
     }
 
     public function present(object $r): array
     {
-        return ['id' => (int) $r->id, 'order_id' => $r->order_id, 'invoice_id' => (int) $r->invoice_id, 'nominal' => (string) $r->nominal,
-            'status' => $r->status, 'payment_url' => $r->payment_url, 'receipt_id' => $r->receipt_id, 'error' => $r->error];
+        return ['id' => (int) $r->id, 'order_id' => $r->order_id, 'invoice_id' => (int) $r->sales_invoice_id, 'nominal' => (string) $r->nominal,
+            'status' => $r->status, 'payment_url' => $r->payment_url, 'receipt_id' => $r->sales_receipt_id, 'error' => $r->error];
     }
 }

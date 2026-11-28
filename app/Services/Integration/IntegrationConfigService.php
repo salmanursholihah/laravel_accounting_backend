@@ -33,7 +33,7 @@ class IntegrationConfigService
     {
         $r = $this->row($companyId);
 
-        return $r && $r->credential_terenkripsi ? (array) json_decode(Crypt::decryptString($r->credential_terenkripsi), true) : [];
+        return $r && $r->kredensial_terenkripsi ? (array) json_decode(Crypt::decryptString($r->kredensial_terenkripsi), true) : [];
     }
 
     public function show(): array
@@ -62,7 +62,7 @@ class IntegrationConfigService
         if (empty($new['server_key']) && $d['status'] === 'aktif') {
             throw new DomainException('Server key wajib diisi untuk mengaktifkan Midtrans.');
         }
-        $vals = ['credential_terenkripsi' => Crypt::encryptString(json_encode($new)), 'mode' => $d['mode'], 'status' => $d['status'],
+        $vals = ['kredensial_terenkripsi' => Crypt::encryptString(json_encode($new)), 'mode' => $d['mode'], 'status' => $d['status'],
             'bank_account_id' => (int) $d['bank_account_id'], 'updated_at' => now()];
         DB::table('integration_configs')->updateOrInsert(['company_id' => $cid, 'provider' => 'midtrans'], $vals + ['created_at' => now()]);
 

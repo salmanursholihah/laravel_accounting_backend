@@ -27,12 +27,16 @@ class User extends Authenticatable
 
     /**
      * The attributes that should be hidden for serialization.
+     * Rahasia 2FA dan kode pemulihan tidak boleh ikut keluar lewat JSON.
      *
      * @var array<int, string>
      */
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
+        'two_factor_last_step',
     ];
 
     /**
@@ -45,5 +49,13 @@ class User extends Authenticatable
         'password' => 'hashed',
         'is_admin_platform' => 'boolean',
         'last_login' => 'datetime',
+        'two_factor_confirmed_at' => 'datetime',
     ];
+
+    /** 2FA aktif bila rahasia ada dan sudah dikonfirmasi dengan satu kode yang benar. */
+    public function hasTwoFactorEnabled(): bool
+    {
+        return $this->getAttribute('two_factor_confirmed_at') !== null
+            && $this->getAttribute('two_factor_secret') !== null;
+    }
 }

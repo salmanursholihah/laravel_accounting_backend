@@ -241,6 +241,7 @@ class AssetLocationTest extends TestCase
 
         Sanctum::actingAs($this->member('Akuntan'));
         $id = $this->withHeaders($h)->postJson('/api/v1/asset-locations', ['kode' => 'Z', 'nama' => 'Z'])->assertCreated()->json('data.id');
+        $this->as($this->owner, $this->co); // middleware company membersihkan konteks setelah request; pulihkan untuk pemanggilan service
         $a = $this->asset();
         $this->withHeaders($h)->postJson('/api/v1/asset-transfers', ['asset_id' => $a->id, 'lokasi_tujuan_id' => $id, 'tanggal' => '2026-02-01'])->assertCreated();
         $this->withHeaders($h)->getJson('/api/v1/asset-location-report')->assertOk()->assertJsonPath('total.jumlah_aset', 1);

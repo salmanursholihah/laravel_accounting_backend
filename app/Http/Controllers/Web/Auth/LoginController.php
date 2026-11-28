@@ -12,7 +12,11 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
-/** Login/logout Web berbasis sesi. Aturan dan efek samping sama dengan Api\Platform\AuthController (UC-01). */
+/**
+ * Login/logout Web berbasis sesi. Aturan dan efek samping sama dengan Api\Platform\AuthController (UC-01).
+ * Batch 5b: bila 2FA aktif, kata sandi yang benar BELUM membuat sesi login; pengguna dialihkan ke tantangan kode
+ * (TwoFactorChallengeController) dan baru masuk setelah kode TOTP atau kode pemulihan benar.
+ */
 class LoginController extends Controller
 {
     public function create(): View|RedirectResponse
@@ -27,16 +31,29 @@ class LoginController extends Controller
     public function store(LoginRequest $request, AuditLogger $audit): RedirectResponse
     {
         $cred = $request->only('email', 'password') + ['status' => 'active'];
+        $guard = Auth::guard('web');
+        $provider = $guard->getProvider();
 
         // Pesan sama untuk email salah, sandi salah, dan akun ditangguhkan (tidak membocorkan keberadaan akun)
-        if (! Auth::guard('web')->attempt($cred)) {
+        $user = $provider->retrieveByCredentials($cred);
+        if (! $user || ! $provider->validateCredentials($user, $cred)) {
             throw ValidationException::withMessages(['email' => 'Email atau kata sandi salah.']);
         }
 
+        /** @var User $user */
+        if ($user->hasTwoFactorEnabled()) {
+            $request->session()->regenerate();
+            $request->session()->put(TwoFactorChallengeController::SESSION_KEY, [
+                'user_id' => (int) $user->getKey(),
+                'at' => now()->timestamp,
+            ]);
+
+            return redirect()->route('web.two-factor.challenge');
+        }
+
+        $guard->login($user);
         $request->session()->regenerate();
 
-        /** @var User $user */
-        $user = Auth::guard('web')->user();
         $user->forceFill(['last_login' => now()])->save();
         $audit->log('user', $user->getKey(), 'login', userId: $user->getKey());
 

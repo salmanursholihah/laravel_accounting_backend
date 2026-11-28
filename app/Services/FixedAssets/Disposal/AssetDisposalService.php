@@ -168,7 +168,6 @@ class AssetDisposalService
     private function prepare(array $data, ?AssetDisposal $existing): array
     {
         $tanggal = Carbon::parse($data['tanggal'] ?? $existing?->tanggal)->toDateString();
-        $this->periods->assertPostable($tanggal);
 
         $asset = FixedAsset::query()->find((int) ($data['asset_id'] ?? $existing?->asset_id ?? 0))
             ?? throw new FixedAssetException('Aset tidak ditemukan.', 'asset_not_found', 404);
@@ -178,6 +177,7 @@ class AssetDisposalService
         if ($tanggal < $asset->tanggal_perolehan->toDateString()) {
             throw new FixedAssetException('Tanggal pelepasan tidak boleh sebelum tanggal perolehan aset.', 'disposal_before_acquisition');
         }
+        $this->periods->assertPostable($tanggal);
 
         $ada = AssetDisposal::query()->where('asset_id', $asset->getKey())->where('status', '!=', 'void')
             ->when($existing, fn ($q) => $q->where('id', '!=', $existing->getKey()))->first();

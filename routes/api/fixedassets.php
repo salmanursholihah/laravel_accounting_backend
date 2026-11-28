@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\FixedAssets\AssetCategoryController;
+use App\Http\Controllers\Api\FixedAssets\AssetChangeController;
 use App\Http\Controllers\Api\FixedAssets\AssetDisposalController;
+use App\Http\Controllers\Api\FixedAssets\AssetLocationController;
 use App\Http\Controllers\Api\FixedAssets\DepreciationController;
 use App\Http\Controllers\Api\FixedAssets\FixedAssetController;
 use Illuminate\Support\Facades\Route;
@@ -31,4 +33,22 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'company'])->group(function () 
     Route::get('asset-disposals/{id}', [AssetDisposalController::class, 'show'])->whereNumber('id')->middleware('feature:disposisi_aset_tetap,view');
     Route::put('asset-disposals/{id}', [AssetDisposalController::class, 'update'])->whereNumber('id')->middleware('feature:disposisi_aset_tetap,update');
     Route::delete('asset-disposals/{id}', [AssetDisposalController::class, 'destroy'])->whereNumber('id')->middleware('feature:disposisi_aset_tetap,delete');
+
+    // Perubahan Aset Tetap (7D-3b2). Posting/Void: POST documents/asset_change/{id}/post|void.
+    Route::get('asset-changes', [AssetChangeController::class, 'index'])->middleware('feature:perubahan_aset_tetap,view');
+    Route::get('asset-changes/preview', [AssetChangeController::class, 'preview'])->middleware('feature:perubahan_aset_tetap,view');
+    Route::post('asset-changes', [AssetChangeController::class, 'store'])->middleware('feature:perubahan_aset_tetap,create');
+    Route::get('asset-changes/{id}', [AssetChangeController::class, 'show'])->whereNumber('id')->middleware('feature:perubahan_aset_tetap,view');
+    Route::put('asset-changes/{id}', [AssetChangeController::class, 'update'])->whereNumber('id')->middleware('feature:perubahan_aset_tetap,update');
+    Route::delete('asset-changes/{id}', [AssetChangeController::class, 'destroy'])->whereNumber('id')->middleware('feature:perubahan_aset_tetap,delete');
+
+    // Lokasi Aset, Pindah Aset, Aset per Lokasi (7D-3a).
+    Route::get('asset-locations', [AssetLocationController::class, 'index'])->middleware('feature:pindah_aset,view');
+    Route::post('asset-locations', [AssetLocationController::class, 'store'])->middleware('feature:pindah_aset,create');
+    Route::get('asset-locations/{id}', [AssetLocationController::class, 'show'])->whereNumber('id')->middleware('feature:pindah_aset,view');
+    Route::put('asset-locations/{id}', [AssetLocationController::class, 'update'])->whereNumber('id')->middleware('feature:pindah_aset,update');
+    Route::delete('asset-locations/{id}', [AssetLocationController::class, 'destroy'])->whereNumber('id')->middleware('feature:pindah_aset,delete');
+    Route::get('asset-location-report', [AssetLocationController::class, 'report'])->middleware('feature:aset_per_lokasi,view');
+    Route::get('asset-transfers', [AssetLocationController::class, 'transfers'])->middleware('feature:pindah_aset,view');
+    Route::post('asset-transfers', [AssetLocationController::class, 'move'])->middleware('feature:pindah_aset,create');
 });

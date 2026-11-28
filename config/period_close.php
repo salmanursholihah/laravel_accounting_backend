@@ -17,6 +17,7 @@ return [
         'cash_payment' => ['cash_payments', 'Pembayaran Kas/Bank'],
         'expense' => ['expenses', 'Pencatatan Beban'],
         'bank_transfer' => ['bank_transfers', 'Transfer Bank'],
+        'supplier_transfer' => ['supplier_transfers', 'Transfer Pemasok'],
         'stock_adjustment' => ['stock_adjustments', 'Penyesuaian Persediaan'],
     ],
 ];

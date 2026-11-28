@@ -1,0 +1,40 @@
+    // ---------------------------------------------------------------------------------- batch3: pratinjau jurnal
+
+    /**
+     * Pratinjau Jurnal dari isi form (Batch 3, Tahap 7). Draft dibuat/diperbarui DI DALAM transaksi pratinjau lalu
+     * dibatalkan penuh, sehingga tidak ada draft, nomor, jurnal, atau stok yang tersimpan.
+     */
+    public function previewJournal(Request $request, \App\Services\Accounting\Posting\PostingPreviewService $preview, PermissionChecker $checker): View
+    {
+        $doc = $this->doc($request);
+        $s = StockDocScreens::get($doc);
+        abort_unless($s['flow'] === 'post', 404);
+        $editId = $request->filled('draft_id') ? (int) $request->input('draft_id') : null;
+        abort_unless($checker->can($request->user(), $s['fitur'], $editId ? 'update' : 'create'), 403);
+
+        $data = $this->input($request, $s);
+        $svc = app($s['service']);
+        $result = $preview->dryRun($doc, function () use ($svc, $data, $request, $editId) {
+            if ($editId) {
+                $svc->update($editId, $data, $request->user());
+
+                return $editId;
+            }
+
+            return (int) $svc->create($data, $request->user())->getKey();
+        }, $request->user());
+
+        return view('pages.partials._journal_preview', ['r' => $result]);
+    }
+
+    /** Pratinjau Jurnal untuk draft yang sudah tersimpan (halaman show). */
+    public function previewSaved(Request $request, int $id, \App\Services\Accounting\Posting\PostingPreviewService $preview): View
+    {
+        $doc = $this->doc($request);
+        $s = StockDocScreens::get($doc);
+        abort_unless($s['flow'] === 'post', 404);
+        $this->found(app($s['service']), $id);
+
+        return view('pages.partials._journal_preview', ['r' => $preview->dryRunSaved($doc, $id, $request->user())]);
+    }
+
