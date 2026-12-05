@@ -464,7 +464,7 @@ class PurchaseInvoiceTest extends TestCase
         $this->getJson('/api/v1/purchase-invoices', $hB)->assertOk()->assertJsonCount(0, 'data');
         $this->getJson("/api/v1/purchase-invoices/{$id}", $hB)->assertNotFound();
         $this->getJson("/api/v1/suppliers/{$supId}", $hB)->assertNotFound();
-        $this->putJson("/api/v1/purchase-invoices/{$id}", ['tanggal' => '2026-03-10'], $hB)->assertStatus(404);
+        $this->putJson("/api/v1/purchase-invoices/{$id}", ['tanggal' => '2026-03-10', 'contact_id' => $this->supplier, 'no_faktur_pemasok' => 'X-1', 'lines' => [['item_id' => $this->item, 'qty' => '1']]], $hB)->assertStatus(404);
         $this->deleteJson("/api/v1/purchase-invoices/{$id}", [], $hB)->assertNotFound();
         $this->postJson("/api/v1/documents/purchase_invoice/{$id}/post", [], $hB)->assertNotFound();
 

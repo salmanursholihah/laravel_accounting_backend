@@ -25,7 +25,8 @@
     $kelas = ['t' => 'ty', 'm' => 'mm', 'l' => 'll', 'k' => 'kk'];
 @endphp
 <nav class="rail" id="rail" aria-label="Modul">
-    <div class="logo">K</div>
+    @php $brand ??= \App\Services\Platform\Branding\PlatformBranding::get(); @endphp
+    <div class="logo">@if ($brand['ada_logo'])<img src="{{ $brand['logo_url'] }}" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:12px">@else{{ mb_strtoupper(mb_substr($brand['nama'], 0, 1)) }}@endif</div>
     <a class="rb @if (request()->routeIs('web.dashboard')) on @endif" href="{{ route('web.dashboard') }}">
         <svg viewBox="0 0 24 24"><path d="{{ $ikon['Beranda'] }}"/></svg>Beranda
     </a>
@@ -45,7 +46,7 @@
                     <h3>{{ $g['judul'] }}</h3>
                     <div class="cards">
                         @foreach ($g['item'] as $it)
-                            <a class="fc {{ $kelas[$g['jenis']] }} @if (request()->routeIs($it['match'])) cur @endif" href="{{ route($it['route']) }}">{{ $it['label'] }}</a>
+                            <a class="fc {{ $kelas[$g['jenis']] }} @if (request()->routeIs($it['match'])) cur @endif" href="{{ route($it['route']) }}">{{ $it['label'] }}@if (in_array($it['label'], \App\Support\Web\Navigation::SEGERA, true) && ! in_array($it['label'], config('kasira.segera_aktif', []), true)) <small style="margin-left:.35rem;padding:0 .35rem;border-radius:999px;border:1px solid currentColor;font-size:.65em;opacity:.8">Segera</small>@endif</a>
                         @endforeach
                     </div>
                 </div>

@@ -238,6 +238,7 @@ class OpeningStockTest extends TestCase
         $this->assertSame(1, DB::table('opening_stock_lines')->whereNull('journal_id')->count()); // kembali draf
 
         $this->svc()->save([$this->row($a, '10', '110')], $this->owner);
+        $this->modal('1100'); // modal harus sama dengan nilai stok baru: 10 x 110
         $j2 = app(OpeningBalanceService::class)->post($this->owner);
         $this->assertNotSame($j->id, $j2->id);
         $this->assertEquals(110, $this->bal($a)->hpp_rata_rata);

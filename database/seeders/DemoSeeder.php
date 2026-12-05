@@ -34,7 +34,7 @@ class DemoSeeder extends Seeder
                 'npwp' => '09.123.456.7-411.000',
                 'is_pkp' => true,
                 'tanggal_mulai_pembukuan' => now()->startOfYear()->toDateString(),
-                'template' => 'dagang',
+                'template' => 'manufaktur', // akun Barang Dalam Proses & Persediaan Barang Jadi ikut dibuat
             ]);
         }
     }

@@ -19,7 +19,7 @@ class ApplyChartTemplate
 
     public function handle(Company $company, string $template, ?int $createdBy = null): int
     {
-        if (! in_array($template, config('coa.templates'), true)) {
+        if (! in_array($template, \App\Services\Platform\Templates\TemplateRepository::cfg('coa.templates'), true)) {
             throw new InvalidArgumentException("Template bagan akun '{$template}' tidak dikenal.");
         }
 
@@ -27,7 +27,7 @@ class ApplyChartTemplate
             $ids = [];
             $keys = [];
 
-            foreach (config('coa.accounts') as $row) {
+            foreach (\App\Services\Platform\Templates\TemplateRepository::cfg('coa.accounts') as $row) {
                 if (isset($row['only']) && ! in_array($template, $row['only'], true)) {
                     continue;
                 }

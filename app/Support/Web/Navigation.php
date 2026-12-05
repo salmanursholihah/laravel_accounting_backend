@@ -13,6 +13,7 @@ final class Navigation
         'Preferensi' => [1, 'k'],
         'Akses Grup' => [1, 'k'],
         'Pengguna' => [1, 'k'],
+        'Langganan' => [1, 'k'],
         'Penomoran' => [1, 'k'],
         'Desain Cetakan' => [1, 'k'],
         'Toko Aplikasi' => [1, 'k'],
@@ -34,6 +35,10 @@ final class Navigation
         'Jurnal Umum' => [3, 't'],
         'Monitor Anggaran' => [3, 'l'],
         'Transfer Anggaran' => [3, 't'],
+        'Pengajuan Anggaran' => [3, 't'],
+        'RAB Tahunan' => [3, 't'],
+        'RAB Bulanan' => [3, 't'],
+        'Penutupan Usulan RAB' => [3, 't'],
         'Anggaran' => [3, 'k'],
         'Histori Akun' => [3, 'l'],
         'Log Aktivitas Jurnal' => [3, 'l'],
@@ -94,7 +99,7 @@ final class Navigation
         'Pindah Aset' => [8, 't'],
         'Aset per Lokasi' => [8, 'l'],
         'e-Faktur CTAS' => [9, 'l'],
-        'Email Faktur Pajak' => [9, 't'],
+        'Email Faktur Pajak' => [9, 'l'],
         'Daftar Laporan' => [10, 'l'],
         'SPT PPN / PPnBM' => [10, 'l'],
         'Analisa AI' => [10, 'l'],
@@ -118,6 +123,9 @@ final class Navigation
         1 => 'Pengaturan', 2 => 'Perusahaan', 3 => 'Buku Besar', 4 => 'Kas & Bank', 5 => 'Penjualan',
         6 => 'Pembelian', 7 => 'Persediaan', 8 => 'Aset Tetap', 9 => 'Pajak', 10 => 'Laporan',
     ];
+
+    /** Fitur yang belum punya layanan penuh: kartunya diberi label "Segera" kecuali dicantumkan di config('kasira.segera_aktif'). */
+    public const SEGERA = ['SmartLink e-Banking', 'Analisa AI'];
 
     private const JENIS = ['t' => 'Transaksi', 'm' => 'Data master', 'l' => 'Laporan dan monitoring', 'k' => 'Pengaturan'];
 
@@ -161,6 +169,8 @@ final class Navigation
             ['label' => 'Desain Cetakan', 'route' => 'web.settings.print-templates.index', 'match' => 'web.settings.print-templates.*', 'fitur' => 'desain_cetakan'],
             ['label' => 'Akses Grup', 'route' => 'web.settings.access-groups.index', 'match' => 'web.settings.access-groups.*', 'fitur' => 'akses_grup'],
             ['label' => 'Pengguna', 'route' => 'web.settings.users.index', 'match' => 'web.settings.users.*', 'fitur' => 'pengguna'],
+            ['label' => 'Divisi', 'route' => 'web.settings.divisions.index', 'match' => 'web.settings.divisions.*', 'fitur' => 'pengguna'],
+            ['label' => 'Langganan', 'route' => 'web.subscription.index', 'match' => 'web.subscription.*', 'fitur' => null], // SA-13: semua anggota boleh melihat; bayar = Owner
             ['label' => 'Pengiriman', 'route' => 'web.masters.shipping-methods.index', 'match' => 'web.masters.shipping-methods.*', 'fitur' => 'pengiriman'],
             ['label' => 'FOB', 'route' => 'web.masters.fob-terms.index', 'match' => 'web.masters.fob-terms.*', 'fitur' => 'fob'],
             ['label' => 'Kategori Pelanggan', 'route' => 'web.masters.customer-categories.index', 'match' => 'web.masters.customer-categories.*', 'fitur' => 'kategori_pelanggan'],
@@ -169,6 +179,7 @@ final class Navigation
             ['label' => 'Penerimaan', 'route' => 'web.docs.cash_receipt.index', 'match' => 'web.docs.cash_receipt.*', 'fitur' => 'penerimaan'],
             ['label' => 'Pembayaran', 'route' => 'web.docs.cash_payment.index', 'match' => 'web.docs.cash_payment.*', 'fitur' => 'pembayaran'],
             ['label' => 'Transfer Bank', 'route' => 'web.docs.bank_transfer.index', 'match' => 'web.docs.bank_transfer.*', 'fitur' => 'transfer_bank'],
+            ['label' => 'SmartLink e-Banking', 'route' => 'web.cashbank.ebanking', 'match' => 'web.cashbank.ebanking', 'fitur' => 'smartlink_e_banking'],
             ['label' => 'Transfer Pemasok', 'route' => 'web.docs.supplier_transfer.index', 'match' => 'web.docs.supplier_transfer.*', 'fitur' => 'transfer_pemasok'],
             ['label' => 'Rekening Koran', 'route' => 'web.cashbank.statements.index', 'match' => 'web.cashbank.statements.*', 'fitur' => 'rekening_koran'],
             ['label' => 'Rekonsiliasi Bank', 'route' => 'web.cashbank.recon.index', 'match' => 'web.cashbank.recon.*', 'fitur' => 'rekonsiliasi_bank'],
@@ -203,7 +214,13 @@ final class Navigation
             ['label' => 'Anggaran', 'route' => 'web.ledger.budgets.index', 'match' => 'web.ledger.budgets.*', 'fitur' => 'anggaran'],
             ['label' => 'Monitor Anggaran', 'route' => 'web.ledger.budget-monitor', 'match' => 'web.ledger.budget-monitor', 'fitur' => 'monitor_anggaran'],
             ['label' => 'Transfer Anggaran', 'route' => 'web.ledger.budget-transfers.index', 'match' => 'web.ledger.budget-transfers.*', 'fitur' => 'transfer_anggaran'],
+            ['label' => 'Pengajuan Anggaran', 'route' => 'web.ledger.budget-requests.index', 'match' => 'web.ledger.budget-requests.*', 'fitur' => 'pengajuan_anggaran'],
+            ['label' => 'RAB Tahunan', 'route' => 'web.ledger.budget-plans.index', 'match' => 'web.ledger.budget-plans.*', 'fitur' => 'pengajuan_anggaran'],
+            ['label' => 'RAB Bulanan', 'route' => 'web.ledger.budget-monthly.index', 'match' => 'web.ledger.budget-monthly.*', 'fitur' => 'pengajuan_anggaran'],
+            ['label' => 'Penutupan Usulan RAB', 'route' => 'web.ledger.budget-deadlines.index', 'match' => 'web.ledger.budget-deadlines.*', 'fitur' => 'pengajuan_anggaran'],
             ['label' => 'Transaksi Favorit', 'route' => 'web.company.favorites.index', 'match' => 'web.company.favorites.*', 'fitur' => 'transaksi_favorit'],
+            ['label' => 'Kalender', 'route' => 'web.company.calendar.index', 'match' => 'web.company.calendar.*', 'fitur' => 'kalender'],
+            ['label' => 'Log Aktivitas', 'route' => 'web.reports.activity-log', 'match' => 'web.reports.activity-log', 'fitur' => 'log_aktivitas'],
             ['label' => 'Kategori Aset Tetap Pajak', 'route' => 'web.tax.asset-categories.index', 'match' => 'web.tax.asset-categories.*', 'fitur' => 'kategori_aset_tetap_pajak'],
             ['label' => 'Email Faktur Pajak', 'route' => 'web.tax.invoice-emails.index', 'match' => 'web.tax.invoice-emails.*', 'fitur' => 'email_faktur_pajak'],
             ['label' => 'SmartLink Virtual Account', 'route' => 'web.cashbank.va.index', 'match' => 'web.cashbank.va.*', 'fitur' => 'smartlink_virtual_account'],

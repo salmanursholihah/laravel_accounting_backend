@@ -171,7 +171,7 @@ class PeriodCloseTest extends TestCase
         $this->assertSame(1, $this->item($hasil, 'rekonsiliasi_bank')['detail']['jumlah']);
 
         $rs = app(\App\Services\CashBank\Reconciliation\BankReconciliationService::class);
-        $rec = $rs->create((int) $st->id, $this->owner);
+        $rec = (object) $rs->create((int) (is_array($st) ? $st['id'] : $st->id), $this->owner);
         $rs->autoMatch($rec->id, null, $this->owner);
         $this->assertSame('warning', $this->item($this->svc()->check($this->period(1)), 'rekonsiliasi_bank')['status']); // masih berjalan
 
@@ -389,6 +389,7 @@ class PeriodCloseTest extends TestCase
         DB::table('accounts')->where('id', $this->acc('4-1000'))->update(['is_aktif' => 1]);
 
         DB::table('system_accounts')->where(['company_id' => $this->co->id, 'kunci_akun' => 'laba_ditahan'])->delete();
+        app(\App\Services\Accounting\ChartOfAccounts\SystemAccountService::class)->flush();
         $e = $this->expectClose('close_blocked', fn () => $this->fysvc()->close((int) $this->fy()->id, $this->owner));
         $this->assertSame('failed', $this->item($e->hasil, 'akun_laba_ditahan')['status']);
 
@@ -478,10 +479,11 @@ class PeriodCloseTest extends TestCase
         $kasir = $this->member('Kasir');
         $p1 = (int) $this->period(1)->id;
         $fy = (int) $this->fy()->id;
+        $p12 = (int) $this->period(12)->id; // hitung sebelum request HTTP: konteks perusahaan dibersihkan sesudahnya
         $h = ['X-Company-Id' => $this->co->public_id];
 
         Sanctum::actingAs($kasir);
-        $this->withHeaders($h)->getJson("/api/v1/periods/{$p1}/close-check")->assertOk(); // lihat checklist (read-only)
+        $this->withHeaders($h)->getJson("/api/v1/periods/{$p1}/close-check")->assertForbidden(); // Kasir tanpa Proses Akhir Bulan (config/rbac.php)
         $this->withHeaders($h)->postJson("/api/v1/periods/{$p1}/close")->assertForbidden();
         $this->withHeaders($h)->postJson("/api/v1/fiscal-years/{$fy}/close")->assertForbidden();
 
@@ -493,7 +495,6 @@ class PeriodCloseTest extends TestCase
 
         Sanctum::actingAs($this->owner);
         $this->withHeaders($h)->postJson("/api/v1/periods/{$p1}/close")->assertStatus(422)->assertJsonPath('code', 'already_closed');
-        $p12 = (int) $this->period(12)->id;
         $this->withHeaders($h)->postJson("/api/v1/periods/{$p12}/close")->assertStatus(422)->assertJsonPath('code', 'use_fiscal_year_close');
         $this->withHeaders($h)->getJson("/api/v1/fiscal-years/{$fy}/close-preview")->assertOk()->assertJsonPath('data.status', 'failed'); // bulan 2-11 masih terbuka
         $this->withHeaders($h)->postJson("/api/v1/fiscal-years/{$fy}/close")->assertStatus(422)->assertJsonPath('code', 'close_blocked');

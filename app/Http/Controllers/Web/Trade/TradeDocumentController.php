@@ -156,6 +156,7 @@ class TradeDocumentController extends Controller
 
         return view('pages.trade.documents.show', [
             'doc' => $doc, 's' => $s, 'd' => $d, 'can' => $can, 'sourceDoc' => $sourceDoc,
+            'refs' => ['salespeople' => $lookup->salespeople(), 'salescats' => $lookup->salesCategories(), 'fobs' => $lookup->fobTerms(), 'shipping' => $lookup->shippingMethods(), 'terms' => $lookup->paymentTerms()],
             'statuses' => TradeDocScreens::statusLabels($s['flow']),
             'contacts' => $lookup->contacts(false), 'items' => $lookup->items(false), 'accounts' => $lookup->postableAccounts(),
             'taxes' => TaxCode::query()->pluck('kode', 'id')->all(),
@@ -214,6 +215,10 @@ class TradeDocumentController extends Controller
                 ? $svc->delete($id, $request->user())
                 : $svc->delete($id);
         } catch (DomainException $e) {
+            if (($e->errorCode ?? null) === 'not_found') {
+                abort(404); // dokumen tidak terlihat (mis. milik orang lain): sama seperti halaman detail
+            }
+
             return redirect()->route("web.trade.{$doc}.show", $id)->with('error', $e->getMessage());
         }
 
@@ -490,6 +495,7 @@ class TradeDocumentController extends Controller
 
         $lookups = [
             'terms' => $lookup->paymentTerms(), 'warehouses' => $lookup->warehouses(), 'shipping' => $lookup->shippingMethods(),
+            'salespeople' => $lookup->salespeople(), 'salescats' => $lookup->salesCategories(), 'fobs' => $lookup->fobTerms(),
         ];
         $contactId = $d->contact_id ?? $sourceContact;
         if ($contactId === null && $s['mode'] === 'source') {

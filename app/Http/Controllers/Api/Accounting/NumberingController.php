@@ -28,8 +28,8 @@ class NumberingController extends Controller
                 'doc_type' => $docType,
                 'label' => $meta['label'],
                 'prefix' => $row->prefix ?? $meta['prefix'],
-                'format' => $row->format ?? config('numbering.default_format'),
-                'reset' => $row->reset ?? config('numbering.default_reset'),
+                'format' => $row->format ?? \App\Services\Platform\Templates\TemplateRepository::cfg('numbering.default_format'),
+                'reset' => $row->reset ?? \App\Services\Platform\Templates\TemplateRepository::cfg('numbering.default_reset'),
                 'contoh_berikut' => $numbering->preview($docType),
             ];
         }

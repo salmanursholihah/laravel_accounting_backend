@@ -290,6 +290,8 @@ class AssetDisposalTest extends TestCase
     public function test_hak_akses_per_role_dan_posting_milik_sendiri(): void
     {
         $h = ['X-Company-Id' => $this->co->public_id];
+        // Disposisi Aset wajib persetujuan secara bawaan (202); tes ini menguji hak akses, jadi aturan dimatikan
+        DB::table('approval_rules')->where('company_id', $this->co->id)->update(['is_aktif' => 0]);
         $a = $this->asset();
         $body = ['tanggal' => '2026-01-20', 'asset_id' => $a->id, 'nilai_pelepasan' => '0', 'alasan' => 'Rusak'];
 

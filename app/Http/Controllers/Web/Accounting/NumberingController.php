@@ -60,8 +60,8 @@ class NumberingController extends Controller
             $out[] = [
                 'doc_type' => $docType, 'label' => $meta['label'],
                 'prefix' => $r->prefix ?? $meta['prefix'],
-                'format' => $r->format ?? config('numbering.default_format'),
-                'reset' => $r->reset ?? config('numbering.default_reset'),
+                'format' => $r->format ?? \App\Services\Platform\Templates\TemplateRepository::cfg('numbering.default_format'),
+                'reset' => $r->reset ?? \App\Services\Platform\Templates\TemplateRepository::cfg('numbering.default_reset'),
                 'contoh_berikut' => $numbering->preview($docType),
             ];
         }

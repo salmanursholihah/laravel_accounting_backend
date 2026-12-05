@@ -1,0 +1,1 @@
+@if ($brand['ada_logo'])<img src="{{ $brand['logo_url'] }}" alt="" style="height:32px;width:auto;max-width:140px;vertical-align:middle;margin-right:.45rem">@endif<b>{{ $brand['nama'] }}</b>

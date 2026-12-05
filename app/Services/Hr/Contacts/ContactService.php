@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
  */
 class ContactService
 {
-    private const FIELDS = ['kode', 'nama', 'alamat', 'kota', 'telepon', 'email', 'npwp'];
+    private const FIELDS = ['kode', 'nama', 'alamat', 'kota', 'telepon', 'email', 'npwp', 'nik', 'nama_kontak', 'ponsel'];
 
     public function __construct(private CurrentCompany $current, private AuditLogger $audit)
     {
@@ -25,7 +25,7 @@ class ContactService
         return [
             'kode' => ['sometimes', 'string', 'max:30'], 'nama' => ['sometimes', 'string', 'max:150'], 'alamat' => ['nullable', 'string', 'max:500'],
             'kota' => ['nullable', 'string', 'max:100'], 'telepon' => ['nullable', 'string', 'max:40'], 'email' => ['nullable', 'email', 'max:150'],
-            'npwp' => ['nullable', 'string', 'max:30'], 'is_aktif' => ['sometimes', 'boolean'],
+            'npwp' => ['nullable', 'string', 'max:30'], 'nik' => ['nullable', 'regex:/^\d{16}$/'], 'nama_kontak' => ['nullable', 'string', 'max:150'], 'ponsel' => ['nullable', 'string', 'max:30'], 'is_aktif' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -104,7 +104,7 @@ class ContactService
     private function present(object $r): array
     {
         return ['id' => (int) $r->id, 'kode' => $r->kode, 'nama' => $r->nama, 'alamat' => $r->alamat ?? null, 'kota' => $r->kota ?? null, 'telepon' => $r->telepon ?? null,
-            'email' => $r->email ?? null, 'npwp' => $r->npwp ?? null, 'is_aktif' => (bool) $r->is_aktif,
+            'email' => $r->email ?? null, 'npwp' => $r->npwp ?? null, 'nik' => $r->nik ?? null, 'nama_kontak' => $r->nama_kontak ?? null, 'ponsel' => $r->ponsel ?? null, 'is_aktif' => (bool) $r->is_aktif,
             'peran' => ['pelanggan' => (bool) ($r->is_pelanggan ?? false), 'pemasok' => (bool) ($r->is_pemasok ?? false), 'karyawan' => (bool) ($r->is_karyawan ?? false)]];
     }
 }

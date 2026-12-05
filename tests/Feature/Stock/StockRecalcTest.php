@@ -195,7 +195,7 @@ class StockRecalcTest extends TestCase
 
         $this->assertSame('tanpa_perubahan', $this->svc()->run($this->item, $this->gudang)['status']); // tanpa penanda
 
-        DB::table('stock_balances')->where('id', $this->bal()->id)->update(['perlu_hitung_ulang' => 1, 'hitung_ulang_dari' => '2026-03-01']); // dipaksa
+        DB::table('stock_balances')->where(['company_id' => $this->co->id, 'item_id' => $this->item, 'warehouse_id' => $this->gudang])->update(['perlu_hitung_ulang' => 1, 'hitung_ulang_dari' => '2026-03-01']); // dipaksa
         $r = $this->svc()->run($this->item, $this->gudang);
         $this->assertSame('tanpa_perubahan', $r['status']);
         $this->assertSame(0, $r['baris_berubah']);
@@ -231,7 +231,7 @@ class StockRecalcTest extends TestCase
             $this->svc()->run($this->item, $this->gudang);
             $this->fail('Seharusnya ditolak.');
         } catch (StockException $e) {
-            $this->assertSame('closed_range', $e->errorCode ?? 'closed_range');
+            $this->assertSame('backdated_closed_period', $e->errorCode);
         }
 
         $this->assertTrue((bool) $this->bal()->perlu_hitung_ulang, 'penanda tetap menyala');

@@ -116,6 +116,27 @@ final class LookupOptions
             ->mapWithKeys(fn ($r) => [(int) $r->id => "{$r->kode} - {$r->nama}"])->all();
     }
 
+    /** Kontak aktif sebagai pilihan penjual. @return array<int,string> */
+    public function salespeople(): array
+    {
+        return DB::table('contacts')->where('company_id', $this->current->id())->where('is_aktif', true)->orderBy('nama')->get(['id', 'kode', 'nama'])
+            ->mapWithKeys(fn ($r) => [(int) $r->id => "{$r->kode} - {$r->nama}"])->all();
+    }
+
+    /** Kategori penjualan aktif. @return array<int,string> */
+    public function salesCategories(): array
+    {
+        return DB::table('sales_categories')->where('company_id', $this->current->id())->where('is_aktif', true)->orderBy('kode')->get(['id', 'kode', 'nama'])
+            ->mapWithKeys(fn ($r) => [(int) $r->id => "{$r->kode} - {$r->nama}"])->all();
+    }
+
+    /** Ketentuan FOB aktif. @return array<int,string> */
+    public function fobTerms(): array
+    {
+        return DB::table('fob_terms')->where('company_id', $this->current->id())->where('is_aktif', true)->orderBy('kode')->get(['id', 'kode', 'nama'])
+            ->mapWithKeys(fn ($r) => [(int) $r->id => "{$r->kode} - {$r->nama}"])->all();
+    }
+
     /** Pekerjaan Pesanan yang sudah diposting dan belum selesai (untuk Penambahan Bahan Baku). @return array<int,string> */
     public function runningWorkOrders(): array
     {

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Platform\Access\AccessMailer;
 use App\Services\Platform\Audit\AuditLogger;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -52,6 +53,12 @@ class PasswordResetController extends Controller
             'token' => $token,
             'email' => $user->getEmailForPasswordReset(),
         ]));
+
+        // SA-13: isi email reset memakai templat Super Admin (bukan teks bawaan Laravel). Notifikasi ResetPassword tetap yang dikirim.
+        ResetPassword::toMailUsing(fn ($user, string $token) => app(AccessMailer::class)->resetMail($user, route('web.password.reset', [
+            'token' => $token,
+            'email' => $user->getEmailForPasswordReset(),
+        ])));
 
         try {
             $status = Password::broker()->sendResetLink(['email' => $data['email'], 'status' => 'active']);

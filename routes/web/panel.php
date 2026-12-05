@@ -47,6 +47,7 @@ Route::prefix('panel')->name('web.')->group(function () {
     Route::post('masuk', [LoginController::class, 'store'])->middleware('throttle:login')->name('login.store');
     require __DIR__ . '/batch24.php';
     require __DIR__ . '/batch25.php';
+    require __DIR__ . '/sa13_undangan.php';
 
     Route::middleware('web.auth')->group(function () {
         Route::post('keluar', [LoginController::class, 'destroy'])->name('logout');
@@ -314,6 +315,8 @@ Route::prefix('panel')->name('web.')->group(function () {
             Route::prefix('pengaturan/preferensi')->name('settings.preferences.')->group(function () {
                 Route::get('/', [PreferencesController::class, 'edit'])->middleware('feature.web:preferensi,view')->name('edit');
                 Route::put('/', [PreferencesController::class, 'update'])->middleware('feature.web:khusus,ubah_preferensi')->name('update');
+                Route::put('akun-default', [PreferencesController::class, 'updateSystemAccounts'])->middleware('feature.web:khusus,ubah_preferensi')->name('system-accounts.update');
+                Route::post('akun-default/{key}/buat', [PreferencesController::class, 'createStandardAccount'])->middleware('feature.web:khusus,ubah_preferensi')->name('system-accounts.create');
             });
 
             // Master sederhana (Pengiriman, FOB, Kategori Pelanggan/Penjualan/Pemasok): satu controller, jenis lewat default 'res'.
@@ -544,6 +547,9 @@ Route::prefix('panel')->name('web.')->group(function () {
             // B23 (Batch 4): ekspor PDF dan Excel laporan
             require __DIR__ . '/batch23.php';
             require __DIR__ . '/batch26.php';
+            require __DIR__ . '/batch27.php';
+            // B29: Pengajuan Anggaran (RAB) dengan persetujuan Akuntan lalu Owner
+            require __DIR__ . '/batch29.php';
 
         });
     });

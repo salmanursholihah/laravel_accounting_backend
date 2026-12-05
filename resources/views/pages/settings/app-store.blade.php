@@ -13,6 +13,7 @@
             <div class="card">
                 <p><strong>{{ $i['nama'] }}</strong> <x-ui.badge :tone="$i['tone']">{{ $i['status'] }}</x-ui.badge></p>
                 <p>{{ $i['deskripsi'] }}</p>
+                @if (! empty($i['harga']))<p class="hint">{{ $i['harga'] }}</p>@endif
                 <div class="actions"><a href="{{ route($i['route']) }}" class="btn">Buka</a></div>
             </div>
         @endforeach

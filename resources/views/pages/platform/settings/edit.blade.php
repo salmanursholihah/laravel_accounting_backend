@@ -24,4 +24,77 @@
         <p class="hint">Anda tidak punya hak mengubah preferensi.</p>
     @endif
 </form>
+
+{{-- ===== Akun Default ===== --}}
+<div class="head" id="akun-default" style="margin-top:1.5rem"><h2>Akun default</h2></div>
+<p class="hint" style="margin-bottom:.75rem">
+    Akun yang dipakai jurnal otomatis. Pilihan hanya akun aktif, bukan induk, dengan tipe yang sesuai.
+    Akun baru dibuat di <a href="{{ route('web.ledger.accounts.index') }}">Akun Perkiraan</a>.
+</p>
+
+@if ($errors->akun->any())
+    <div class="alert alert-err" role="alert">{{ $errors->akun->first() }}</div>
+@endif
+
+@php($belum = collect($systemRows)->filter(fn ($r) => ! $r['account'])->count())
+@if ($belum > 0)
+    <div class="alert alert-err" role="status">{{ $belum }} akun default belum diatur. Dokumen yang membutuhkannya tidak bisa diposting.</div>
+@endif
+
+<form method="POST" action="{{ route('web.settings.preferences.system-accounts.update') }}">
+    @csrf
+    @method('PUT')
+    <x-table>
+        <x-slot:head>
+            <tr><th>Fungsi</th><th>Akun</th><th>Status</th><th class="r">Aksi</th></tr>
+        </x-slot:head>
+        @foreach ($systemRows as $r)
+            @php($k = $r['kunci_akun'])
+            <tr>
+                <td><b>{{ $r['label'] }}</b></td>
+                <td>
+                    <select name="akun[{{ $k }}]" class="input" aria-label="Akun untuk {{ $r['label'] }}" @disabled(! $canSave)>
+                        <option value="">{{ $r['account'] ? '- pilih akun -' : '- belum diatur -' }}</option>
+                        @foreach ($r['options'] as $id => $text)
+                            <option value="{{ $id }}" @selected((string) ($r['account']['id'] ?? '') === (string) $id)>{{ $text }}</option>
+                        @endforeach
+                    </select>
+                </td>
+                <td>
+                    @if ($r['account'])
+                        <x-ui.badge tone="ok">Diatur</x-ui.badge>
+                    @else
+                        <x-ui.badge>Belum diatur</x-ui.badge>
+                    @endif
+                </td>
+                <td class="r">
+                    @if (! $r['account'] && $r['standar'] && $canSave && $canCreateAccount)
+                        <button type="submit" form="buat-{{ $k }}" class="btn btn-sm"
+                                title="Buat akun {{ $r['standar']['kode'] }} {{ $r['standar']['nama'] }} lalu petakan otomatis">
+                            Buat akun standar
+                        </button>
+                    @endif
+                </td>
+            </tr>
+        @endforeach
+    </x-table>
+
+    @if ($canSave)
+        <div class="actions"><button type="submit" class="btn btn-brand">Simpan akun default</button></div>
+    @else
+        <p class="hint">Anda tidak punya hak mengubah preferensi.</p>
+    @endif
+</form>
+
+{{-- Form terpisah (HTML tidak mengizinkan form bersarang); tombol di tabel menunjuk ke sini lewat atribut form="". --}}
+@if ($canSave && $canCreateAccount)
+    @foreach ($systemRows as $r)
+        @if (! $r['account'] && $r['standar'])
+            <form id="buat-{{ $r['kunci_akun'] }}" method="POST" style="display:none"
+                  action="{{ route('web.settings.preferences.system-accounts.create', $r['kunci_akun']) }}">
+                @csrf
+            </form>
+        @endif
+    @endforeach
+@endif
 @endsection

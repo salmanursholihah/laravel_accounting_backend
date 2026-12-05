@@ -31,18 +31,25 @@ class AiConfigService
         return DB::table('ai_configs')->where('company_id', $companyId ?? $this->current->id())->first();
     }
 
-    public function key(?int $companyId = null): ?string
+    /** Kunci milik perusahaan saja (tanpa cadangan platform). */
+    public function ownKey(?int $companyId = null): ?string
     {
         $r = $this->row($companyId);
 
         return $r && $r->api_key_terenkripsi ? Crypt::decryptString($r->api_key_terenkripsi) : null;
     }
 
+    /** Kunci yang dipakai memanggil AI: milik perusahaan, atau kunci bawaan platform (SA-3) bila ada dan aktif. */
+    public function key(?int $companyId = null): ?string
+    {
+        return $this->ownKey($companyId) ?? app(\App\Services\Platform\Integrations\PlatformIntegrations::class)->aiDefaultKey();
+    }
+
     /** @return array{model:string,status:string,kirim_nama:bool,api_key:?string} */
     public function show(): array
     {
         $r = $this->row();
-        $key = $r ? $this->key() : null;
+        $key = $r ? $this->ownKey() : null; // kunci bawaan platform tidak pernah ditampilkan ke tenant
 
         return [
             'model' => $r->model ?? self::DEFAULT_MODEL,
@@ -54,9 +61,9 @@ class AiConfigService
 
     public function save(array $d): void
     {
-        $old = $this->key();
+        $old = $this->ownKey();
         $key = ! empty($d['api_key']) ? trim($d['api_key']) : $old;
-        if (($d['status'] ?? 'nonaktif') === 'aktif' && ! $key) {
+        if (($d['status'] ?? 'nonaktif') === 'aktif' && ! $key && ! app(\App\Services\Platform\Integrations\PlatformIntegrations::class)->aiDefaultKey()) {
             throw new DomainException('Kunci API wajib diisi untuk mengaktifkan Analisa AI.');
         }
         $now = now();

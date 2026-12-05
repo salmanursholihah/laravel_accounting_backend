@@ -63,6 +63,8 @@ class CompanyUserService
             throw new AccessException('Pengguna sudah menjadi anggota perusahaan ini.');
         }
 
+        app(\App\Services\Platform\Plans\QuotaService::class)->assertCanAddUser($cid); // SA-2: kuota pengguna paket
+
         $token = Str::random(48);
         $expires = now()->addDays(7);
 
@@ -80,7 +82,12 @@ class CompanyUserService
             return $id;
         });
 
-        return ['id' => $id, 'email' => $email, 'role' => $role->nama, 'token' => $token, 'kedaluwarsa_pada' => $expires->toDateTimeString()];
+        // SA-13: kirim email undangan (templat dari Super Admin). Gagal kirim tidak menggagalkan undangan; token tetap bisa dibagikan manual.
+        $terkirim = app(AccessMailer::class)->invitation(
+            $email, (string) DB::table('companies')->where('id', $cid)->value('nama'), (string) $actor->name, (string) $role->nama, $token, $expires,
+        );
+
+        return ['id' => $id, 'email' => $email, 'role' => $role->nama, 'token' => $token, 'kedaluwarsa_pada' => $expires->toDateTimeString(), 'email_terkirim' => $terkirim];
     }
 
     public function revokeInvitation(int $id): void
@@ -112,6 +119,10 @@ class CompanyUserService
         $m = $this->membership($membershipId, $actor);
         $this->assertMayTouch($m);
 
+        if ($status === 'active' && $m->status !== 'active') {
+            app(\App\Services\Platform\Plans\QuotaService::class)->assertCanAddUser((int) $m->company_id); // SA-2
+        }
+
         DB::transaction(function () use ($m, $status) {
             $old = $m->status;
             $m->update(['status' => $status]);
@@ -131,6 +142,9 @@ class CompanyUserService
             if (now()->gt($inv->kedaluwarsa_pada)) {
                 throw new AccessException('Undangan sudah kedaluwarsa. Minta undangan baru.');
             }
+            if ($user->is_admin_platform) { // SA-1
+                throw new AccessException('Akun Super Admin tidak boleh menjadi anggota perusahaan.', 403);
+            }
             if (mb_strtolower($user->email) !== mb_strtolower($inv->email)) {
                 throw new AccessException('Undangan ini ditujukan untuk email lain.', 403);
             }
@@ -139,6 +153,8 @@ class CompanyUserService
             if (! $company) {
                 throw new AccessException('Perusahaan tidak aktif.', 404);
             }
+            // SA-2: undangan ini sendiri sudah terhitung sebagai slot, jadi cek tanpanya
+            app(\App\Services\Platform\Plans\QuotaService::class)->assertCanAddUser((int) $inv->company_id, 1);
             if (CompanyUser::query()->where('company_id', $inv->company_id)->where('user_id', $user->getKey())->exists()) {
                 throw new AccessException('Anda sudah menjadi anggota perusahaan ini.');
             }

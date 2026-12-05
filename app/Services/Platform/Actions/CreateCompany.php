@@ -27,6 +27,12 @@ class CreateCompany
 
     public function handle(User $owner, array $data): Company
     {
+        if ($owner->is_admin_platform) { // SA-1: Super Admin tanpa akses data keuangan tenant
+            throw new \DomainException('Akun Super Admin tidak boleh membuat atau menjadi anggota perusahaan.');
+        }
+
+        app(\App\Services\Platform\Plans\QuotaService::class)->assertCanCreateCompany($owner); // SA-2: batas perusahaan per akun
+
         return DB::transaction(function () use ($owner, $data) {
             $company = Company::create([
                 'nama' => $data['nama'],

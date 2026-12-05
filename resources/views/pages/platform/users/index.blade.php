@@ -4,7 +4,9 @@
 @if ($invite)
     <div class="alert alert-ok">
         Undangan untuk <b>{{ $invite['email'] }}</b> (role {{ $invite['role'] }}) berlaku sampai {{ $invite['kedaluwarsa_pada'] }}.
-        Token berikut hanya tampil sekali, salin dan berikan kepada yang diundang:
+        @if (! empty($invite['email_terkirim']))Email undangan sudah dikirim ke alamat tersebut.@else Email undangan <b>tidak terkirim</b> (periksa pengaturan SMTP). Berikan tautan di bawah secara manual.@endif
+        Tautan dan token berikut hanya tampil sekali:
+        <br><code style="user-select:all;word-break:break-all">{{ route('web.invitation.show', ['token' => $invite['token']]) }}</code>
         <br><code style="user-select:all;word-break:break-all">{{ $invite['token'] }}</code>
     </div>
 @endif

@@ -54,6 +54,11 @@ class SalesInvoiceService
             'harga_termasuk_pajak' => ['sometimes', 'boolean'],
             'diskon' => ['sometimes', 'regex:/^\d+(\.\d{1,4})?$/'],
             'biaya_kirim' => ['sometimes', 'regex:/^\d+(\.\d{1,4})?$/'],
+            'jatuh_tempo' => ['nullable', 'date'],
+            'salesperson_id' => ['nullable', 'integer'],
+            'sales_category_id' => ['nullable', 'integer'],
+            'shipping_method_id' => ['nullable', 'integer'],
+            'fob_id' => ['nullable', 'integer'],
             'memo' => ['nullable', 'string', 'max:500'],
             'version' => ['sometimes', 'integer', 'min:1'],
             'lines' => ['required', 'array', 'min:1', 'max:300'],
@@ -173,6 +178,32 @@ class SalesInvoiceService
             $jatuhTempo = Carbon::parse($tanggal)->addDays((int) $term->jumlah_hari)->toDateString();
         }
 
+        if (! empty($data['jatuh_tempo'])) {
+            $manual = Carbon::parse($data['jatuh_tempo'])->toDateString();
+            if ($manual < $tanggal) {
+                throw new SalesException('Jatuh tempo tidak boleh lebih awal dari tanggal faktur.', 'due_before_date');
+            }
+            $jatuhTempo = $manual;
+        }
+        $salespersonId = $data['salesperson_id'] ?? $cust->salesperson_id ?? null;
+        $refs = [
+            'salesperson_id' => ['contacts', $salespersonId, 'Penjual'],
+            'sales_category_id' => ['sales_categories', $data['sales_category_id'] ?? null, 'Kategori penjualan'],
+            'shipping_method_id' => ['shipping_methods', $data['shipping_method_id'] ?? null, 'Metode pengiriman'],
+            'fob_id' => ['fob_terms', $data['fob_id'] ?? null, 'FOB'],
+        ];
+        $refIds = [];
+        foreach ($refs as $kolom => [$tabel, $nilai, $label]) {
+            if ($nilai === null || $nilai === '') {
+                $refIds[$kolom] = null;
+                continue;
+            }
+            if (! DB::table($tabel)->where('company_id', $cid)->where('id', (int) $nilai)->exists()) {
+                throw SalesException::notFound($label);
+            }
+            $refIds[$kolom] = (int) $nilai;
+        }
+
         $inclusive = (bool) ($data['harga_termasuk_pajak'] ?? false);
         $diskonHeader = Money::round((string) ($data['diskon'] ?? '0'));
         $ongkir = Money::round((string) ($data['biaya_kirim'] ?? '0'));
@@ -200,7 +231,7 @@ class SalesInvoiceService
             'total' => $calc['total'], 'jatuh_tempo' => $jatuhTempo, 'payment_term_id' => $termId,
             'biaya_kirim' => $ongkir, 'harga_termasuk_pajak' => $inclusive, 'total_dibayar' => '0', 'sisa_tagihan' => '0',
             'status_pembayaran' => 'belum', 'memo' => $data['memo'] ?? null,
-        ], $lines];
+        ] + $refIds, $lines];
     }
 
     /** Baris Pengiriman yang masih bisa ditagih (GET sales-invoices/billable/{deliveryId}). */

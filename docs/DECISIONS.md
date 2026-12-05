@@ -106,3 +106,17 @@ Keputusan Anda: (1) berlaku mulai BULAN BERIKUTNYA setelah bulan tanggal dokumen
 8. Perubahan Aset atas aset lama baru boleh pada/ sesudah bulan pertama pembukuan (`change_before_books_start`); sisanya memakai aturan 7D-3b2. Void Perubahan memulihkan `susut_rebase_bulan` ke bulan_susut_awal + 1.
 9. Menutup celah 7D-3b2: field keuangan aset ditolak diubah (`asset_locked`) selama ada Perubahan Aset terposting, walau penyusutan sudah dibatalkan (sebelumnya penanda hitung ulang bisa tertimpa).
 10. BELUM: Disposisi aset lama. DisposalCalculator tidak ada di berkas yang saya terima, jadi tidak saya ubah. Lihat NEXT_SESSION.md.
+
+## B29 (Pengajuan Anggaran / RAB) - keputusan yang saya ambil, mohon dikonfirmasi
+1. Modul terpisah dari ApprovalService/Kotak Persetujuan: yang lama satu tingkat dan terikat posting/void jurnal (ALG-02); RAB dua tahap dan tidak membuat jurnal.
+2. Tahap dan role di `config/rab.php` (Akuntan lalu Owner = final). Hak memutuskan = nama role tahap, bukan hak RBAC; hak RBAC `pengajuan_anggaran` hanya mengatur buka/susun.
+3. Owner TIDAK bisa melompati tahap Akuntan bila perusahaan punya Akuntan aktif (berbeda dari ApprovalService yang mengizinkan Owner selalu memutuskan). Bila tidak ada Akuntan aktif, tahap itu dilewati otomatis agar tidak macet (`lewati_bila_role_kosong`).
+4. Mengikuti DECISIONS #4 (7B): tahap yang rolenya sama dengan pengaju dilewati. Owner yang mengajukan tetap ditinjau Akuntan; bila tidak ada Akuntan, RAB langsung disetujui dan diterapkan (tercatat di audit).
+5. Nomor RAB diberikan saat pertama kali diajukan (bukan saat draft) agar tanpa celah (ALG-01); mengajukan ulang tidak mengganti nomor.
+6. Penerapan: kunci `budgets` = (nama = judul RAB, tahun, akun, bulan). Baris yang sudah ada DIGANTI (bukan ditambah); nilai lama disimpan di `nominal_sebelumnya`.
+7. Akun yang boleh dianggarkan sama dengan menu Anggaran (pendapatan, HPP, beban, pendapatan/beban lain) tetapi wajib aktif dan bukan akun induk.
+8. RAB yang sudah disetujui tidak bisa diubah/dihapus; revisi dilakukan dengan RAB baru (judul dan tahun sama) sehingga nominal lama tercatat.
+9. BELUM dijalankan: seluruh kode ditulis tanpa PHP/MySQL di lingkungan penulis (hanya `php -l`). Jalankan tes di MySQL asli.
+10. (B29 step 2) Lampiran RAB memakai tabel `files` yang sudah ada + tabel penghubung; disimpan di disk privat, diunduh lewat route berhak akses. Terkunci bersama RAB saat diajukan (sama seperti isi RAB). Validasi jenis memakai `mimes` (bukan `extensions`, yang baru ada di Laravel 11) ditambah cek ekstensi di service.
+11. (B29 step 3) Monitor Anggaran: RAB menunggu hanya ditampilkan sebagai informasi ("Jika disetujui"), tidak dijumlahkan ke anggaran atau sisa pagu. Ambang status akun biaya 90% dan 100% adalah pilihan saya; ubah di `BudgetMonitorController::status()` bila kebijakan berbeda. Tidak ada subtotal gabungan karena pendapatan dan biaya tidak boleh dijumlahkan.
+12. (B29 step 4) PDF RAB: desain cetakan aktif dipakai bila ada; lanskap = matriks 12 bulan, potret = daftar (pilihan saya karena matriks 14 kolom tidak muat di potret). Tanda tangan default diturunkan dari jejak persetujuan, bukan dari label statis. RAB yang belum final selalu diberi pita status. Logo belum didukung.

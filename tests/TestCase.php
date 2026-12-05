@@ -17,6 +17,7 @@ abstract class TestCase extends BaseTestCase
 
         // Tes lama mengandaikan master Pajak/Syarat kosong; data bawaan diuji khusus di SeedTaxAndTermDefaultsTest.
         config(['tax_defaults.seed_on_company_created' => false]);
+        config(['plans.assign_default_on_create' => false]); // SA-2: tes lama mengandaikan perusahaan tanpa batas paket; tes SA-2 menyalakannya
 
         if (! self::$mesinDbSudahDicek) {
             $this->pastikanMySqlAsli();

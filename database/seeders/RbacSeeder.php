@@ -10,7 +10,8 @@ class RbacSeeder extends Seeder
 {
     public function run(): void
     {
-        $cfg = config('rbac');
+        // SA-8: konfigurasi efektif = config/rbac.php + override dari Super Admin, supaya menjalankan ulang seeder tidak membatalkan perubahan
+        $cfg = app(\App\Services\Platform\Templates\RbacTemplate::class)->effectiveConfig(true);
         $now = now();
 
         // 1. Katalog permission

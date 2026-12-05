@@ -204,7 +204,8 @@ class SalesInvoiceTest extends TestCase
 
     public function test_jatuh_tempo_dari_syarat_pembayaran_dan_baris_jasa_tanpa_stok(): void
     {
-        $term = (int) DB::table('payment_terms')->insertGetId(['company_id' => $this->co->id, 'nama' => 'Net 30', 'jumlah_hari' => 30, 'diskon_persen' => 0, 'is_aktif' => true, 'created_at' => now(), 'updated_at' => now()]);
+        $term = (int) (DB::table('payment_terms')->where(['company_id' => $this->co->id, 'nama' => 'Net 30'])->value('id') // sudah disemai bawaan perusahaan
+            ?: DB::table('payment_terms')->insertGetId(['company_id' => $this->co->id, 'nama' => 'Net 30', 'jumlah_hari' => 30, 'diskon_persen' => 0, 'is_aktif' => true, 'created_at' => now(), 'updated_at' => now()]));
         $akunJasa = $this->acc('penjualan');
         $id = $this->invoice(['payment_term_id' => $term, 'lines' => [['account_id' => $akunJasa, 'deskripsi' => 'Jasa instalasi', 'qty' => '1', 'harga' => '500000', 'tax_code_id' => null]]]);
 

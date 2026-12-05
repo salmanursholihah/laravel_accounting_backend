@@ -51,6 +51,45 @@ final class PermissionChecker
         return true;
     }
 
+    /**
+     * ALG-13 "hanya miliknya" untuk daftar/lihat: id pengguna yang harus menjadi pembuat dokumen, atau null bila tidak ada
+     * pembatasan. Dipakai OwnDocumentScope sehingga SEMUA query model dokumen (daftar, lihat, ubah, hapus, posting) ikut
+     * terbatas, tanpa bergantung pada disiplin tiap controller. Tanpa keanggotaan aktif (job/sistem) tidak ada pembatasan;
+     * pembatasan tidak pernah melonggarkan hak: akses tetap ditolak oleh cek hak biasa bila hak tidak ada.
+     */
+    public function ownerRestriction(string $fitur, string $aksi = 'view'): ?int
+    {
+        $membership = $this->current->membership();
+        if (! $membership || $membership->status !== 'active') {
+            return null;
+        }
+
+        $grant = $this->grantsOfRole((int) $membership->role_id)[$fitur . ':' . $aksi] ?? null;
+
+        return ($grant && $grant->hanya_miliknya) ? (int) $membership->user_id : null;
+    }
+
+    /**
+     * Cek per-dokumen untuk rute ber-{id} (dipanggil middleware feature/feature.web). Hanya berbiaya satu query bila hak
+     * bertanda hanya_miliknya. Dokumen tidak ketemu = lolos (controller yang menjawab 404). Aksi "create" tidak punya dokumen.
+     */
+    public function canOnDocumentId(User $user, string $fitur, string $aksi, mixed $id): bool
+    {
+        $model = OwnDocumentRegistry::modelFor($fitur);
+        if ($model === null || $aksi === 'create' || ! is_numeric($id)) {
+            return true;
+        }
+
+        $grant = $this->grant($user, $fitur, $aksi);
+        if (! $grant || ! $grant->hanya_miliknya) {
+            return true;
+        }
+
+        $doc = $model::query()->find((int) $id);
+
+        return $doc === null || (int) $doc->getAttribute('created_by') === (int) $user->getKey();
+    }
+
     /** Nilai batas (mis. batas diskon persen) untuk hak tertentu; null = tanpa batas atau tidak punya hak. */
     public function limit(User $user, string $fitur, string $aksi): ?float
     {

@@ -17,7 +17,7 @@ class EnsureWebAuthenticated
     {
         $user = Auth::guard('web')->user();
 
-        if ($user && $user->status !== 'active') {
+        if ($user && ($user->status !== 'active' || $user->is_admin_platform || \App\Services\SuperAdmin\SessionRevocation::revoked($user, $request->session()))) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

@@ -86,7 +86,7 @@ class AgingReportTest extends TestCase
         return $this->mkInsert('journals', [
             'nomor' => 'T/' . (++$this->seq), 'tanggal' => $tanggal, 'period_id' => $periodId,
             'tipe' => $reversedOf ? 'reversal' : 'auto', 'reversed_of_id' => $reversedOf,
-            'total_debit' => '0', 'total_kredit' => '0', 'created_by' => $this->owner->id,
+            'total_debit' => '1', 'total_kredit' => '1', 'created_by' => $this->owner->id,
         ]);
     }
 

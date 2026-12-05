@@ -39,6 +39,10 @@ class RouteServiceProvider extends ServiceProvider
 
             Route::middleware('web')
                 ->group(base_path('routes/web.php'));
+
+            // Super Admin Platform (/platform/*), terpisah dari /panel
+            Route::middleware('web')
+                ->group(base_path('routes/superadmin.php'));
         });
     }
 }

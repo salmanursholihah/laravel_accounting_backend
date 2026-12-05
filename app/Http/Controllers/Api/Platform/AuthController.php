@@ -27,6 +27,15 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['email' => 'Email atau kata sandi salah.']);
         }
 
+        // SA-1: Super Admin hanya lewat /platform; perusahaan ditangguhkan/ditutup ditolak
+        /** @var User $found */
+        if ($found->is_admin_platform) {
+            throw ValidationException::withMessages(['email' => 'Email atau kata sandi salah.']);
+        }
+        if ($blocked = \App\Services\SuperAdmin\LoginGate::companyBlockMessage($found)) {
+            throw ValidationException::withMessages(['email' => $blocked]);
+        }
+
         // Batch 6: login API belum punya langkah kode 2FA, jadi akun ber-2FA tidak boleh lolos hanya dengan kata sandi.
         // Mereka masuk lewat panel web (/panel/masuk), atau matikan 2FA di /panel/keamanan.
         /** @var User $found */

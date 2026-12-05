@@ -146,13 +146,22 @@ class BankReconciliationTest extends TestCase
         $rec = $this->svc()->create($this->koranOktober(), $this->owner);
         $f = $this->svc()->figures($rec);
 
+        // sebelum pencocokan: seluruh 3 baris buku masih beredar (+5jt -2jt -1jt = 2jt)
         $this->assertSame('berjalan', $f['status']);
         $this->assertMoney('2850000', $f['saldo_koran']);
+        $this->assertMoney('2000000', $f['saldo_buku']);
+        $this->assertMoney('2000000', $f['transaksi_beredar']);
+        $this->assertSame(3, $f['baris_koran_belum_cocok']);
+        $this->assertFalse($f['bisa_selesai']);
+
+        // setelah dua pasangan dicocokkan, tinggal -1jt beredar dan biaya admin -150rb belum tercatat di buku
+        $this->svc()->autoMatch($rec->id, null, $this->owner);
+        $f = $this->svc()->figures($rec->refresh());
         $this->assertMoney('2000000', $f['saldo_buku']);
         $this->assertMoney('-1000000', $f['transaksi_beredar']);
         $this->assertMoney('3000000', $f['saldo_buku_disesuaikan']);
         $this->assertMoney('-150000', $f['selisih']);
-        $this->assertSame(3, $f['baris_koran_belum_cocok']);
+        $this->assertSame(1, $f['baris_koran_belum_cocok']);
         $this->assertFalse($f['bisa_selesai']);
         $this->assertMoney('-150000', DB::table('bank_reconciliations')->where('id', $rec->id)->value('selisih')); // tersimpan
     }

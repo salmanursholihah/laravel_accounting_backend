@@ -34,6 +34,7 @@
                 $v = $d->{$col} ?? null;
                 if ($v === null || $v === '') { $text = '—'; }
                 elseif ($type === 'date') { $text = \Carbon\Carbon::parse($v)->format('d/m/Y'); }
+                elseif (str_starts_with($type, 'ref:')) { $text = ($refs[substr($type, 4)] ?? [])[(int) $v] ?? '#' . $v; }
                 elseif ($type === 'money') { $text = $rp($v); }
                 elseif ($type === 'koreksi') { $text = $koreksi[$v] ?? $v; }
                 elseif ($col === 'status_pembayaran' || $col === 'status_faktur') { $text = $bayar[$v] ?? $v; }

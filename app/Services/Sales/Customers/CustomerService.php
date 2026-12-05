@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
  */
 class CustomerService
 {
-    private const CONTACT = ['kode', 'nama', 'alamat', 'kota', 'telepon', 'email', 'npwp'];
+    private const CONTACT = ['kode', 'nama', 'alamat', 'kota', 'telepon', 'email', 'npwp', 'nik', 'nama_kontak', 'ponsel'];
     private const EXT = ['customer_category_id', 'limit_kredit', 'payment_term_id', 'level_harga', 'salesperson_id', 'akun_piutang_override_id'];
 
     public function __construct(private AuditLogger $audit, private CurrentCompany $current)
@@ -139,7 +139,7 @@ class CustomerService
         return [
             'id' => (int) $c->getKey(), 'contact_id' => (int) $c->contact_id,
             'kode' => $k->kode, 'nama' => $k->nama, 'alamat' => $k->alamat, 'kota' => $k->kota, 'telepon' => $k->telepon,
-            'email' => $k->email, 'npwp' => $k->npwp, 'is_aktif' => (bool) $k->is_aktif,
+            'email' => $k->email, 'npwp' => $k->npwp, 'nik' => $k->nik ?? null, 'nama_kontak' => $k->nama_kontak ?? null, 'ponsel' => $k->ponsel ?? null, 'is_aktif' => (bool) $k->is_aktif,
             'customer_category_id' => $c->customer_category_id, 'limit_kredit' => (string) $c->limit_kredit,
             'payment_term_id' => $c->payment_term_id, 'level_harga' => (int) $c->level_harga,
             'salesperson_id' => $c->salesperson_id, 'akun_piutang_override_id' => $c->akun_piutang_override_id,

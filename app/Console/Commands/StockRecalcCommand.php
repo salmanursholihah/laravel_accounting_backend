@@ -25,7 +25,8 @@ class StockRecalcCommand extends Command
         foreach ($q->orderBy('id')->get() as $company) {
             $hasil = $current->runAs($company, fn () => app(StockRecalcService::class)->runPending());
             // cache SystemAccountService bersifat per-request dan tidak memuat company_id: bersihkan antar perusahaan
-            app()->forgetScopedInstances();
+            app(\App\Services\Accounting\ChartOfAccounts\SystemAccountService::class)->flush();
+            app(\App\Services\Platform\Access\PermissionChecker::class)->flush();
 
             if ($hasil['selesai'] || $hasil['gagal']) {
                 $this->line("{$company->nama}: {$hasil['selesai']} selesai, " . count($hasil['gagal']) . ' gagal');

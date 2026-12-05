@@ -30,6 +30,7 @@ class OrderFulfillmentService
             ->whereIn('o.status', ['open', 'partial'])
             ->whereNotNull('l.item_id')
             ->where('i.tipe', 'barang')
+            ->leftJoin('stock_reservations as rs', fn ($j) => $j->on('rs.sales_order_line_id', '=', 'l.id')->on('rs.company_id', '=', 'l.company_id'))
             ->where('l.qty_sisa', '>', 0);
 
         if (! empty($f['warehouse_id'])) {
@@ -47,7 +48,13 @@ class OrderFulfillmentService
         return $q->orderBy('o.tanggal')->orderBy('o.id')->orderBy('l.line_no')->limit(300)->get([
             'o.id as order_id', 'o.nomor', 'o.tanggal', 'o.tanggal_kirim_diminta', 'o.status', 'c.nama as pelanggan',
             'i.kode', 'i.nama as barang', 'w.nama as gudang',
-            'l.qty', 'l.qty_terpenuhi', 'l.qty_dikirim', 'l.qty_sisa', DB::raw('COALESCE(sb.qty_saldo, 0) as qty_stok'),
+            'l.id as line_id', 'l.qty', 'l.qty_terpenuhi', 'l.qty_dikirim', 'l.qty_sisa', DB::raw('COALESCE(sb.qty_saldo, 0) as qty_stok'),
+            DB::raw('COALESCE(LEAST(rs.qty, l.qty_sisa), 0) as qty_ditahan'),
+            DB::raw("(SELECT COALESCE(SUM(LEAST(r2.qty, GREATEST(l2.qty_sisa, 0))), 0) FROM stock_reservations r2
+                JOIN sales_orders_lines l2 ON l2.id = r2.sales_order_line_id AND l2.company_id = r2.company_id
+                JOIN sales_orders o2 ON o2.id = l2.sales_order_id AND o2.company_id = l2.company_id
+                WHERE r2.company_id = l.company_id AND r2.item_id = l.item_id AND r2.warehouse_id = l.warehouse_id
+                AND o2.status IN ('open', 'partial')) as qty_ditahan_total"),
         ]);
     }
 }

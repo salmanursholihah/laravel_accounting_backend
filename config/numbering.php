@@ -7,6 +7,7 @@ return [
 
     'types' => [
         'journal' => ['label' => 'Jurnal', 'prefix' => 'JU'],
+        'budget_request' => ['label' => 'Pengajuan Anggaran (RAB)', 'prefix' => 'RAB'],
         'expense' => ['label' => 'Pencatatan Beban', 'prefix' => 'EXP'],
         'payroll_run' => ['label' => 'Pencatatan Gaji', 'prefix' => 'PAY'],
         'cash_receipt' => ['label' => 'Penerimaan Kas/Bank', 'prefix' => 'KM'],

@@ -601,7 +601,11 @@ class CashBankTest extends TestCase
         $this->withHeaders($h)->postJson("/api/v1/documents/cash_receipt/{$id}/post")
             ->assertOk()->assertJsonPath('data.nomor', 'KM/2026/11/00001');
 
-        $this->withHeaders($h)->getJson("/api/v1/cash-receipts/{$id}")->assertOk()->assertJsonPath('data.status', 'posted');
+        $show = $this->withHeaders($h)->getJson("/api/v1/cash-receipts/{$id}");
+        if ($show->status() >= 500) { // tampilkan penyebab asli (APP_DEBUG di tes menyertakan pesan dan lokasi)
+            $this->fail('GET cash-receipts 500: ' . $show->json('exception') . ' | ' . $show->json('message') . ' @ ' . $show->json('file') . ':' . $show->json('line'));
+        }
+        $show->assertOk()->assertJsonPath('data.status', 'posted');
         $this->withHeaders($h)->getJson('/api/v1/cash-receipts?status=posted')->assertOk()->assertJsonCount(1, 'data');
         $this->withHeaders($h)->getJson("/api/v1/reports/bank-history/{$this->bca->id}?dari=2026-11-01&sampai=2026-11-30")
             ->assertOk()->assertJsonPath('data.saldo_akhir', '125000.0000');

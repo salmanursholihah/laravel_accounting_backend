@@ -136,7 +136,10 @@ class TaxCalculator
         }
 
         // 6. total, pembulatan
-        $dasar = Money::round(Money::sum($dasarLines));
+        // Jumlah dari dasar per baris yang SUDAH dibulatkan (sama dengan nilai yang dikreditkan jurnal per baris).
+        // Membulatkan jumlah mentah (sum lalu round) bisa selisih 0,0001 per baris pada harga termasuk pajak,
+        // sehingga jurnal dianggap tidak seimbang.
+        $dasar = Money::round(Money::sum(array_map(fn ($d) => Money::round($d), $dasarLines)));
         $totalPajak = Money::round(Money::sum(array_column($pajak, 'pajak')));
         $ongkir = Money::round((string) ($doc['ongkir'] ?? '0'));
 

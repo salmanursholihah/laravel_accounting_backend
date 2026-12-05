@@ -9,6 +9,8 @@ use App\Services\Accounting\Ledger\JournalService;
 use App\Services\Accounting\Numbering\NumberingService;
 use App\Services\Accounting\Periods\PeriodService;
 use App\Services\Accounting\Tax\TaxCalculator;
+use App\Models\ApprovalRule;
+use App\Services\Accounting\Approval\ApprovalService;
 use App\Services\Platform\Access\PermissionChecker;
 use App\Services\Platform\Audit\AuditLogger;
 use App\Services\Platform\Tenancy\CurrentCompany;
@@ -61,6 +63,13 @@ class PostingOrchestrator
             throw PostingException::forbidden($h->feature(), 'post');
         }
         $this->assertPostableStatus($h->status($preview), $approved);
+        // Gerbang approval di satu tempat (bukan hanya di controller): jalur mana pun yang memanggil orkestrator, termasuk
+        // webhook, job, atau controller baru, tidak bisa melewati aturan. Alur approval sendiri memanggil dengan $approved = true.
+        if (! $approved && $h->status($preview) === 'draft'
+            && app(ApprovalService::class)->requirementFor($docType, $preview, $user, ApprovalRule::AKSI_POST)) {
+            throw PostingException::approvalRequired($docType, ApprovalRule::AKSI_POST);
+        }
+        app(\App\Services\Platform\Plans\QuotaService::class)->assertCanPost($this->current->id()); // SA-2: kuota transaksi per bulan
         $this->periods->assertPostable($h->tanggal($preview));
         $h->validate($preview, $user);
 
@@ -106,7 +115,7 @@ class PostingOrchestrator
         }, self::DEADLOCK_RETRIES);
     }
 
-    public function void(string $docType, int $docId, string $reason, User $user): void
+    public function void(string $docType, int $docId, string $reason, User $user, bool $approved = false): void
     {
         $reason = trim($reason);
         $h = $this->handlers->get($docType);
@@ -117,6 +126,10 @@ class PostingOrchestrator
         }
         if ($reason === '') {
             throw PostingException::reasonRequired();
+        }
+        if (! $approved && $h->status($preview) === 'posted'
+            && app(ApprovalService::class)->requirementFor($docType, $preview, $user, ApprovalRule::AKSI_VOID)) {
+            throw PostingException::approvalRequired($docType, ApprovalRule::AKSI_VOID);
         }
 
         DB::transaction(function () use ($h, $docType, $docId, $reason, $user) {

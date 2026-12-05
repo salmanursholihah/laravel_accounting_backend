@@ -3,13 +3,16 @@
     rail ikon di kiri, panel fitur yang terbuka dari rail, top bar berisi pencarian fitur.
     Section: title (judul halaman), content. Variabel bersama dari middleware company.web: $activeCompany, $activeRole.
 --}}
+@php $brand = \App\Services\Platform\Branding\PlatformBranding::get(); @endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Beranda') - Kasira</title>
+    <title>@yield('title', 'Beranda') - {{ $brand['nama'] }}</title>
     @include('layouts.partials.styles')
+    @include('layouts.partials.styles-kasira')
+    @include('layouts.partials.branding')
     @stack('styles')
 </head>
 <body>
@@ -41,6 +44,7 @@
             </div>
         </header>
         <main class="page">
+            @include('layouts.partials.platform-banner')
             @include('layouts.partials.alerts')
             @yield('content')
         </main>

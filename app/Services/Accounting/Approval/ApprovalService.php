@@ -134,7 +134,7 @@ class ApprovalService
             if ($req->aksi === ApprovalRule::AKSI_POST) {
                 $this->orchestrator->post($req->doc_type, (int) $req->doc_id, $user, true);
             } else {
-                $this->orchestrator->void($req->doc_type, (int) $req->doc_id, (string) $req->alasan_void, $user);
+                $this->orchestrator->void($req->doc_type, (int) $req->doc_id, (string) $req->alasan_void, $user, true);
             }
 
             $this->close($req, ApprovalRequest::APPROVED, $user);
@@ -300,7 +300,11 @@ class ApprovalService
             return;
         }
         $h = $this->handlers->get($req->doc_type);
-        $doc = $h->find((int) $req->doc_id, true);
+        try {
+            $doc = $h->find((int) $req->doc_id, true);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException|PostingException) {
+            return; // dokumen sudah tidak ada: pengajuan tetap boleh ditutup
+        }
         if ($h->status($doc) === 'pending_approval') {
             $this->setDocStatus($doc, 'draft');
         }

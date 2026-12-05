@@ -211,7 +211,7 @@ class PaymentTermWebTest extends TestCase
     {
         $c = $this->company();
         $t = $this->term($c, 'Net 30');
-        $gudang = $this->member($c, 'Gudang');   // perusahaan = V (lihat saja)
+        $gudang = $this->member($c, 'Purchasing');   // perusahaan = V (lihat saja); Gudang memang tanpa Syarat Pembayaran
 
         $this->as($gudang, $c)->get(self::BASE)->assertOk()->assertDontSee('+ Tambah');
         $this->as($gudang, $c)->get(self::BASE . '/baru')->assertForbidden();

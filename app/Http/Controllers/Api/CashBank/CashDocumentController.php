@@ -67,8 +67,10 @@ class CashDocumentController extends Controller
         ]);
     }
 
-    public function show(string $doc, int $id): JsonResponse
+    public function show(Request $request): JsonResponse
     {
+        [$doc, $id] = $this->routeDoc($request);
+
         return response()->json(['data' => $this->present($doc, $this->service($doc)->find($id), true)]);
     }
 
@@ -80,19 +82,27 @@ class CashDocumentController extends Controller
         return response()->json(['data' => $this->present($doc, $service->create($data, $request->user()), true)], 201);
     }
 
-    public function update(Request $request, string $doc, int $id): JsonResponse
+    public function update(Request $request): JsonResponse
     {
+        [$doc, $id] = $this->routeDoc($request);
         $service = $this->service($doc);
         $data = $request->validate($service->rules());
 
         return response()->json(['data' => $this->present($doc, $service->update($id, $data, $request->user()), true)]);
     }
 
-    public function destroy(Request $request, string $doc, int $id): JsonResponse
+    public function destroy(Request $request): JsonResponse
     {
+        [$doc, $id] = $this->routeDoc($request);
         $this->service($doc)->delete($id, $request->user());
 
         return response()->json(null, 204);
+    }
+
+    /** Parameter rute dibaca berdasarkan nama: Laravel memanggil method secara posisional, dan 'doc' (default rute) datang setelah {id}. */
+    private function routeDoc(Request $request): array
+    {
+        return [(string) $request->route('doc'), (int) $request->route('id')];
     }
 
     private function service(string $doc): LineDocumentService|BankTransferService
@@ -106,10 +116,10 @@ class CashDocumentController extends Controller
     {
         $base = [
             'id' => (int) $d->id, 'public_id' => $d->public_id, 'nomor' => $d->nomor,
-            'tanggal' => $d->tanggal->toDateString(), 'status' => $d->status, 'memo' => $d->memo,
+            'tanggal' => \Illuminate\Support\Carbon::parse($d->tanggal)->toDateString(), 'status' => $d->status, 'memo' => $d->memo,
             'journal_id' => $d->journal_id, 'version' => (int) $d->version,
-            'diposting_pada' => $d->diposting_pada?->toIso8601String(),
-            'void_pada' => $d->void_pada?->toIso8601String(), 'alasan_void' => $d->alasan_void,
+            'diposting_pada' => $d->diposting_pada ? \Illuminate\Support\Carbon::parse($d->diposting_pada)->toIso8601String() : null,
+            'void_pada' => $d->void_pada ? \Illuminate\Support\Carbon::parse($d->void_pada)->toIso8601String() : null, 'alasan_void' => $d->alasan_void,
         ];
 
         if ($doc === 'bank_transfer') {

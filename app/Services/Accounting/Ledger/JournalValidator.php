@@ -92,6 +92,10 @@ class JournalValidator
             $raw = rtrim(rtrim(number_format($raw, 6, '.', ''), '0'), '.');
         }
         $s = (string) $raw;
+        // Money::add/sub berskala 10 digit: buang nol di belakang digit ke-4 (nol saja; sisa nilai bukan nol tetap ditolak).
+        if (preg_match('/^(\d+\.\d{4})0+$/', $s, $m)) {
+            $s = $m[1];
+        }
         if (! preg_match(self::AMOUNT, $s)) {
             throw JournalException::invalidAmount($line, $field);
         }

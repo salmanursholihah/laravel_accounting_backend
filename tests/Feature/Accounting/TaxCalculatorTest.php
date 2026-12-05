@@ -214,4 +214,57 @@ class TaxCalculatorTest extends TestCase
         $this->assertSame('0.0000', Money::round('-0.00004'));
         $this->assertSame('1.0001', Money::round('1.00005'));
     }
+
+    /**
+     * Regresi A1: harga termasuk pajak dengan banyak baris. Jurnal mengkredit DPP per baris (4 desimal) + pajak + ongkir
+     * + pembulatan dan mendebit total; keduanya harus sama persis. Sebelumnya "dasar" dokumen dibulatkan dari jumlah
+     * mentah, sehingga selisih 0,0001 membuat jurnal ditolak sebagai tidak seimbang.
+     */
+    public function test_harga_termasuk_pajak_banyak_baris_selalu_seimbang_dengan_jurnal(): void
+    {
+        $c = $this->company();
+        $this->withTax($c, function (TaxCalculator $calc) {
+            mt_srand(20261130); // deterministik
+            $diperiksa = 0;
+            for ($k = 0; $k < 300; $k++) {
+                $lines = [];
+                for ($i = 0, $n = mt_rand(2, 6); $i < $n; $i++) {
+                    $lines[] = [
+                        'qty' => (string) mt_rand(1, 20), 'harga' => (string) mt_rand(1000, 500000),
+                        'diskon_persen' => (string) (mt_rand(0, 1) ? 0 : mt_rand(1, 30)), 'tax_code_id' => $this->id['p11'],
+                    ];
+                }
+                $doc = ['tanggal' => '2026-11-17', 'harga_termasuk_pajak' => true, 'ongkir' => (string) (mt_rand(0, 1) ? 0 : mt_rand(1000, 20000)), 'lines' => $lines];
+                if (mt_rand(0, 3) === 0) {
+                    $doc['diskon_header'] = (string) mt_rand(1000, 50000);
+                }
+
+                $r = $calc->calculate($doc);
+
+                $kredit = Money::sum(array_column($r['lines'], 'dasar'));
+                $kredit = Money::add(Money::add(Money::add($kredit, $r['total_pajak']), $r['ongkir']), $r['pembulatan']);
+                $this->assertSame(0, Money::cmp($r['total'], $kredit), 'Jurnal tidak seimbang: ' . json_encode($doc));
+                $this->assertTrue(Money::cmp(Money::sub($r['dasar'], Money::sum(array_column($r['lines'], 'dasar'))), '0') === 0);
+                $this->assertTrue(Money::cmp(ltrim($r['pembulatan'], '-'), '1') <= 0, 'Pembulatan melebihi Rp 1: ' . $r['pembulatan']);
+                $diperiksa++;
+            }
+            $this->assertSame(300, $diperiksa);
+        });
+    }
+
+    public function test_harga_termasuk_pajak_dua_baris_kasus_tetap(): void
+    {
+        $c = $this->company();
+        $r = $this->withTax($c, fn (TaxCalculator $calc) => $calc->calculate([
+            'tanggal' => '2026-11-17', 'harga_termasuk_pajak' => true,
+            'lines' => [
+                ['qty' => '1', 'harga' => '33333', 'tax_code_id' => $this->id['p11']],
+                ['qty' => '1', 'harga' => '33333', 'tax_code_id' => $this->id['p11']],
+            ],
+        ]));
+
+        $this->assertSame('66666.0000', $r['total']);
+        $kredit = Money::add(Money::add(Money::sum(array_column($r['lines'], 'dasar')), $r['total_pajak']), $r['pembulatan']);
+        $this->assertSame(0, Money::cmp($r['total'], $kredit));
+    }
 }

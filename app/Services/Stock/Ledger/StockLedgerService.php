@@ -42,6 +42,15 @@ class StockLedgerService implements StockMovementApplier
         return DB::transaction(fn () => $this->applyAll($sourceType, $sourceId, $tanggal, $movements));
     }
 
+    private function reservedByOthers(string $sourceType, int $sourceId, int $itemId, int $warehouseId): string
+    {
+        $orderId = $sourceType === 'sales_delivery'
+            ? DB::table('sales_deliveries')->where('company_id', $this->current->id())->where('id', $sourceId)->value('sales_order_id')
+            : null;
+
+        return app(\App\Services\Stock\Reservations\StockReservationService::class)->reservedByOthers($itemId, $warehouseId, $orderId ? (int) $orderId : null);
+    }
+
     private function applyAll(string $sourceType, int $sourceId, string $tanggal, array $movements): StockMovementResult
     {
         if ($movements === []) {
@@ -65,8 +74,12 @@ class StockLedgerService implements StockMovementApplier
             if ($m['arah'] === 'in') {
                 [$harga, $nilai, $newQty, $newNilai, $newHpp] = $this->computeIn($bal, $m, $item);
             } else {
-                if (! $allowNegative && Money::cmp($bal->qty_saldo, $m['qty']) < 0) {
-                    throw StockException::insufficient($item->kode, $wh->kode, Money::round($bal->qty_saldo), $m['qty']);
+                if (! $allowNegative) {
+                    // Stok yang ditahan Pesanan Penjualan lain tidak boleh terpakai (pengiriman pesanan itu sendiri boleh memakai tahanannya).
+                    $tersedia = Money::sub($bal->qty_saldo, $this->reservedByOthers($sourceType, $sourceId, (int) $m['item_id'], (int) $m['warehouse_id']));
+                    if (Money::cmp($tersedia, $m['qty']) < 0) {
+                        throw StockException::insufficient($item->kode, $wh->kode, Money::round($tersedia), $m['qty']);
+                    }
                 }
                 [$harga, $nilai, $newQty, $newNilai, $newHpp] = $this->computeOut($bal, $m);
             }

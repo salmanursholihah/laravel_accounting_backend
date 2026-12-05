@@ -59,9 +59,10 @@ final class TradeDocScreens
                 'fields' => [
                     ['name' => 'tanggal_kirim_diminta', 'label' => 'Tanggal kirim diminta', 'type' => 'date'],
                     ['name' => 'payment_term_id', 'label' => 'Syarat pembayaran', 'type' => 'select', 'options' => 'terms', 'placeholder' => '— Ikut pelanggan —'],
+                    ['name' => 'salesperson_id', 'label' => 'Penjual (salesperson)', 'type' => 'select', 'options' => 'salespeople', 'placeholder' => '— Ikut pelanggan —'],
                     ['name' => 'diskon', 'label' => 'Diskon header (Rp)', 'type' => 'number'],
                 ],
-                'show_extra' => [['tanggal_kirim_diminta', 'Kirim diminta', 'date']],
+                'show_extra' => [['tanggal_kirim_diminta', 'Kirim diminta', 'date'], ['salesperson_id', 'Penjual', 'ref:salespeople']],
             ],
             'sales_delivery' => [
                 'prefix' => 'penjualan/pengiriman-pesanan', 'fitur' => 'pengiriman_pesanan', 'judul' => 'Pengiriman Pesanan', 'side' => 'sales',
@@ -86,11 +87,16 @@ final class TradeDocScreens
                 'service' => SalesInvoiceService::class, 'model' => SalesInvoice::class,
                 'fields' => [
                     ['name' => 'payment_term_id', 'label' => 'Syarat pembayaran', 'type' => 'select', 'options' => 'terms', 'placeholder' => '— Ikut pelanggan —'],
+                    ['name' => 'jatuh_tempo', 'label' => 'Jatuh tempo (manual)', 'type' => 'date', 'hint' => 'Kosongkan agar dihitung dari syarat pembayaran.'],
+                    ['name' => 'salesperson_id', 'label' => 'Penjual (salesperson)', 'type' => 'select', 'options' => 'salespeople', 'placeholder' => '— Ikut pelanggan —'],
+                    ['name' => 'sales_category_id', 'label' => 'Kategori penjualan', 'type' => 'select', 'options' => 'salescats', 'placeholder' => '— Tanpa kategori —'],
+                    ['name' => 'shipping_method_id', 'label' => 'Pengiriman', 'type' => 'select', 'options' => 'shipping', 'placeholder' => '— Tanpa metode —'],
+                    ['name' => 'fob_id', 'label' => 'FOB', 'type' => 'select', 'options' => 'fobs', 'placeholder' => '— Tanpa FOB —'],
                     ['name' => 'diskon', 'label' => 'Diskon header (Rp)', 'type' => 'number'],
                     ['name' => 'biaya_kirim', 'label' => 'Biaya kirim (Rp)', 'type' => 'number'],
                     ['name' => 'harga_termasuk_pajak', 'label' => 'Harga sudah termasuk pajak', 'type' => 'checkbox'],
                 ],
-                'show_extra' => [['jatuh_tempo', 'Jatuh tempo', 'date'], ['total_dibayar', 'Sudah dibayar', 'money'], ['sisa_tagihan', 'Sisa tagihan', 'money'], ['status_pembayaran', 'Status pembayaran', 'text']],
+                'show_extra' => [['jatuh_tempo', 'Jatuh tempo', 'date'], ['payment_term_id', 'Syarat pembayaran', 'ref:terms'], ['salesperson_id', 'Penjual', 'ref:salespeople'], ['sales_category_id', 'Kategori penjualan', 'ref:salescats'], ['shipping_method_id', 'Pengiriman', 'ref:shipping'], ['fob_id', 'FOB', 'ref:fobs'], ['total_dibayar', 'Sudah dibayar', 'money'], ['sisa_tagihan', 'Sisa tagihan', 'money'], ['status_pembayaran', 'Status pembayaran', 'text']],
             ],
             'sales_return' => [
                 'prefix' => 'penjualan/retur', 'fitur' => 'retur_penjualan', 'judul' => 'Retur Penjualan', 'side' => 'sales',

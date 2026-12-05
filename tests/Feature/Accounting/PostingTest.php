@@ -293,6 +293,7 @@ class PostingTest extends TestCase
     public function test_void_membalik_jurnal_stok_dan_memulihkan_sumber(): void
     {
         $doc = $this->newDoc(['ada_stok' => true]);
+        $this->stock->nilaiKeluar = '6000000'; // tanpa nilai keluar jurnal HPP tidak terbit (hanya 1 jurnal asli)
         $r = $this->orch()->post('sales_invoice', 501, $this->owner);
 
         $this->orch()->void('sales_invoice', 501, 'Salah input', $this->owner);

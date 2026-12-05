@@ -41,7 +41,7 @@ class SeedTaxAndTermDefaults
     {
         $created = 0;
 
-        foreach (config('tax_defaults.tax_codes', []) as $def) {
+        foreach (\App\Services\Platform\Templates\TemplateRepository::cfg('tax_defaults.tax_codes', []) as $def) {
             $jual = isset($def['akun_penjualan']) ? $this->accounts->resolve($def['akun_penjualan'])->getKey() : null;
             $beli = isset($def['akun_pembelian']) ? $this->accounts->resolve($def['akun_pembelian'])->getKey() : null;
 
@@ -74,7 +74,7 @@ class SeedTaxAndTermDefaults
     {
         $created = 0;
 
-        foreach (config('tax_defaults.payment_terms', []) as $def) {
+        foreach (\App\Services\Platform\Templates\TemplateRepository::cfg('tax_defaults.payment_terms', []) as $def) {
             if (PaymentTerm::query()->where('nama', $def['nama'])->exists()) {
                 continue;
             }

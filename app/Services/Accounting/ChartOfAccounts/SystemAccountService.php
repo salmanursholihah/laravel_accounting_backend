@@ -53,6 +53,12 @@ class SystemAccountService
         $this->audit->log('system_account', null, 'map', ['kunci_akun' => $key, 'account_id' => $before], ['kunci_akun' => $key, 'account_id' => $accountId], null, null, $userId);
     }
 
+    /** Kosongkan cache (dipakai antar perusahaan di command dan tes). */
+    public function flush(): void
+    {
+        $this->cache = [];
+    }
+
     /** Akun untuk kunci tertentu pada perusahaan aktif. Lempar SystemAccountMissing bila belum dipetakan. */
     public function resolve(string $key): Account
     {

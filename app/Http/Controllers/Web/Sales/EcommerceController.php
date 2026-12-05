@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Sales;
 
 use App\Http\Controllers\Controller;
 use App\Services\Integration\Ecommerce\EcommerceStoreService;
+use App\Services\Platform\Plans\QuotaService;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use App\Support\Web\ResolvesAbilities;
 use DomainException;
@@ -94,6 +95,8 @@ class EcommerceController extends Controller
     {
         $d = $request->validate(['connection_id' => ['required', 'integer'], 'berkas' => ['required', 'file', 'max:2048', 'mimes:csv,txt']]);
         try {
+            // SA-11: batas ukuran berkas paket (QuotaException turunan DomainException, ditangkap di bawah)
+            app(QuotaService::class)->assertFileSize($this->current->id(), (int) $request->file('berkas')->getSize());
             $conn = $this->service->connection((int) $d['connection_id']);
             if ($conn->status !== 'aktif') {
                 throw new DomainException('Koneksi toko nonaktif.');

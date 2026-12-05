@@ -140,9 +140,9 @@ class NumberingService
         }
 
         DB::table('number_sequences')->insertOrIgnore($where + [
-            'prefix' => config("numbering.types.{$docType}.prefix"),
-            'format' => config('numbering.default_format'),
-            'reset' => config('numbering.default_reset'),
+            'prefix' => \App\Services\Platform\Templates\TemplateRepository::cfg("numbering.types.{$docType}.prefix"),
+            'format' => \App\Services\Platform\Templates\TemplateRepository::cfg('numbering.default_format'),
+            'reset' => \App\Services\Platform\Templates\TemplateRepository::cfg('numbering.default_reset'),
             'nomor_berikut' => 1,
             'updated_at' => now(),
         ]);

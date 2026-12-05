@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Web\CashBank;
 
 use App\Exceptions\CashBankException;
+use App\Exceptions\QuotaException;
 use App\Http\Controllers\Controller;
 use App\Services\CashBank\Statements\BankStatementService;
 use App\Services\Platform\Access\PermissionChecker;
+use App\Services\Platform\Plans\QuotaService;
 use App\Services\Platform\Tenancy\CurrentCompany;
 use App\Support\Web\StatementImport;
 use Illuminate\Http\RedirectResponse;
@@ -49,6 +51,15 @@ class BankStatementController extends Controller
             'saldo_awal' => ['required', 'regex:/^-?\d{1,15}(\.\d{1,4})?$/'], 'saldo_akhir' => ['required', 'regex:/^-?\d{1,15}(\.\d{1,4})?$/'],
             'berkas' => ['nullable', 'file', 'max:2048'], 'tempel' => ['nullable', 'string', 'max:500000'],
         ], [], ['bank_account_id' => 'rekening', 'periode_mulai' => 'periode mulai', 'periode_selesai' => 'periode selesai', 'saldo_awal' => 'saldo awal', 'saldo_akhir' => 'saldo akhir', 'berkas' => 'berkas']);
+
+        // SA-11: batas ukuran berkas paket (berkas unggahan maupun teks tempelan)
+        if ($request->file('berkas') || ! empty($d['tempel'])) {
+            try {
+                app(QuotaService::class)->assertFileSize(app(CurrentCompany::class)->id(), $request->file('berkas') ? (int) $request->file('berkas')->getSize() : strlen((string) $d['tempel']));
+            } catch (QuotaException $e) {
+                return back()->withInput()->withErrors(['berkas' => $e->getMessage()]);
+            }
+        }
 
         $content = $request->file('berkas') ? (string) file_get_contents($request->file('berkas')->getRealPath()) : (string) ($d['tempel'] ?? '');
         if (trim($content) === '') {

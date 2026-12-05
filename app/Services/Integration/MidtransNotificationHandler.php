@@ -58,7 +58,12 @@ class MidtransNotificationHandler
         }
 
         $company = Company::query()->findOrFail($companyId);
-        $result = $this->current->runAs($company, fn () => $this->apply($companyId, $p, $status));
+        // Penerimaan diposting atas nama pembuat link pembayaran: keanggotaan aktifnya dipasang agar cek hak posting
+        // tidak menolak (tanpa membership, PermissionChecker::grant() selalu null). Hak role-nya tetap berlaku.
+        $creatorId = DB::table('payment_gateway_transactions')->where('company_id', $companyId)->where('provider', 'midtrans')
+            ->where('order_id', (string) ($p['order_id'] ?? ''))->value('created_by');
+        $actor = $creatorId ? User::query()->find($creatorId) : null;
+        $result = $this->current->runAs($company, fn () => $this->apply($companyId, $p, $status), $actor);
         if ($eventId) {
             DB::table('webhook_events')->where('id', $eventId)->update(['status_proses' => $result === 'gagal' ? 'failed' : 'done', 'diproses_pada' => now()]);
         }

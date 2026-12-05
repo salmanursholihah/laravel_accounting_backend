@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\Auth\LoginRequest;
 use App\Models\User;
 use App\Services\Platform\Audit\AuditLogger;
+use App\Services\SuperAdmin\LoginGate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -41,6 +42,15 @@ class LoginController extends Controller
         }
 
         /** @var User $user */
+        // SA-1: akun Super Admin hanya untuk /platform (pesan sama agar tidak membocorkan jenis akun)
+        if ($user->is_admin_platform) {
+            throw ValidationException::withMessages(['email' => 'Email atau kata sandi salah.']);
+        }
+        // SA-1: semua perusahaan pengguna ditangguhkan/ditutup -> tolak dengan pesan jelas
+        if ($blocked = LoginGate::companyBlockMessage($user)) {
+            throw ValidationException::withMessages(['email' => $blocked]);
+        }
+
         if ($user->hasTwoFactorEnabled()) {
             $request->session()->regenerate();
             $request->session()->put(TwoFactorChallengeController::SESSION_KEY, [

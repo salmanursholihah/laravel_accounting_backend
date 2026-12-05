@@ -33,7 +33,8 @@ class RecurringRunCommand extends Command
 
                 return $out;
             });
-            app()->forgetScopedInstances();
+            app(\App\Services\Accounting\ChartOfAccounts\SystemAccountService::class)->flush();
+            app(\App\Services\Platform\Access\PermissionChecker::class)->flush();
 
             foreach ($hasil as $nama => $runs) {
                 foreach ($runs as $r) {

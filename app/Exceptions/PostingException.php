@@ -27,6 +27,11 @@ class PostingException extends DomainException
         return new self('Anda tidak punya hak untuk aksi ini pada dokumen tersebut.', 'forbidden', ['fitur' => $fitur, 'aksi' => $aksi], 403);
     }
 
+    public static function approvalRequired(string $docType, string $aksi): self
+    {
+        return new self('Dokumen ini memerlukan persetujuan sebelum diproses. Ajukan lewat alur persetujuan.', 'approval_required', ['doc_type' => $docType, 'aksi' => $aksi], 409);
+    }
+
     public static function wrongStatus(string $actual, string $expected): self
     {
         return new self("Status dokumen '{$actual}' tidak bisa diproses; dibutuhkan status {$expected}.", 'wrong_status', ['status' => $actual]);
