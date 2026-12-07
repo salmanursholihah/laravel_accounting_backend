@@ -35,14 +35,14 @@ class RouteServiceProvider extends ServiceProvider
         $this->routes(function () {
             Route::middleware('api')
                 ->prefix('api')
-                ->group(base_path('routes/api.php'));
+                ->group(base_path('routes/api/index.php'));
 
             Route::middleware('web')
-                ->group(base_path('routes/web.php'));
+                ->group(base_path('routes/web/index.php'));
 
             // Super Admin Platform (/platform/*), terpisah dari /panel
             Route::middleware('web')
-                ->group(base_path('routes/superadmin.php'));
+                ->group(base_path('routes/web/superadmin.php'));
         });
     }
 }

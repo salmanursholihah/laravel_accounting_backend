@@ -1,9 +1,0 @@
-Ekstrak di root proyek Laravel (timpa jika diminta), lalu:
-
-  composer dump-autoload
-  php artisan db:seed --class=BackfillSystemAccountsSeeder     # perbaiki perusahaan yang sudah ada
-  php artisan db:seed --class=ManufacturingDemoSeeder          # data demo manufaktur PT Maju Jaya
-  # atau semuanya sekaligus:
-  php artisan db:seed
-
-Tes (opsional): php artisan test --filter=ManufacturingSeedersTest

@@ -13,6 +13,7 @@
     @include('layouts.partials.styles')
     @include('layouts.partials.styles-kasira')
     @include('layouts.partials.branding')
+    <style>.rolechip{display:inline-block;border-radius:20px;padding:0 9px;font-weight:700;font-size:11px;background:var(--gb);color:var(--mut)}.rc-owner{background:var(--ac);color:#3a2600}.rc-admin{background:var(--mb);color:var(--m)}.rc-akuntan{background:var(--tb);color:var(--t)}.rc-kasir{background:var(--kb);color:var(--k)}.rc-gudang{background:var(--lb);color:var(--l)}.rc-purchasing{background:var(--wb);color:var(--wt)}</style>
     @stack('styles')
 </head>
 <body>
@@ -34,7 +35,7 @@
                 <button type="button" class="ib" id="tema" aria-label="Ganti tema">&#9680;</button>
                 <div class="av">
                     <i>{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(auth()->user()->name, 0, 1)) }}</i>
-                    <div><b>{{ auth()->user()->name }}</b><small>{{ $activeRole ?? '' }}</small></div>
+                    <div><b>{{ auth()->user()->name }}</b><small><span class="rolechip rc-{{ \Illuminate\Support\Str::slug($activeRole ?? 'x') }}">{{ $activeRole ?? '' }}</span></small></div>
                 </div>
                 <a class="btn btn-sm" href="{{ route('web.security.index') }}">Keamanan</a>
                 <form method="POST" action="{{ route('web.logout') }}" class="inline">

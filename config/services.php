@@ -31,4 +31,8 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+
+    // Kunci tautan rahasia masuk Super Admin (kosong = tanpa pintu). Lihat EnsurePlatformDoor.
+    'platform_door_key' => env('PLATFORM_DOOR_KEY', ''),
+
 ];

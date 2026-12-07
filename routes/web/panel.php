@@ -39,15 +39,15 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | Panel Web (Blade, sesi) -- /panel/*
 |--------------------------------------------------------------------------
-| Dimuat dari routes/web.php (grup middleware 'web'). SPA Kasira (/app) tidak disentuh.
+| Dimuat dari routes/web/index.php (grup middleware 'web'). SPA Kasira (/app) tidak disentuh.
 | Middleware: web.auth (login sesi) -> company.web (perusahaan aktif dari sesi) -> feature.web:<fitur>,<aksi>.
 */
 Route::prefix('panel')->name('web.')->group(function () {
     Route::get('masuk', [LoginController::class, 'create'])->name('login');
     Route::post('masuk', [LoginController::class, 'store'])->middleware('throttle:login')->name('login.store');
-    require __DIR__ . '/batch24.php';
-    require __DIR__ . '/batch25.php';
-    require __DIR__ . '/sa13_undangan.php';
+    require __DIR__ . '/panel/lupa-sandi.php';
+    require __DIR__ . '/panel/login-2fa.php';
+    require __DIR__ . '/panel/undangan-langganan.php';
 
     Route::middleware('web.auth')->group(function () {
         Route::post('keluar', [LoginController::class, 'destroy'])->name('logout');
@@ -532,24 +532,24 @@ Route::prefix('panel')->name('web.')->group(function () {
                 ->middleware('feature.web:pemenuhan_pesanan,view')->name('stock.fulfillment.index');
 
             // B17: anggaran, favorit, kategori aset pajak, email faktur pajak
-            require __DIR__ . '/batch17.php';
+            require __DIR__ . '/panel/anggaran-pajak.php';
 
             // B18: Virtual Account/QRIS, Check In, e-Commerce toko sendiri
-            require __DIR__ . '/batch18.php';
+            require __DIR__ . '/panel/smartlink-ecommerce.php';
 
             // B20: Toko Aplikasi, e-Faktur Coretax, Analisa AI
-            require __DIR__ . '/batch20.php';
+            require __DIR__ . '/panel/coretax-analisa-ai.php';
 
             // B21 (Batch A): laporan keuangan, umur piutang/utang, kartu stok
-            require __DIR__ . '/batch21.php';
+            require __DIR__ . '/panel/laporan.php';
             // B22 (Batch B): Kotak Persetujuan
-            require __DIR__ . '/batch22.php';
+            require __DIR__ . '/panel/persetujuan.php';
             // B23 (Batch 4): ekspor PDF dan Excel laporan
-            require __DIR__ . '/batch23.php';
-            require __DIR__ . '/batch26.php';
-            require __DIR__ . '/batch27.php';
+            require __DIR__ . '/panel/laporan-ekspor.php';
+            require __DIR__ . '/panel/keamanan-akun.php';
+            require __DIR__ . '/panel/kalender-ebanking.php';
             // B29: Pengajuan Anggaran (RAB) dengan persetujuan Akuntan lalu Owner
-            require __DIR__ . '/batch29.php';
+            require __DIR__ . '/panel/rab.php';
 
         });
     });

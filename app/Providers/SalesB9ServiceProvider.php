@@ -9,6 +9,6 @@ class SalesB9ServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        // Rute dimuat dari routes/api.php (Fase 5).
+        // Rute dimuat dari routes/api/index.php.
     }
 }

@@ -32,10 +32,10 @@ Route::prefix('platform')->name('sa.')->group(function () {
     Route::get('logo', [BrandingController::class, 'logo'])->name('brand.logo'); // SA-5: publik, dipakai halaman login
     // SA-7: semua rute di bawah ini melewati daftar IP (logo tetap publik karena dipakai halaman login dan panel tenant)
     Route::middleware('platform.ip')->group(function () {
-    Route::get('masuk', [AuthController::class, 'create'])->name('login');
-    Route::post('masuk', [AuthController::class, 'store'])->middleware('throttle:login')->name('login.store');
-    Route::get('verifikasi', [AuthController::class, 'challenge'])->name('2fa.challenge');
-    Route::post('verifikasi', [AuthController::class, 'verify'])->middleware('throttle:login')->name('2fa.verify');
+    Route::get('masuk', [AuthController::class, 'create'])->middleware('platform.door')->name('login');
+    Route::post('masuk', [AuthController::class, 'store'])->middleware(['platform.door', 'throttle:login'])->name('login.store');
+    Route::get('verifikasi', [AuthController::class, 'challenge'])->middleware('platform.door')->name('2fa.challenge');
+    Route::post('verifikasi', [AuthController::class, 'verify'])->middleware(['platform.door', 'throttle:login'])->name('2fa.verify');
 
     // Boleh sebelum 2FA aktif
     Route::middleware('platform.admin:setup')->group(function () {

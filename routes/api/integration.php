@@ -5,7 +5,7 @@ use App\Http\Controllers\Api\Integration\MidtransWebhookController;
 use App\Http\Controllers\Api\Integration\PlatformMidtransWebhookController;
 use Illuminate\Support\Facades\Route;
 
-// Awalan 'api' dan middleware 'api' berasal dari RouteServiceProvider (lewat routes/api.php).
+// Awalan 'api' dan middleware 'api' berasal dari RouteServiceProvider (lewat routes/api/index.php).
 // Publik: daftarkan URL ini sebagai Payment Notification URL di dashboard Midtrans.
 Route::post('v1/webhooks/midtrans', MidtransWebhookController::class)->middleware('throttle:120,1');
 

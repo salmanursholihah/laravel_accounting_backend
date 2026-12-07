@@ -27,6 +27,9 @@ class PermissionAuditWebTest extends TestCase
 
     private const ROLES = ['Owner', 'Admin', 'Akuntan', 'Kasir', 'Gudang', 'Purchasing'];
 
+    /** Halaman yang sengaja dibatasi per role di controller (abort 403), bukan lewat matriks hak; tidak bisa dinilai audit ini. */
+    private const DIJAGA_CONTROLLER = ['panel/buku-besar/penutupan-usulan-rab'];
+
     public function test_tidak_ada_halaman_panel_yang_bocor_ke_role_tanpa_hak(): void
     {
         config(['tax_defaults.seed_on_company_created' => true]);
@@ -79,7 +82,7 @@ class PermissionAuditWebTest extends TestCase
                 if (! $boleh && ! $ditolak && $pasangan !== []) {
                     $bocor[] = "{$r} -> /{$uri} ({$status})";
                 }
-                if ($boleh && $ditolak) {
+                if ($boleh && $ditolak && ! in_array($uri, self::DIJAGA_CONTROLLER, true)) {
                     $salahBlokir[] = "{$r} -> /{$uri}";
                 }
                 $sel[] = $ditolak ? '403' : (string) $status;

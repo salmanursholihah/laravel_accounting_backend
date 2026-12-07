@@ -27,7 +27,8 @@ class PlatformServiceProvider extends ServiceProvider
         $router->aliasMiddleware('company.web', \App\Http\Middleware\Web\SetCurrentCompanyFromSession::class);
         $router->aliasMiddleware('feature.web', \App\Http\Middleware\Web\RequireFeatureForWeb::class);
         $router->aliasMiddleware('platform.admin', \App\Http\Middleware\EnsurePlatformAdmin::class);
-        $router->aliasMiddleware('platform.ip', \App\Http\Middleware\EnsurePlatformIp::class); // SA-7
+        $router->aliasMiddleware('platform.ip', \App\Http\Middleware\EnsurePlatformIp::class);
+        $router->aliasMiddleware('platform.door', \App\Http\Middleware\EnsurePlatformDoor::class); // SA-7
 
         // SA-1: catat waktu login sesi + riwayat login
         \Illuminate\Support\Facades\Event::listen(\App\Services\Platform\Events\CompanyCreated::class, \App\Listeners\AssignDefaultPlanForCompany::class); // SA-2

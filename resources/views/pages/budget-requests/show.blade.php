@@ -14,10 +14,11 @@
 <div class="head">
     <h2>{{ $req->judul }} <x-ui.badge :tone="$tone">{{ $label }}</x-ui.badge></h2>
     <span>
-        @if ($bisaCetak)
-            <a href="{{ route('web.ledger.budget-requests.print', $req->id) }}" target="_blank" rel="noopener" class="btn">Cetak PDF</a>
-            <a href="{{ route('web.ledger.budget-requests.print', [$req->id, 'unduh' => 1]) }}" class="btn">Unduh</a>
-        @endif
+@if ($bisaCetak)
+    <a href="{{ route('web.ledger.budget-requests.print', $req->id) }}" target="_blank" rel="noopener" class="btn">Cetak PDF</a>
+    <a href="{{ route('web.ledger.budget-requests.print', [$req->id, 'unduh' => 1]) }}" class="btn">Unduh</a>
+    <a href="{{ route('web.ledger.budget-requests.excel', $req->id) }}" class="btn">Unduh Excel</a>
+@endif
         <a href="{{ route('web.ledger.budget-requests.index') }}" class="btn">&larr; Daftar RAB</a>
     </span>
 </div>

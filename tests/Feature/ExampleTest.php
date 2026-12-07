@@ -14,6 +14,7 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertRedirect('/panel');
+        // Tamu melihat halaman landing; yang sudah login baru diarahkan (LandingController).
+        $response->assertOk()->assertViewIs('landing');
     }
 }

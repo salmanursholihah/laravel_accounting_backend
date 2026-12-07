@@ -42,9 +42,9 @@ class PasswordResetWebTest extends TestCase
             ->assertSessionHas('success');
 
         Notification::assertSentTo($this->user, ResetPassword::class, function ($n) {
-            $url = $n->toMail($this->user)->actionUrl;
+            $isi = $n->toMail($this->user)->isiEmail;
 
-            return str_contains($url, '/panel/reset-sandi/') && str_contains($url, 'email=');
+            return str_contains($isi, '/panel/reset-sandi/') && str_contains($isi, 'email=');
         });
         $this->assertDatabaseHas('audit_logs', ['entity_type' => 'user', 'entity_id' => $this->user->id, 'aksi' => 'reset_link']);
     }

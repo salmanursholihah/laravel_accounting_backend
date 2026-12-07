@@ -62,7 +62,7 @@ class AppStoreWebTest extends TestCase
 
     public function test_app_lama_dialihkan_ke_panel_dan_api_tidak_terpengaruh(): void
     {
-        $this->get('/')->assertRedirect('/panel');
+        $this->get('/')->assertOk()->assertViewIs('landing');
         $this->get('/app')->assertRedirect('/panel');
         $this->get('/app/faktur_penjualan')->assertRedirect('/panel');
         $this->getJson('/api/v1/auth/me')->assertUnauthorized();

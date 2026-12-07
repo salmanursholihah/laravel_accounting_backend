@@ -233,7 +233,7 @@ class PaymentTermWebTest extends TestCase
 
     public function test_spa_dan_api_tidak_terpengaruh(): void
     {
-        $this->get('/')->assertRedirect('/panel');
+        $this->get('/')->assertOk()->assertViewIs('landing');
         $this->get('/app')->assertRedirect('/panel');
         $this->getJson('/api/v1/auth/me')->assertUnauthorized();
     }

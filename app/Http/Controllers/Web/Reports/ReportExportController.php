@@ -16,7 +16,7 @@ use Illuminate\View\View;
  *
  * Cara kerja: tiap laporan tetap dihitung oleh controller aslinya (filter, hak akses, dan angka sama persis dengan layar).
  * Controller ini memanggil aksi laporan itu, mengambil HTML bagian "content", lalu mengubah tabelnya menjadi PDF atau Excel.
- * Hak akses ditegakkan oleh middleware route (lihat routes/web/batch23.php), sama dengan halaman laporannya.
+ * Hak akses ditegakkan oleh middleware route (lihat routes/web/panel/laporan-ekspor.php), sama dengan halaman laporannya.
  */
 class ReportExportController extends Controller
 {
