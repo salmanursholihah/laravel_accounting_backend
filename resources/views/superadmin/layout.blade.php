@@ -34,8 +34,7 @@
                 'Inti' => [['sa.dashboard', 'sa.dashboard', 'Dashboard'], ['sa.companies.index', 'sa.companies.*', 'Perusahaan'], ['sa.users.index', 'sa.users.*', 'Pengguna'], ['sa.roles.index', 'sa.roles.*', 'Peran & hak akses'], ['sa.admins.index', 'sa.admins.*', 'Super Admin'], ['sa.security.index', 'sa.security.*', 'Keamanan akses'], ['sa.audit.index', 'sa.audit.*', 'Audit platform']],
                 'Paket & fitur' => [['sa.plans.index', 'sa.plans.*', 'Paket & langganan'], ['sa.flags.index', 'sa.flags.*', 'Feature flag'], ['sa.templates.index', 'sa.templates.*', 'Template bawaan'], ['sa.rbac.index', 'sa.rbac.*', 'Hak akses bawaan'], ['sa.sysaccounts.index', 'sa.sysaccounts.*', 'Akun sistem'], ['sa.catalog.index', 'sa.catalog.*', 'Katalog aplikasi']],
                 'Sistem' => [['sa.integrations.index', 'sa.integrations.*', 'Integrasi'], ['sa.comms.index', 'sa.comms.*', 'Komunikasi'], ['sa.health.index', 'sa.health.*', 'Kesehatan sistem'], ['sa.data.index', 'sa.data.*', 'Backup & data']],
-                'Tampilan' => [['sa.branding.index', 'sa.branding.*', 'Tampilan & logo']],
-            ];
+'Tampilan' => [['sa.branding.index', 'sa.branding.*', 'Tampilan & logo'], ['sa.landing.index', 'sa.landing.*', 'Halaman depan']],            ];
         @endphp
         @foreach ($groups as $judul => $items)
             <div class="grp">{{ $judul }}</div>

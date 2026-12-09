@@ -80,7 +80,7 @@
             </td>
             <td class="r">
                 @if ($i->status === 'pending')
-                    @if ($i->payment_url)<a class="btn btn-sm" href="{{ $i->payment_url }}" rel="noopener">Bayar</a>@endif
+                    @if ($i->payment_url)<a class="btn btn-sm" href="{{ $i->snap_token ? route('web.subscription.pay', $i->id) : $i->payment_url }}" rel="noopener">Bayar</a>@endif
                     <form method="POST" action="{{ route('web.subscription.sync', $i->id) }}" class="inline">@csrf
                         <button type="submit" class="btn btn-sm">Cek status</button>
                     </form>

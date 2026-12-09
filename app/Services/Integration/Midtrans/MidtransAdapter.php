@@ -18,10 +18,10 @@ class MidtransAdapter implements PaymentGateway
         return Http::withBasicAuth($this->serverKey, '')->acceptJson()->timeout(15)->retry(2, 300, throw: false);
     }
 
-    public function createPayment(string $orderId, int $grossAmount, array $customer, string $itemName): array
+    public function createPayment(string $orderId, int $grossAmount, array $customer, string $itemName, ?string $finishUrl = null): array
     {
         $base = $this->mode === 'live' ? 'https://app.midtrans.com' : 'https://app.sandbox.midtrans.com';
-        $res = $this->http()->post($base . '/snap/v1/transactions', [
+        $res = $this->http()->post($base . '/snap/v1/transactions', ($finishUrl ? ['callbacks' => ['finish' => $finishUrl]] : []) + [
             'transaction_details' => ['order_id' => $orderId, 'gross_amount' => $grossAmount],
             'customer_details' => array_filter($customer),
             'item_details' => [['id' => 'tagihan', 'price' => $grossAmount, 'quantity' => 1, 'name' => mb_substr($itemName, 0, 50)]],

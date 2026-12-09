@@ -52,7 +52,28 @@ class SubscriptionController extends Controller
             return back()->withErrors(['form' => $e->getMessage()]);
         }
 
-        return redirect()->away($inv->payment_url);
+        return $billing->snap() && $inv->snap_token ? redirect()->route('web.subscription.pay', $inv->id) : redirect()->away($inv->payment_url);
+    }
+
+    /** Halaman bayar buatan sendiri: popup Midtrans Snap di dalam aplikasi. Hanya Owner; tagihan harus milik perusahaan aktif dan masih pending. */
+    public function pay(int $id, CurrentCompany $current, SubscriptionBilling $billing): View|RedirectResponse
+    {
+        $inv = DB::table('platform_subscription_invoices')->where('id', $id)->where('company_id', $current->id())->first();
+        if (! $inv) {
+            abort(404);
+        }
+        if (! $this->isOwner($current)) {
+            return redirect()->route('web.subscription.index')->withErrors(['form' => 'Hanya Owner yang dapat membayar langganan.']);
+        }
+        if ($inv->status !== 'pending') {
+            return redirect()->route('web.subscription.index')->with('error', 'Tagihan ini sudah tidak menunggu pembayaran.');
+        }
+        $snap = $billing->snap();
+        if (! $snap || ! $inv->snap_token) {
+            return $inv->payment_url ? redirect()->away($inv->payment_url) : redirect()->route('web.subscription.index');
+        }
+
+        return view('pages.platform.subscription.pay', ['inv' => $inv, 'snap' => $snap, 'company' => $current->company()]);
     }
 
     public function sync(int $id, CurrentCompany $current, SubscriptionBilling $billing): RedirectResponse

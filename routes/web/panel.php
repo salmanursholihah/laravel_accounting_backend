@@ -48,6 +48,7 @@ Route::prefix('panel')->name('web.')->group(function () {
     require __DIR__ . '/panel/lupa-sandi.php';
     require __DIR__ . '/panel/login-2fa.php';
     require __DIR__ . '/panel/undangan-langganan.php';
+    require __DIR__ . '/panel/daftar.php'; // pendaftaran mandiri (TAMU, di luar web.auth)
 
     Route::middleware('web.auth')->group(function () {
         Route::post('keluar', [LoginController::class, 'destroy'])->name('logout');

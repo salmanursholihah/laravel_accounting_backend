@@ -23,7 +23,7 @@ use App\Http\Controllers\SuperAdmin\TemplateController;
 use App\Http\Controllers\SuperAdmin\TwoFactorSetupController;
 use App\Http\Controllers\SuperAdmin\UserController;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\SuperAdmin\LandingController;
 /*
 | Super Admin Platform: /platform/*, terpisah dari /panel. Dimuat dari RouteServiceProvider (grup middleware 'web').
 | Sengaja TIDAK ADA rute ke jurnal, faktur, laporan, atau "masuk sebagai tenant".
@@ -134,8 +134,18 @@ Route::prefix('platform')->name('sa.')->group(function () {
         Route::post('branding', [BrandingController::class, 'update'])->name('branding.update');
         Route::post('branding/kembalikan', [BrandingController::class, 'reset'])->name('branding.reset');
 
-        // SA-8: hak akses role bawaan (data, berlaku langsung ke semua perusahaan) dan peta akun sistem (baca saja)
-        Route::get('hak-akses-bawaan', [RbacTemplateController::class, 'index'])->name('rbac.index');
+
+            // Halaman depan (landing) yang kontennya diatur Super Admin
+            Route::get('halaman-depan', [LandingController::class, 'index'])->name('landing.index');
+            Route::post('halaman-depan/urutan', [LandingController::class, 'order'])->name('landing.order');
+            Route::get('halaman-depan/{kunci}', [LandingController::class, 'edit'])->name('landing.edit');
+            Route::put('halaman-depan/{kunci}', [LandingController::class, 'update'])->name('landing.update');
+            Route::post('halaman-depan/{kunci}/status', [LandingController::class, 'toggle'])->name('landing.toggle');
+            Route::post('halaman-depan/{kunci}/kembalikan', [LandingController::class, 'reset'])->name('landing.reset');
+
+
+            // SA-8: hak akses role bawaan (data, berlaku langsung ke semua perusahaan) dan peta akun sistem (baca saja)
+            Route::get('hak-akses-bawaan', [RbacTemplateController::class, 'index'])->name('rbac.index');
         Route::get('hak-akses-bawaan/{role}', [RbacTemplateController::class, 'edit'])->name('rbac.edit');
         Route::put('hak-akses-bawaan/{role}', [RbacTemplateController::class, 'update'])->name('rbac.update');
         Route::post('hak-akses-bawaan/{role}/kembalikan', [RbacTemplateController::class, 'reset'])->name('rbac.reset');

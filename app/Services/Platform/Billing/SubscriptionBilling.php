@@ -42,6 +42,18 @@ class SubscriptionBilling
         return new MidtransAdapter((string) $this->pi->secrets('midtrans')['server_key'], $mode);
     }
 
+    /** Konfigurasi popup Snap; null bila client key belum diisi (maka halaman bayar Midtrans bawaan yang dipakai). */
+    public function snap(): ?array
+    {
+        $key = trim((string) ($this->pi->secrets('midtrans')['client_key'] ?? ''));
+        if (! $this->enabled() || $key === '') {
+            return null;
+        }
+        $live = ($this->pi->meta('midtrans')['mode'] ?? 'sandbox') === 'live';
+
+        return ['client_key' => $key, 'snap_js' => ($live ? 'https://app.midtrans.com' : 'https://app.sandbox.midtrans.com') . '/snap/snap.js'];
+    }
+
     /** Paket yang bisa dibeli online: aktif dan berharga. Paket gratis/tanpa harga hanya ditetapkan Super Admin. */
     public function purchasablePlans(): \Illuminate\Support\Collection
     {
@@ -87,7 +99,7 @@ class SubscriptionBilling
         $orderId = 'SUB-' . $company->getKey() . '-' . now()->format('ymdHis') . '-' . Str::upper(Str::random(4));
 
         // Panggilan ke Midtrans dilakukan SEBELUM baris dibuat: bila gagal, tidak ada tagihan yatim.
-        $res = $this->adapter()->createPayment($orderId, $jumlah, ['first_name' => mb_substr((string) $company->nama, 0, 50), 'email' => $user->email], 'Langganan ' . $plan->nama);
+        $res = $this->adapter()->createPayment($orderId, $jumlah, ['first_name' => mb_substr((string) $company->nama, 0, 50), 'email' => $user->email], 'Langganan ' . $plan->nama, route('web.subscription.index'));
 
         $id = DB::table('platform_subscription_invoices')->insertGetId([
             'order_id' => $orderId, 'company_id' => $company->getKey(), 'plan_id' => $plan->id, 'plan_kode' => $plan->kode, 'plan_nama' => $plan->nama,

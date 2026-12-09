@@ -20,4 +20,5 @@ Route::middleware(['web.auth', 'company.web'])->group(function () {
     Route::get('langganan', [SubscriptionController::class, 'index'])->name('subscription.index');
     Route::post('langganan/bayar', [SubscriptionController::class, 'checkout'])->middleware('throttle:10,1')->name('subscription.checkout');
     Route::post('langganan/{id}/cek', [SubscriptionController::class, 'sync'])->whereNumber('id')->middleware('throttle:20,1')->name('subscription.sync');
+    Route::get('langganan/{id}/bayar', [SubscriptionController::class, 'pay'])->whereNumber('id')->middleware('throttle:30,1')->name('subscription.pay');
 });

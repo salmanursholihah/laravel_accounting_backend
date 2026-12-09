@@ -11,4 +11,8 @@
     <button type="submit" class="btn btn-brand" style="width:100%;justify-content:center;padding:10px">Masuk</button>
 </form>
 <p class="hint" style="text-align:center;margin-top:.8rem"><a href="{{ route('web.password.request') }}">Lupa kata sandi?</a></p>
+
+@if (\App\Services\Platform\Landing\LandingContent::registrationOpen())
+<p class="hint" style="text-align:center">Belum punya akun? <a href="{{ route('web.register') }}">Daftar</a></p>
+@endif
 @endsection
