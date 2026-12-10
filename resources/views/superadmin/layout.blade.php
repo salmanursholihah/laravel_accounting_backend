@@ -10,7 +10,7 @@
     @include('layouts.partials.branding')
     <style>
         .sa{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
-        .sa nav{background:#101418;color:#DDE5E1;padding:1rem .8rem;position:sticky;top:0;height:100vh;overflow-y:auto}.sa nav .brand{color:#fff}.sa nav .brand b{color:#fff}.sa .pf{display:inline-block;background:var(--ac);color:#3a2600;border-radius:6px;padding:1px 8px;font-size:10.5px;font-weight:800;letter-spacing:.06em;margin-left:.4rem}
+        .sa nav{background:#101418;color:#DDE5E1;padding:1rem .8rem;position:sticky;top:0;height:100vh;overflow-y:auto}.sa nav .brand{color:#fff}.sa nav .brand b{color:#fff}
         .sa nav a{display:block;padding:.45rem .6rem;border-radius:6px;text-decoration:none;color:inherit}
         .sa nav a:hover{background:rgba(255,255,255,.07)}.sa nav a.on{background:var(--ac);color:#3a2600;font-weight:700}
         .sa nav .grp{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;opacity:.55;margin:1rem .6rem .3rem}
@@ -28,8 +28,7 @@
 <body>
 <div class="sa">
     <nav>
-        <div class="brand" style="padding:0 0 1rem">@include('layouts.partials.brand-mark')<span class="pf">PLATFORM</span></div>
-        @php
+<div class="brand" style="padding:0 0 1rem">@include('layouts.partials.brand-mark')</div>        @php
             $groups = [
                 'Inti' => [['sa.dashboard', 'sa.dashboard', 'Dashboard'], ['sa.companies.index', 'sa.companies.*', 'Perusahaan'], ['sa.users.index', 'sa.users.*', 'Pengguna'], ['sa.roles.index', 'sa.roles.*', 'Peran & hak akses'], ['sa.admins.index', 'sa.admins.*', 'Super Admin'], ['sa.security.index', 'sa.security.*', 'Keamanan akses'], ['sa.audit.index', 'sa.audit.*', 'Audit platform']],
                 'Paket & fitur' => [['sa.plans.index', 'sa.plans.*', 'Paket & langganan'], ['sa.flags.index', 'sa.flags.*', 'Feature flag'], ['sa.templates.index', 'sa.templates.*', 'Template bawaan'], ['sa.rbac.index', 'sa.rbac.*', 'Hak akses bawaan'], ['sa.sysaccounts.index', 'sa.sysaccounts.*', 'Akun sistem'], ['sa.catalog.index', 'sa.catalog.*', 'Katalog aplikasi']],
