@@ -18,14 +18,19 @@ use Illuminate\View\View;
  */
 class CompanyUserController extends Controller
 {
-    public function index(Request $request, CompanyUserService $svc, AccessGroupService $groups, PermissionChecker $checker): View
+    public function index(Request $request, CompanyUserService $svc, AccessGroupService $groups, PermissionChecker $checker, \App\Services\Registrasi\RegistrasiService $registrasi): View
     {
         $data = $svc->list($request->user());
 
         return view('pages.platform.users.index', [
             'members' => $data['members'],
             'invitations' => $data['invitations'],
-            'roleOptions' => collect($groups->list())->mapWithKeys(fn (array $r) => [$r['id'] => $r['nama']])->all(),
+            // Owner tunggal: Owner tidak pernah ditawarkan; role khusus (Admin) hanya ditawarkan ke Owner. Service tetap menegakkan.
+            'roleOptions' => collect($groups->list())
+                ->reject(fn (array $r) => $r['is_sistem'] && $r['nama'] === 'Owner')
+                ->reject(fn (array $r) => $r['is_sistem'] && in_array($r['nama'], (array) config('registrasi.role_khusus_owner', ['Admin']), true) && ! $registrasi->aktorOwner())
+                ->mapWithKeys(fn (array $r) => [$r['id'] => $r['nama']])->all(),
+            'jumlahMenunggu' => $registrasi->jumlahMenunggu(),
             'canManage' => $checker->can($request->user(), 'khusus', 'kelola_pengguna'),
             'invite' => session('invite'),
         ]);

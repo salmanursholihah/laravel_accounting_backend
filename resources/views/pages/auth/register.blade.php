@@ -1,13 +1,19 @@
 @extends('layouts.guest')
 @section('title', 'Daftar')
 @section('content')
-<style>.au-box{max-width:31rem}.au-2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:520px){.au-2{grid-template-columns:1fr}}.hp{position:absolute;left:-9999px;height:0;overflow:hidden}.au-sec{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:14px 0 6px}</style>
+<style>.au-box{max-width:31rem}.au-2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:520px){.au-2{grid-template-columns:1fr}}.hp{position:absolute;left:-9999px;height:0;overflow:hidden}.au-tab{display:flex;gap:6px;margin:0 0 12px;border-bottom:1px solid var(--line,#ddd)}.au-tab a{padding:8px 10px;font-weight:700;font-size:13px;text-decoration:none;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}.au-tab a.on{color:inherit;border-color:currentColor}.au-sec{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:14px 0 6px}</style>
 @if (! $terbuka)
     <h1>Pendaftaran ditutup</h1>
     <p class="au-sub">Saat ini pendaftaran akun baru sedang tidak dibuka. Jika Anda sudah punya akun, silakan masuk.</p>
     <a class="btn btn-brand" style="width:100%;justify-content:center;padding:10px" href="{{ route('web.login') }}">Masuk</a>
 @else
 <h1>Buat akun</h1>
+@if (config('registrasi.mandiri_aktif'))
+    <div class="au-tab" role="tablist" aria-label="Jenis pendaftaran">
+        <a href="{{ route('web.register') }}" class="on" role="tab" aria-selected="true">Perusahaan baru</a>
+        <a href="{{ route('web.register.join') }}" role="tab" aria-selected="false">Bergabung ke perusahaan</a>
+    </div>
+@endif
 <p class="au-sub">
     @if ($paket && (int) $paket->trial_days > 0)Coba {{ (int) $paket->trial_days }} hari, tanpa kartu kredit.
     @else Akun dan perusahaan pertama Anda siap dalam satu langkah.@endif
