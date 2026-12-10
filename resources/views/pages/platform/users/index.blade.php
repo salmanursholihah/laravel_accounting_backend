@@ -11,7 +11,11 @@
     </div>
 @endif
 
-<div class="head"><h2>Anggota perusahaan</h2></div>
+<div class="head"><h2>Anggota perusahaan</h2>
+    @if ($canManage)
+        <a href="{{ route('web.settings.users.approvals.index') }}" class="btn btn-sm">Persetujuan pengguna @if (($jumlahMenunggu ?? 0) > 0)<x-ui.badge tone="warn">{{ $jumlahMenunggu }}</x-ui.badge>@endif</a>
+    @endif
+</div>
 <x-table>
     <x-slot:head>
         <tr><th>Nama</th><th>Email</th><th>Role</th><th>Status</th><th>Login terakhir</th>@if ($canManage)<th class="r">Aksi</th>@endif</tr>

@@ -28,6 +28,20 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by(strtolower((string) $request->input('email')).'|'.$request->ip());
         });
 
+        // Registrasi (Jalur B/C): batas per IP per menit & per jam (cegah brute force kode perusahaan / spam akun).
+        RateLimiter::for('registrasi-bergabung', function (Request $request) {
+            return [
+                Limit::perMinute((int) config('registrasi.throttle.bergabung_per_menit', 5))->by('rb-m|' . $request->ip()),
+                Limit::perHour((int) config('registrasi.throttle.kode_per_jam', 20))->by('rb-h|' . $request->ip()),
+            ];
+        });
+        RateLimiter::for('verifikasi-ulang', function (Request $request) {
+            return [
+                Limit::perHour((int) config('registrasi.throttle.verifikasi_ulang_per_jam', 3))->by('vu|' . strtolower((string) $request->input('email')) . '|' . $request->ip()),
+                Limit::perHour(20)->by('vu-ip|' . $request->ip()),
+            ];
+        });
+
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });

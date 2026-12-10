@@ -10,8 +10,10 @@ use App\Http\Controllers\Web\Platform\InvitationAcceptController;
 use App\Http\Controllers\Web\Platform\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('web.auth')->group(function () {
-    Route::get('undangan/{token}', [InvitationAcceptController::class, 'show'])->middleware('throttle:30,1')->name('invitation.show');
+// Halaman undangan terbuka untuk tamu (Jalur C: tamu ditawari Masuk atau Buat akun). Bila registrasi.undangan_aktif
+// mati, controller mengarahkan tamu ke login seperti perilaku lama. Menerima undangan tetap wajib login.
+Route::get('undangan/{token}', [InvitationAcceptController::class, 'show'])->middleware('throttle:30,1')->name('invitation.show');
+Route::middleware(['web.auth', \App\Http\Middleware\Web\EnsureRegistrationApproved::class])->group(function () {
     Route::post('undangan/{token}', [InvitationAcceptController::class, 'accept'])->middleware('throttle:10,1')->name('invitation.accept');
 });
 

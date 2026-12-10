@@ -20,8 +20,22 @@ abstract class TestCase extends BaseTestCase
         config(['plans.assign_default_on_create' => false]); // SA-2: tes lama mengandaikan perusahaan tanpa batas paket; tes SA-2 menyalakannya
 
         if (! self::$mesinDbSudahDicek) {
+            $this->pastikanDatabaseTes();
             $this->pastikanMySqlAsli();
             self::$mesinDbSudahDicek = true;
+        }
+    }
+
+    /**
+     * Pengaman: RefreshDatabase menjalankan migrate:fresh. Tolak berjalan
+     * bila nama database tidak berakhiran _test agar DB aplikasi tidak terhapus.
+     */
+    private function pastikanDatabaseTes(): void
+    {
+        $nama = (string) DB::connection()->getDatabaseName();
+        if (! str_ends_with($nama, '_test')) {
+            fwrite(STDERR, "\nDIHENTIKAN: database '{$nama}' bukan database tes (harus berakhiran _test).\n");
+            exit(1);
         }
     }
 

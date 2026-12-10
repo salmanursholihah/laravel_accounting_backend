@@ -32,7 +32,10 @@ class CompanyUserService
         $members = DB::table('company_users as cu')
             ->join('users as u', 'u.id', '=', 'cu.user_id')
             ->join('roles as r', 'r.id', '=', 'cu.role_id')
-            ->where('cu.company_id', $cid)->orderBy('u.name')
+            ->where('cu.company_id', $cid)
+            // Registrasi: pendaftar yang belum disetujui/ditolak tampil di halaman Persetujuan pengguna, bukan di sini.
+            ->when(\App\Services\Registrasi\RegistrasiSchema::siap(), fn ($q) => $q->where('cu.persetujuan', 'disetujui'))
+            ->orderBy('u.name')
             ->get(['cu.id', 'cu.user_id', 'u.name', 'u.email', 'cu.role_id', 'r.nama as role', 'cu.status', 'u.last_login'])
             ->map(fn ($m) => [
                 'id' => $m->id, 'user_id' => $m->user_id, 'name' => $m->name, 'email' => $m->email, 'role_id' => $m->role_id,
@@ -66,7 +69,7 @@ class CompanyUserService
         app(\App\Services\Platform\Plans\QuotaService::class)->assertCanAddUser($cid); // SA-2: kuota pengguna paket
 
         $token = Str::random(48);
-        $expires = now()->addDays(7);
+        $expires = now()->addDays(max(1, (int) config('registrasi.undangan_hari', 3)));
 
         $id = DB::transaction(function () use ($cid, $email, $role, $token, $expires, $actor) {
             DB::table('user_invitations')->where('company_id', $cid)->where('email', $email)
@@ -119,6 +122,13 @@ class CompanyUserService
         $m = $this->membership($membershipId, $actor);
         $this->assertMayTouch($m);
 
+        // Registrasi: anggota yang menunggu/ditolak hanya bisa diaktifkan lewat halaman Persetujuan pengguna
+        // (agar verifikasi email, aturan role, dan audit persetujuan tidak dilewati).
+        if ($status === 'active' && \App\Services\Registrasi\RegistrasiSchema::siap()
+            && ($m->persetujuan ?? 'disetujui') !== 'disetujui') {
+            throw new AccessException('Pengguna ini belum disetujui. Gunakan halaman Persetujuan pengguna.');
+        }
+
         if ($status === 'active' && $m->status !== 'active') {
             app(\App\Services\Platform\Plans\QuotaService::class)->assertCanAddUser((int) $m->company_id); // SA-2
         }
@@ -147,6 +157,10 @@ class CompanyUserService
             }
             if (mb_strtolower($user->email) !== mb_strtolower($inv->email)) {
                 throw new AccessException('Undangan ini ditujukan untuk email lain.', 403);
+            }
+            // Owner tunggal: undangan lama ber-role Owner tidak bisa dipakai lagi.
+            if ($this->isOwnerRole(Role::find($inv->role_id))) {
+                throw new AccessException('Undangan ini tidak berlaku lagi. Minta undangan baru kepada pengelola perusahaan.', 403);
             }
 
             $company = DB::table('companies')->where('id', $inv->company_id)->where('status', 'active')->first(['public_id', 'nama']);
@@ -191,17 +205,35 @@ class CompanyUserService
         return $this->isOwnerRole($this->current->membership()?->role);
     }
 
-    private function assertAssignable(Role $role): void
+    /** Role sistem yang hanya boleh diberikan/diubah oleh Owner (config registrasi.role_khusus_owner, mis. Admin). */
+    private function isOwnerOnlyRole(?Role $r): bool
     {
-        if ($this->isOwnerRole($role) && ! $this->actorIsOwner()) {
-            throw new AccessException('Hanya Owner yang dapat memberikan role Owner.', 403);
+        return $r !== null && $r->is_sistem && in_array($r->nama, (array) config('registrasi.role_khusus_owner', ['Admin']), true);
+    }
+
+    /**
+     * Owner tunggal: role Owner tidak pernah bisa diberikan lewat undangan, ubah role, maupun persetujuan;
+     * Owner hanya terbentuk saat perusahaan dibuat. Role khusus (Admin) hanya boleh diberikan oleh Owner.
+     * Publik agar alur persetujuan registrasi memakai aturan yang sama.
+     */
+    public function assertAssignable(Role $role): void
+    {
+        if ($this->isOwnerRole($role)) {
+            throw new AccessException('Role Owner tidak bisa diberikan. Owner hanya satu dan dibuat saat perusahaan didaftarkan.', 403);
+        }
+        if ($this->isOwnerOnlyRole($role) && ! $this->actorIsOwner()) {
+            throw new AccessException('Hanya Owner yang dapat memberikan role ' . $role->nama . '.', 403);
         }
     }
 
     private function assertMayTouch(CompanyUser $m): void
     {
-        if ($this->isOwnerRole(Role::find($m->role_id)) && ! $this->actorIsOwner()) {
+        $role = Role::find($m->role_id);
+        if ($this->isOwnerRole($role) && ! $this->actorIsOwner()) {
             throw new AccessException('Hanya Owner yang dapat mengubah akun Owner.', 403);
+        }
+        if ($this->isOwnerOnlyRole($role) && ! $this->actorIsOwner()) {
+            throw new AccessException('Hanya Owner yang dapat mengubah akun ' . $role->nama . '.', 403);
         }
     }
 }

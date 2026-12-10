@@ -16,8 +16,14 @@ use Illuminate\View\View;
  */
 class InvitationAcceptController extends Controller
 {
-    public function show(Request $request, string $token): View
+    public function show(Request $request, string $token): View|RedirectResponse
     {
+        // Tamu: bila registrasi lewat undangan mati, perilaku lama (wajib login dulu).
+        $tamu = $request->user() === null;
+        if ($tamu && ! config('registrasi.undangan_aktif')) {
+            return redirect()->guest(route('web.login'));
+        }
+
         $inv = DB::table('user_invitations as i')
             ->join('companies as c', 'c.id', '=', 'i.company_id')
             ->join('roles as r', 'r.id', '=', 'i.role_id')
@@ -31,11 +37,17 @@ class InvitationAcceptController extends Controller
             $masalah = 'Undangan sudah kedaluwarsa. Minta undangan baru kepada pengundang.';
         } elseif ($inv->status_perusahaan !== 'active') {
             $masalah = 'Perusahaan ini sedang tidak aktif.';
-        } elseif (mb_strtolower((string) $request->user()->email) !== mb_strtolower($inv->email)) {
+        } elseif ($inv->role === 'Owner') { // Owner tunggal: undangan lama ber-role Owner tidak berlaku
+            $masalah = 'Undangan ini tidak berlaku lagi. Minta undangan baru kepada pengelola perusahaan.';
+        } elseif (! $tamu && mb_strtolower((string) $request->user()->email) !== mb_strtolower($inv->email)) {
             $masalah = 'Undangan ini ditujukan untuk ' . $inv->email . ', sedangkan Anda masuk sebagai ' . $request->user()->email . '. Keluar lalu masuk dengan email yang diundang.';
         }
 
-        return view('pages.auth.accept-invitation', ['inv' => $masalah ? null : $inv, 'masalah' => $masalah, 'token' => $token]);
+        if ($tamu && ! $masalah) {
+            $request->session()->put('url.intended', route('web.invitation.show', ['token' => $token])); // kembali ke sini setelah masuk
+        }
+
+        return view('pages.auth.accept-invitation', ['inv' => $masalah ? null : $inv, 'masalah' => $masalah, 'token' => $token, 'tamu' => $tamu]);
     }
 
     public function accept(Request $request, string $token, CompanyUserService $svc): RedirectResponse

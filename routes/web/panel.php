@@ -49,8 +49,9 @@ Route::prefix('panel')->name('web.')->group(function () {
     require __DIR__ . '/panel/login-2fa.php';
     require __DIR__ . '/panel/undangan-langganan.php';
     require __DIR__ . '/panel/daftar.php'; // pendaftaran mandiri (TAMU, di luar web.auth)
+    require __DIR__ . '/panel/registrasi.php'; // bergabung ke perusahaan yang sudah ada (Jalur B/C, TAMU)
 
-    Route::middleware('web.auth')->group(function () {
+    Route::middleware(['web.auth', \App\Http\Middleware\Web\EnsureRegistrationApproved::class])->group(function () {
         Route::post('keluar', [LoginController::class, 'destroy'])->name('logout');
         Route::get('perusahaan', [CompanyChooserController::class, 'index'])->name('company.choose');
         Route::post('perusahaan', [CompanyChooserController::class, 'select'])->name('company.select');
@@ -273,6 +274,16 @@ Route::prefix('panel')->name('web.')->group(function () {
                 Route::delete('undangan/{id}', [CompanyUserController::class, 'revokeInvitation'])->whereNumber('id')->middleware('feature.web:khusus,kelola_pengguna')->name('invitations.destroy');
                 Route::put('{id}/role', [CompanyUserController::class, 'changeRole'])->whereNumber('id')->middleware('feature.web:khusus,kelola_pengguna')->name('role');
                 Route::put('{id}/status', [CompanyUserController::class, 'setStatus'])->whereNumber('id')->middleware('feature.web:khusus,kelola_pengguna')->name('status');
+
+                // Registrasi: persetujuan pendaftar + pengaturan kode perusahaan (Owner/Admin; aturan Owner-only di service)
+                Route::prefix('persetujuan')->name('approvals.')->middleware('feature.web:khusus,kelola_pengguna')->group(function () {
+                    $c = \App\Http\Controllers\Web\Platform\RegistrationApprovalController::class;
+                    Route::get('/', [$c, 'index'])->name('index');
+                    Route::post('{id}/setujui', [$c, 'approve'])->whereNumber('id')->middleware('throttle:30,1')->name('approve');
+                    Route::post('{id}/tolak', [$c, 'reject'])->whereNumber('id')->middleware('throttle:30,1')->name('reject');
+                    Route::post('kode/baru', [$c, 'regenerate'])->middleware('throttle:10,1')->name('regenerate');
+                    Route::put('daftar-mandiri', [$c, 'toggle'])->middleware('throttle:10,1')->name('toggle');
+                });
             });
 
             // Pencatatan Gaji (header-baris karyawan): Draft -> Posting -> Void.
