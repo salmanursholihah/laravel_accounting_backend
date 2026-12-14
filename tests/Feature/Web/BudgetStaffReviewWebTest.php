@@ -78,7 +78,7 @@ class BudgetStaffReviewWebTest extends TestCase
     {
         $rows = [];
         foreach (BudgetRequestItem::withoutGlobalScopes()->where('budget_request_id', $id)->orderBy('urut')->pluck('id') as $i => $itemId) {
-            $rows[$i] = ['id' => $itemId, 'account_id' => $akun, 'jenis_pengeluaran' => 'Operasional'];
+            $rows[$i] = ['id' => $itemId, 'account_id' => $akun, 'jenis_pengeluaran' => 'Rutin'];
         }
 
         return $this->as($u, $c)->put(route('web.ledger.budget-plans.assign', $id), ['akun' => $rows]);

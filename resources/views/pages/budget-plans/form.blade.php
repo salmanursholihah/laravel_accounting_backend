@@ -5,8 +5,9 @@
     $action = $req ? route('web.ledger.budget-plans.update', $req->id) : route('web.ledger.budget-plans.store');
     $initial = old('items', $row['items'] ?? []);
     $initial = is_array($initial) ? array_values($initial) : [];
-    $saran = array_values(array_unique(array_merge($kategori, ['Hardware', 'Peripheral', 'Maintenance', 'Kursus / Pelatihan'])));
-    $cfg = ['rows' => $initial, 'bulan' => $bulan, 'akun' => $akun, 'bisaIsiAkun' => $bisaIsiAkun];
+    $saran = $kategori;
+    $jenisOpsi = array_combine(\App\Services\Ledger\Budgets\BudgetPlanService::JENIS_PENGELUARAN, \App\Services\Ledger\Budgets\BudgetPlanService::JENIS_PENGELUARAN);
+    $cfg = ['rows' => $initial, 'bulan' => $bulan, 'akun' => $akun, 'bisaIsiAkun' => $bisaIsiAkun, 'jenis' => $jenisOpsi];
 @endphp
 <form method="POST" class="card" action="{{ $action }}" id="rab-form">
     @csrf
@@ -208,7 +209,10 @@
                 g3.appendChild(wrap('Dibeli online (*)', on));
                 if (cfg.bisaIsiAkun) {
                     g3.appendChild(wrap('Kode akun', select(nm('account_id'), cfg.akun, val(v, 'account_id'), '— pilih akun —')));
-                    g3.appendChild(wrap('Jenis pengeluaran', inp('jenis_pengeluaran', 'text', '', { maxlength: 100 })));
+                    var jenisOpsi = Object.assign({}, cfg.jenis);
+                    var jenisLama = val(v, 'jenis_pengeluaran');
+                    if (jenisLama !== '' && !jenisOpsi[jenisLama]) { jenisOpsi[jenisLama] = jenisLama; }
+                    g3.appendChild(wrap('Jenis pengeluaran', select(nm('jenis_pengeluaran'), jenisOpsi, jenisLama, '— pilih jenis —')));
                 }
                 row.appendChild(g3);
 

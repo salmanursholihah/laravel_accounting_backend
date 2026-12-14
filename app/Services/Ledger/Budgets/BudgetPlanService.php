@@ -25,6 +25,16 @@ class BudgetPlanService
 {
     public const DOC = BudgetRequestService::DOC;
 
+    /** Pilihan jenis pengeluaran per item RAB. */
+    public const JENIS_PENGELUARAN = ['Rutin', 'Tidak rutin'];
+
+    /** Kategori bawaan (saran isian). Kategori lain tetap bisa diketik; yang pernah dipakai perusahaan ikut muncul di daftar. */
+    public const KATEGORI_BAWAAN = [
+        'Hardware', 'Peripheral', 'Software / Lisensi', 'Jaringan & Internet', 'Maintenance', 'Kursus / Pelatihan',
+        'ATK & Perlengkapan Kantor', 'Perjalanan Dinas', 'Konsumsi & Rapat', 'Listrik, Air & Utilitas', 'Sewa',
+        'Promosi & Pemasaran', 'Legal & Perizinan', 'Lain-lain',
+    ];
+
     public function __construct(
         private AuditLogger $audit,
         private BudgetRequestService $workflow,
@@ -74,10 +84,36 @@ class BudgetPlanService
             ->mapWithKeys(fn (Account $a) => [$a->id => "{$a->kode} - {$a->nama}"])->all();
     }
 
-    /** @return list<string> kategori yang pernah dipakai perusahaan ini (saran isian). */
+    /** @return list<string> kategori bawaan + yang pernah dipakai perusahaan ini (saran isian), urut abjad. */
     public function categorySuggestions(): array
     {
-        return BudgetRequestItem::query()->select('kategori')->distinct()->orderBy('kategori')->limit(50)->pluck('kategori')->all();
+        $dipakai = BudgetRequestItem::query()->select('kategori')->distinct()->orderBy('kategori')->limit(100)->pluck('kategori')->all();
+        $semua = array_values(array_unique(array_merge(self::KATEGORI_BAWAAN, $dipakai)));
+        sort($semua, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return $semua;
+    }
+
+    /**
+     * Jenis pengeluaran harus Rutin / Tidak rutin (tanpa pedulikan huruf besar). Nilai lama di luar pilihan itu (data sebelum pilihan ada)
+     * boleh dibiarkan apa adanya selama tidak diubah. @throws DomainException
+     */
+    private function jenisPengeluaran(?string $v, ?string $lama, string $label): ?string
+    {
+        $v = $this->blankToNull($v);
+        if ($v === null) {
+            return null;
+        }
+        foreach (self::JENIS_PENGELUARAN as $ok) {
+            if (mb_strtolower($v) === mb_strtolower($ok)) {
+                return $ok;
+            }
+        }
+        if ($lama !== null && $v === $lama) {
+            return $v;
+        }
+
+        throw new DomainException("{$label}: jenis pengeluaran harus Rutin atau Tidak rutin.");
     }
 
     // ------------------------------------------------------------------ Draft
@@ -212,7 +248,7 @@ class BudgetPlanService
                 if ($akun !== 0 && ! in_array($akun, $valid, true)) {
                     throw new DomainException("Item \"{$item->uraian}\": akun harus akun laba rugi (pendapatan, HPP, beban) yang aktif dan bukan akun induk.");
                 }
-                $item->forceFill(['account_id' => $akun ?: null, 'jenis_pengeluaran' => $this->blankToNull($r['jenis_pengeluaran'] ?? null)])->save();
+                $item->forceFill(['account_id' => $akun ?: null, 'jenis_pengeluaran' => $this->jenisPengeluaran($r['jenis_pengeluaran'] ?? null, $item->jenis_pengeluaran, "Item \"{$item->uraian}\"")])->save();
                 $diubah++;
             }
             $this->audit->log(self::DOC, $id, 'assign_accounts', null, ['item' => $diubah, 'ronde' => $req->ronde], null, null, (int) $user->getKey());
@@ -495,7 +531,7 @@ class BudgetPlanService
                     throw new DomainException("Item {$n}: akun harus akun laba rugi (pendapatan, HPP, beban) yang aktif dan bukan akun induk.");
                 }
                 $akunId = $akun ?: null;
-                $jenis = $this->blankToNull($it['jenis_pengeluaran'] ?? null);
+                $jenis = $this->jenisPengeluaran($it['jenis_pengeluaran'] ?? null, $lama?->jenis_pengeluaran, "Item {$n}");
             } else {
                 $akunId = $lama?->account_id;
                 $jenis = $lama?->jenis_pengeluaran;

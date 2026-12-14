@@ -108,7 +108,14 @@
                             @foreach ($plan['akunOpsi'] as $aid => $t)<option value="{{ $aid }}" @selected((int) $it->account_id === (int) $aid)>{{ $t }}</option>@endforeach
                         </select>
                     </td>
-                    <td><input class="input" name="akun[{{ $i }}][jenis_pengeluaran]" value="{{ $it->jenis_pengeluaran }}" maxlength="100" aria-label="Jenis pengeluaran {{ $it->uraian }}"></td>
+                    <td>
+                        @php $jenisOpsi = \App\Services\Ledger\Budgets\BudgetPlanService::JENIS_PENGELUARAN; @endphp
+                        <select class="input" name="akun[{{ $i }}][jenis_pengeluaran]" aria-label="Jenis pengeluaran {{ $it->uraian }}">
+                            <option value="">— pilih jenis —</option>
+                            @foreach ($jenisOpsi as $j)<option value="{{ $j }}" @selected($it->jenis_pengeluaran === $j)>{{ $j }}</option>@endforeach
+                            @if ($it->jenis_pengeluaran && ! in_array($it->jenis_pengeluaran, $jenisOpsi, true))<option value="{{ $it->jenis_pengeluaran }}" selected>{{ $it->jenis_pengeluaran }}</option>@endif
+                        </select>
+                    </td>
                 </tr>
             @endforeach
         </x-table>

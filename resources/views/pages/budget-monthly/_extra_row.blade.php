@@ -21,7 +21,14 @@
                     @foreach ($akun as $aid => $t)<option value="{{ $aid }}" @selected((string) $g('account_id') === (string) $aid)>{{ $t }}</option>@endforeach
                 </select>
             </label>
-            <label class="it-f"><span>Jenis pengeluaran</span><input class="input" name="items[{{ $i }}][jenis_pengeluaran]" value="{{ $g('jenis_pengeluaran') }}" maxlength="100"></label>
+            @php $jenisOpsi = \App\Services\Ledger\Budgets\BudgetPlanService::JENIS_PENGELUARAN; $jl = (string) $g('jenis_pengeluaran'); @endphp
+            <label class="it-f"><span>Jenis pengeluaran</span>
+                <select class="input" name="items[{{ $i }}][jenis_pengeluaran]">
+                    <option value="">— pilih jenis —</option>
+                    @foreach ($jenisOpsi as $j)<option value="{{ $j }}" @selected($jl === $j)>{{ $j }}</option>@endforeach
+                    @if ($jl !== '' && ! in_array($jl, $jenisOpsi, true))<option value="{{ $jl }}" selected>{{ $jl }}</option>@endif
+                </select>
+            </label>
         @endif
     </div>
 </div>

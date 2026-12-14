@@ -9,7 +9,7 @@
     $extra = old('items', $row['extra']);
     $extra = is_array($extra) ? array_values($extra) : [];
     while (count($extra) < 2) { $extra[] = []; }
-    $saran = array_values(array_unique(array_merge($kategori, ['Hardware', 'Peripheral', 'Maintenance', 'Kursus / Pelatihan'])));
+    $saran = $kategori;
 @endphp
 @include('pages.partials._form_errors')
 
