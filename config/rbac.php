@@ -73,6 +73,11 @@ return [
             'persediaan' => ['barang_jasa' => 'V', 'barang_per_gudang' => 'V', 'barang_stok_minimum' => 'V', 'permintaan_barang' => 'C'],
             'laporan' => ['daftar_laporan' => 'V', 'umur_utang' => 'V'],
         ],
+        'Staf' => [
+            'dashboard' => 'V',
+            // C = lihat/tambah/ubah/hapus draft/cetak. Cukup untuk menyusun dan mengajukan RAB. Tahap persetujuan tetap dijaga nama role Akuntan/Owner.
+            'buku_besar' => ['pengajuan_anggaran' => 'C'],
+        ],
     ],
 
     // Hak khusus (Tahap 2 bagian 4). Disimpan di permissions dengan fitur = 'khusus'.

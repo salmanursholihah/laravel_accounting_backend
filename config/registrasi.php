@@ -7,7 +7,7 @@ return [
 
     // Nama role sistem (roles.company_id NULL) yang boleh dipilih pendaftar Jalur B.
     // Owner, Admin, Akuntan sengaja TIDAK ada di sini. Divalidasi di server via Rule::in.
-    'role_mandiri' => ['Kasir', 'Gudang', 'Purchasing'],
+    'role_mandiri' => ['Kasir', 'Gudang', 'Purchasing', 'Staf'],
 
     // Role yang hanya boleh diberikan oleh Owner (bukan Admin).
     'role_khusus_owner' => ['Admin'],
